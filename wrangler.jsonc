@@ -2,6 +2,8 @@
   "name": "examci",
   "compatibility_date": "2026-11-27",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
   }
 }
