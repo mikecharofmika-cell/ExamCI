@@ -3,7 +3,7 @@
    Rien venant de Supabase ou de FedaPay n'est jamais gardé : seuls les fichiers du site le sont. */
 const CACHE = 'examci-v5';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/config.js', '/manifest.json', '/icons/icon-192.png'])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/config.js', '/manifest.json', '/icon-192.png'])).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
