@@ -2807,7 +2807,7 @@ function wlOptsHtml(fedaMsgBox){
   /* avec un lien : un VRAI lien (comme dans un SMS), pour que le téléphone ouvre l'application Wave ; sans lien (numéro seul) : un bouton */
   const main=lk?`<a id="wlBtn" data-act="wlOpen" href="${esc(lk)}" target="_blank" rel="noopener" class="${BTN_WAVE} w-full !py-3.5 text-base">${lab}</a>`:`<button type="button" id="wlBtn" data-act="wlOpen" class="${BTN_WAVE} w-full !py-3.5 text-base">${lab}</button>`;
   return `<div>${main}
-      <ul class="mt-4 space-y-1.5 text-sm text-stone-600">${chk('Tu paies dans l\'application Wave, directement sur le compte Wave Business d\'ExamCI.')}${chk('Ensuite, tu saisis le numéro de transaction de ton reçu Wave.')}${chk('Ton Pass VIP est activé dès que nous avons vérifié ton paiement, en général en quelques minutes.')}</ul>
+      <ul class="mt-4 space-y-1.5 text-sm text-stone-600">${chk('Tu paies dans l\'application Wave, directement.')}${chk('Ensuite, tu saisis le numéro de transaction de ton reçu Wave.')}${chk('Ton Pass VIP est activé dès que nous avons vérifié ton paiement, en général en quelques minutes.')}</ul>
       <button type="button" data-act="wlForm" class="mt-3 w-full text-center text-sm font-semibold text-sky-700 hover:underline">J'ai déjà payé : saisir mon numéro de transaction</button>
       <div id="wlList">${wlListHtml()}</div></div>
     ${ok?`<div class="border-t border-stone-200 pt-4"><p class="mb-3 text-center text-xs font-semibold uppercase tracking-wider text-stone-400">ou</p><button type="button" id="fedaBtn" data-act="fedaPay" class="${BTN_O} w-full !py-3.5 text-base">${I('shield')}Carte bancaire ou autre Mobile Money (FedaPay)</button>${fedaMsgBox||''}</div>`:''}`;
