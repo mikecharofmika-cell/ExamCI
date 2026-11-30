@@ -150,6 +150,33 @@ body:has(.at-compose) #supFab{display:none}
 .at-send:disabled{opacity:.45;cursor:not-allowed}
 .at-hint{margin-top:.4rem;font-size:.75rem;color:var(--ink-soft)}
 .at-end{border-radius:1rem;background:var(--orange-soft);border:1px solid #fed7aa;padding:.8rem 1rem;font-size:.9rem;color:#7c2d12}
+/* Lisibilité sur téléphone : texte des documents (fenêtre de lecture), pages de méthodes et réponses du correcteur IA.
+   .rd = zone de lecture ; .rdh = en-tête de la fenêtre de lecture. Aucun effet sur ordinateur (≥ 768 px). */
+@media (max-width:767.98px){
+  :is(#sheet,#app) .rd{text-rendering:optimizeLegibility}
+  :is(#sheet,#app) .rd :is(p,li,dt,dd,td){font-size:18px;line-height:1.75}
+  :is(#sheet,#app) .rd p{margin:0 0 16px}
+  :is(#sheet,#app) .rd :is(ul,ol){margin-bottom:16px}
+  :is(#sheet,#app) .rd ul.list-disc{padding-left:1.5rem}
+  :is(#sheet,#app) .rd :is(ul,ol)>li{margin:0 0 12px}
+  :is(#sheet,#app) .rd ol>li.flex{margin-bottom:22px}
+  :is(#sheet,#app) .rd ol.grid>li{margin-bottom:0}
+  :is(#sheet,#app) .rd :is(dt,dd){margin:0}
+  :is(#sheet,#app) .rd h2{font-size:23px;line-height:1.25;margin:0 0 10px}
+  :is(#sheet,#app) .rd h3{font-size:20px;line-height:1.3;margin:0 0 6px}
+  :is(#sheet,#app) .rd h4{font-size:22px;line-height:1.3;margin:28px 0 12px}
+  :is(#sheet,#app) .rd .text-sm{font-size:18px;line-height:1.75}
+  :is(#sheet,#app) .rd .text-xs,:is(#sheet,#app) .rd thead th{font-size:14px;line-height:1.5}
+  :is(#sheet,#app) .rd p.text-xs{margin:0 0 6px}
+  :is(#sheet,#app) .rd dd.font-display{font-size:21px;line-height:1.4}
+  :is(#sheet,#app) .rd ol>li>span.grid{width:2.25rem;height:2.25rem;font-size:17px}
+  :is(#sheet,#app) .rd strong{font-weight:800;color:var(--ink)}
+  :is(#sheet,#app) .rd h4:first-child{margin-top:0}
+  :is(#sheet,#app) .rd p:last-child,:is(#sheet,#app) .rd :is(ul,ol):last-child,:is(#sheet,#app) .rd :is(ul,ol)>li:last-child{margin-bottom:0}
+  #sheet .rdh{padding-top:10px;padding-bottom:10px}
+  #sheet .rdh h2{font-size:20px;line-height:1.25;overflow-wrap:break-word;word-break:normal;hyphens:manual}
+  #sheet .rdh p{font-size:14px;line-height:1.3;margin-top:2px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 
@@ -520,7 +547,7 @@ function closeModal(){
   objUrls.forEach(u=>URL.revokeObjectURL(u));objUrls=[];
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}
 }
-const modalHead=(title,sub)=>`<div class="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-stone-100 bg-white px-5 py-4">
+const modalHead=(title,sub,cls)=>`<div class="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-stone-100 bg-white px-5 py-4${cls?' '+cls:''}">
   <div class="min-w-0"><h2 class="font-display text-xl font-extrabold leading-tight">${title}</h2>${sub?`<p class="mt-0.5 text-sm text-stone-500">${sub}</p>`:''}</div>
   <button type="button" data-act="closeModal" class="-mr-1 grid h-9 w-9 flex-none place-items-center rounded-full text-stone-500 hover:bg-stone-100" aria-label="Fermer">${I('x')}</button></div>`;
 const safeBottom='padding-bottom:max(20px,env(safe-area-inset-bottom,0px))';
@@ -768,7 +795,7 @@ function openRes(id,preview){
   }else{
     body=`<p class="rounded-2xl bg-stone-50 p-5 text-sm text-stone-600">Ce document n'a pas de contenu pour le moment.</p>`;
   }
-  openModal(modalHead(esc(r.t),esc(r.s)+' · '+esc(r.type)+' · '+esc(classLabel(r.c)))+`<div class="px-5 py-5" style="${safeBottom}"><div class="mb-3 flex flex-wrap items-center gap-2">${lockBadge(r)}${r.year?`<span class="text-xs font-semibold text-stone-500">${esc(r.year)}</span>`:''}</div>${body}</div>`);
+  openModal(modalHead(esc(r.t),esc(r.s)+' · '+esc(r.type)+' · '+esc(classLabel(r.c)),'rdh')+`<div class="rd px-5 py-5" style="${safeBottom}"><div class="mb-3 flex flex-wrap items-center gap-2">${lockBadge(r)}${r.year?`<span class="text-xs font-semibold text-stone-500">${esc(r.year)}</span>`:''}</div>${body}</div>`);
   if(after)after();
 }
 let pdfP=null;
@@ -1330,7 +1357,7 @@ function methodsHtml(){
   const nav=`<div class="noscroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Rubrique de méthode">${secs.map(s=>`<button type="button" class="chip" data-act="atSec" data-v="${s[0]}" aria-pressed="${W.sec===s[0]}">${s[1]}</button>`).join('')}</div>`;
   let body='';
   if(W.sec==='sujet')body=sujetHtml();else if(W.sec==='plan')body=planHtml();else if(W.sec==='intro')body=introHtml();else body=copieHtml();
-  return nav+`<div class="mt-5 space-y-5">${body}</div>
+  return nav+`<div class="rd mt-5 space-y-5">${body}</div>
     <div class="mt-6 flex flex-col items-start gap-3 rounded-3xl bg-green-600 p-5 text-white sm:flex-row sm:items-center"><div class="flex-1"><p class="font-display text-lg font-extrabold">Tu as écrit une introduction ou une copie ?</p><p class="text-sm text-green-50">Fais-la corriger : note estimée, points forts, erreurs et version améliorée.</p></div><button type="button" data-act="atTab" data-v="ia" class="${BTN_W} !py-2.5 text-sm">${I('pen','h-4 w-4')}Ouvrir le correcteur</button></div>`;
 }
 function sujetHtml(){
@@ -2683,14 +2710,14 @@ function aiChatHtml(){
 }
 function aiTurnHtml(x,i){
   if(x.r==='u')return `<div class="at-me">${x.label?`<strong>${esc(x.label)}</strong>${x.msg?'<br>':''}`:''}${esc(x.msg||'')}</div>`;
-  return `<article class="at-bot">${mdLite(aiNorm(x.t))}${x.stopped?`<p class="at-note mt-3">Réponse arrêtée : elle peut être incomplète.</p>`:''}${x.cut?`<p class="at-note mt-3">La réponse a été coupée : demande la suite avec une étape (par exemple seulement l'introduction).</p>`:''}<div class="at-bot-tools"><button type="button" data-act="aiCopy" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I('copy','h-4 w-4')}Copier</button></div></article>`;
+  return `<article class="at-bot rd">${mdLite(aiNorm(x.t))}${x.stopped?`<p class="at-note mt-3">Réponse arrêtée : elle peut être incomplète.</p>`:''}${x.cut?`<p class="at-note mt-3">La réponse a été coupée : demande la suite avec une étape (par exemple seulement l'introduction).</p>`:''}<div class="at-bot-tools"><button type="button" data-act="aiCopy" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I('copy','h-4 w-4')}Copier</button></div></article>`;
 }
 function aiLivePaint(){
   const el=$('#aiLive');if(!el)return;
   const h=[],stop=`<button type="button" data-act="aiStop" class="${BTN_O} !px-4 !py-1.5 text-sm">Arrêter</button>`;
   if(AI.pend&&(AI.busy||AI.err))h.push(aiTurnHtml(userTurn(AI.pend),-1));
   if(AI.busy&&!AI.out)h.push(`<div class="at-wait"><span class="t"><span class="spin inline-block h-5 w-5 rounded-full border-2 border-orange-600 border-t-transparent"></span>${AI.pend?'Le professeur prépare ta réponse…':AI.sent&&AI.sent.mode==='correct'?'Le professeur lit ta copie…':'Le professeur étudie ton sujet…'}</span>${stop}</div>`);
-  else if(AI.out)h.push(`<article class="at-bot">${AI.partial?`<p class="at-warn">Réponse incomplète : elle s'est arrêtée en cours de route. Ne la prends pas pour la réponse complète.</p>`:''}${mdLite(aiNorm(AI.out))}${AI.busy?`<div class="at-bot-tools">${stop}</div>`:''}</article>`);
+  else if(AI.out)h.push(`<article class="at-bot rd">${AI.partial?`<p class="at-warn">Réponse incomplète : elle s'est arrêtée en cours de route. Ne la prends pas pour la réponse complète.</p>`:''}${mdLite(aiNorm(AI.out))}${AI.busy?`<div class="at-bot-tools">${stop}</div>`:''}</article>`);
   if(AI.exhausted&&!AI.busy){
     const vip=!!(AI.rem&&AI.rem.vip);
     h.push(`<div class="rounded-3xl border border-orange-200 bg-orange-50 p-5"><p class="flex items-center gap-2 font-display text-lg font-extrabold">${I('crown','h-5 w-5 text-orange-700')}${vip?'Limite du jour atteinte':'Corrections gratuites épuisées'}</p><p class="mt-1 text-sm text-stone-700">${vip?'Tu as utilisé toutes tes corrections d\'aujourd\'hui. Elles reviennent demain.':'Reviens demain, ou passe en VIP pour plus de corrections en plus de tous les corrigés.'}</p><div class="mt-4 flex flex-wrap gap-2">${vip?'':`<button type="button" data-act="go" data-v="vip" class="${BTN_P} !py-2.5 text-sm">Voir les Pass VIP</button>`}<button type="button" data-act="aiBack" class="${BTN_O} !py-2.5 text-sm">Modifier ma demande</button></div></div>`);
