@@ -150,11 +150,14 @@ body:has(.at-compose) #supFab{display:none}
 .at-send:disabled{opacity:.45;cursor:not-allowed}
 .at-hint{margin-top:.4rem;font-size:.75rem;color:var(--ink-soft)}
 .at-end{border-radius:1rem;background:var(--orange-soft);border:1px solid #fed7aa;padding:.8rem 1rem;font-size:.9rem;color:#7c2d12}
+.rdfab{display:none}
 /* Lisibilité sur téléphone : texte des documents (fenêtre de lecture), pages de méthodes et réponses du correcteur IA.
    .rd = zone de lecture ; .rdh = en-tête de la fenêtre de lecture. Aucun effet sur ordinateur (≥ 768 px). */
 @media (max-width:767.98px){
   :is(#sheet,#app) .rd{text-rendering:optimizeLegibility}
-  :is(#sheet,#app) .rd :is(p,li,dt,dd,td){font-size:18px;line-height:1.75}
+  #sheet .rd{--fs:var(--rdfs,20px)}
+  #app .rd{--fs:18px}
+  :is(#sheet,#app) .rd :is(p,li,dt,dd,td){font-size:var(--fs,18px);line-height:1.75}
   :is(#sheet,#app) .rd p{margin:0 0 16px}
   :is(#sheet,#app) .rd :is(ul,ol){margin-bottom:16px}
   :is(#sheet,#app) .rd ul.list-disc{padding-left:1.5rem}
@@ -162,17 +165,30 @@ body:has(.at-compose) #supFab{display:none}
   :is(#sheet,#app) .rd ol>li.flex{margin-bottom:22px}
   :is(#sheet,#app) .rd ol.grid>li{margin-bottom:0}
   :is(#sheet,#app) .rd :is(dt,dd){margin:0}
-  :is(#sheet,#app) .rd h2{font-size:23px;line-height:1.25;margin:0 0 10px}
-  :is(#sheet,#app) .rd h3{font-size:20px;line-height:1.3;margin:0 0 6px}
-  :is(#sheet,#app) .rd h4{font-size:22px;line-height:1.3;margin:28px 0 12px}
-  :is(#sheet,#app) .rd .text-sm{font-size:18px;line-height:1.75}
+  :is(#sheet,#app) .rd h2{font-size:calc(var(--fs,18px)*1.28);line-height:1.25;margin:0 0 10px}
+  :is(#sheet,#app) .rd h3{font-size:calc(var(--fs,18px)*1.11);line-height:1.3;margin:0 0 6px}
+  :is(#sheet,#app) .rd h4{font-size:calc(var(--fs,18px)*1.22);line-height:1.3;margin:28px 0 12px}
+  :is(#sheet,#app) .rd .text-sm{font-size:var(--fs,18px);line-height:1.75}
   :is(#sheet,#app) .rd .text-xs,:is(#sheet,#app) .rd thead th{font-size:14px;line-height:1.5}
   :is(#sheet,#app) .rd p.text-xs{margin:0 0 6px}
-  :is(#sheet,#app) .rd dd.font-display{font-size:21px;line-height:1.4}
+  :is(#sheet,#app) .rd dd.font-display{font-size:calc(var(--fs,18px)*1.17);line-height:1.4}
   :is(#sheet,#app) .rd ol>li>span.grid{width:2.25rem;height:2.25rem;font-size:17px}
   :is(#sheet,#app) .rd strong{font-weight:800;color:var(--ink)}
   :is(#sheet,#app) .rd h4:first-child{margin-top:0}
   :is(#sheet,#app) .rd p:last-child,:is(#sheet,#app) .rd :is(ul,ol):last-child,:is(#sheet,#app) .rd :is(ul,ol)>li:last-child{margin-bottom:0}
+  #sheet .rd h4{border-left:4px solid var(--orange);padding-left:10px}
+  #sheet .rd .chip{font-size:16px}
+  #sheet .rd{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  .rdfab{display:block;position:sticky;bottom:0;height:0;z-index:15;pointer-events:none}
+  .rdfab-in{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;pointer-events:auto;background:#fff;border:2px solid var(--orange);border-radius:9999px;box-shadow:0 8px 22px -8px rgba(28,25,23,.5)}
+  .rdfab button{min-width:46px;height:46px;padding:0 14px;border-radius:9999px;background:#fff;color:#c2410c;font-size:19px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;gap:6px}
+  .rdfab button#rdPlus{background:#fff7ed}
+  .rdfab button span{font-size:15px;font-weight:700}
+  .rdfab button:disabled{opacity:.35}
+  .pgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .pgbox{position:relative;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .pgbox canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+  #sheet #imgBox{overflow-x:auto}
   #sheet .rdh{padding-top:10px;padding-bottom:10px}
   #sheet .rdh h2{font-size:20px;line-height:1.25;overflow-wrap:break-word;word-break:normal;hyphens:manual}
   #sheet .rdh p{font-size:14px;line-height:1.3;margin-top:2px}
@@ -541,8 +557,10 @@ function openModal(html){
   sheet.innerHTML=html;modalEl.hidden=false;document.body.classList.add('lock');
   sheet.scrollTop=0;sheet.focus({preventScroll:true});
 }
+let rdPdf=null; /* PDF ouvert sur téléphone (voir « Lecture confortable sur téléphone ») */
 function closeModal(){
   if(modalEl.hidden)return;
+  if(rdPdf){try{if(rdPdf.io)rdPdf.io.disconnect()}catch(e){}rdPdf=null}
   modalEl.hidden=true;sheet.innerHTML='';document.body.classList.remove('lock');
   objUrls.forEach(u=>URL.revokeObjectURL(u));objUrls=[];
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}
@@ -795,7 +813,8 @@ function openRes(id,preview){
   }else{
     body=`<p class="rounded-2xl bg-stone-50 p-5 text-sm text-stone-600">Ce document n'a pas de contenu pour le moment.</p>`;
   }
-  openModal(modalHead(esc(r.t),esc(r.s)+' · '+esc(r.type)+' · '+esc(classLabel(r.c)),'rdh')+`<div class="rd px-5 py-5" style="${safeBottom}"><div class="mb-3 flex flex-wrap items-center gap-2">${lockBadge(r)}${r.year?`<span class="text-xs font-semibold text-stone-500">${esc(r.year)}</span>`:''}</div>${body}</div>`);
+  openModal(modalHead(esc(r.t),esc(r.s)+' · '+esc(r.type)+' · '+esc(classLabel(r.c)),'rdh')+`<div class="rd px-5 py-5" style="${safeBottom}"><div class="mb-3 flex flex-wrap items-center gap-2">${lockBadge(r)}${r.year?`<span class="text-xs font-semibold text-stone-500">${esc(r.year)}</span>`:''}</div>${body}</div>${rdFab()}`);
+  rdApply();
   if(after)after();
 }
 let pdfP=null;
@@ -819,6 +838,7 @@ async function showPdf(fileId,box){
     const lib=await loadPdfJs();
     const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
     if(!box.isConnected)return;
+    if(isPhone()){await pdfMobile(doc,box);return}
     box.innerHTML='';
     const w=box.clientWidth||320,max=Math.min(doc.numPages,40),dpr=Math.min(window.devicePixelRatio||1,2);
     for(let p=1;p<=max;p++){
@@ -838,8 +858,170 @@ async function showImages(files,box){
     const b=await fileGet(f.id);if(!box.isConnected)return;
     if(!b){box.insertAdjacentHTML('beforeend','<p class="text-sm text-stone-500">'+(REMOTE?'Une photo n\'a pas pu être chargée. Réessaie dans un instant.':'Une photo n\'est plus disponible dans ce navigateur.')+'</p>');continue}
     const u=URL.createObjectURL(b);objUrls.push(u);
-    box.insertAdjacentHTML('beforeend',`<img src="${u}" alt="${esc(f.name)}" class="w-full rounded-xl border border-stone-200">`);
+    box.insertAdjacentHTML('beforeend',`<img src="${u}" alt="${esc(f.name)}" class="rdz w-full rounded-xl border border-stone-200">`);
+    rdApply();
   }
+}
+
+/* =====================================================================
+   Lecture confortable sur téléphone (< 768 px) : taille du texte A− / A+,
+   texte des PDF remis en page pour l'écran, pages d'origine zoomables.
+   Rien de tout cela ne s'active sur ordinateur.
+   ===================================================================== */
+const RD_SIZES=[18,20,22,24,26,28],RD_ZOOM=[1,1,1.3,1.6,2,2.5];
+let rdStep=(()=>{const v=Math.floor(+store.get('rdStep',1));return v>=0&&v<RD_SIZES.length?v:1})();
+const isPhone=()=>!!(window.matchMedia&&window.matchMedia('(max-width:767.98px)').matches);
+const rdFab=()=>`<div class="rdfab"><div class="rdfab-in" role="group" aria-label="Taille du texte"><button type="button" id="rdMinus" data-act="rdSize" data-v="-1" aria-label="Réduire le texte">A−</button><button type="button" id="rdPlus" data-act="rdSize" data-v="1" aria-label="Agrandir le texte">A+<span>Agrandir</span></button></div></div>`;
+function rdApply(){
+  if(!isPhone())return;
+  sheet.style.setProperty('--rdfs',RD_SIZES[rdStep]+'px');
+  const mi=$('#rdMinus'),pl=$('#rdPlus');
+  if(mi)mi.disabled=rdStep<=0;
+  if(pl)pl.disabled=rdStep>=RD_SIZES.length-1;
+  $$('#imgBox .rdz').forEach(im=>{im.style.width=(100*RD_ZOOM[rdStep])+'%';im.style.maxWidth='none'});
+  pdfZoom();
+}
+function rdSet(d){
+  const n=Math.max(0,Math.min(RD_SIZES.length-1,rdStep+d));
+  if(n===rdStep)return;
+  rdStep=n;store.set('rdStep',n);rdApply();
+}
+/* Extrait le texte d'un PDF (lignes, titres, listes) en retirant « Page X/Y » et les pieds de page répétés.
+   Renvoie null si le PDF n'a presque pas de texte (document scanné) : on garde alors les pages d'origine. */
+async function pdfExtract(doc,max){
+  const pages=[];
+  for(let p=1;p<=max;p++){
+    const page=await doc.getPage(p),tc=await page.getTextContent(),vw=page.view,H=(vw[3]-vw[1])||800;
+    const its=tc.items.filter(i=>typeof i.str==='string'&&i.transform).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.height)||Math.abs(i.transform[3])||10}));
+    its.sort((a,b)=>b.y-a.y||a.x-b.x);
+    const raw=[];
+    for(const it of its){
+      const l=raw[raw.length-1];
+      if(l&&Math.abs(l.y-it.y)<=Math.max(1.5,.4*Math.min(l.h,it.h)))l.its.push(it);else raw.push({y:it.y,h:it.h,its:[it]});
+    }
+    const lines=[];
+    for(const l of raw){
+      l.its.sort((a,b)=>a.x-b.x);
+      let t='',pv=null,hs=0,cs=0;
+      for(const it of l.its){
+        if(pv){const gap=it.x-(pv.x+pv.w);if(gap>.15*Math.max(it.h,pv.h)&&!/\s$/.test(t)&&!/^\s/.test(it.s))t+=' '}
+        t+=it.s;pv=it;
+        const n=it.s.trim().length;if(n){hs+=it.h*n;cs+=n}
+      }
+      t=t.replace(/\s+/g,' ').trim();
+      if(t)lines.push({t,y:l.y,x:l.its[0].x,rel:(l.y-vw[1])/H,h:cs?hs/cs:l.h,p});
+    }
+    pages.push(lines);
+  }
+  const key=t=>t.replace(/\d+/g,'#').toLowerCase(),edge=l=>l.rel<.12||l.rel>.88,cnt={};
+  pages.forEach(ls=>new Set(ls.filter(edge).map(l=>key(l.t))).forEach(k=>{cnt[k]=(cnt[k]||0)+1}));
+  const pn=/^(page\s*)?\d+\s*(\/|sur|of)\s*\d+$|^page\s*\d+$|^-?\s*\d+\s*-?$/i;
+  const L=[];
+  pages.forEach(ls=>ls.forEach(l=>{if(edge(l)&&(pn.test(l.t)||(max>1&&cnt[key(l.t)]>=2)))return;L.push(l)}));
+  if(L.reduce((a,l)=>a+l.t.length,0)<30*Math.max(1,max))return null;
+  const hist={};L.forEach(l=>{const k=Math.round(l.h*2)/2;hist[k]=(hist[k]||0)+l.t.length});
+  const body=+Object.keys(hist).sort((a,b)=>hist[b]-hist[a])[0];
+  const gaps=[];
+  for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];if(a.p===b.p&&Math.abs(a.h-body)<.15*body&&Math.abs(b.h-body)<.15*body){const g=a.y-b.y;if(g>.9*body&&g<2.6*body)gaps.push(g)}}
+  gaps.sort((a,b)=>a-b);
+  const lead=gaps.length?gaps[gaps.length>>1]:1.35*body;
+  const mxh={};L.forEach(l=>{if(Math.abs(l.h-body)<.15*body){const k=Math.round(l.x/3)*3;mxh[k]=(mxh[k]||0)+l.t.length}});
+  const mg=+Object.keys(mxh).sort((a,b)=>mxh[b]-mxh[a])[0]||0,ind=l=>l.x-mg>.9*body&&l.x-mg<8*body&&Math.abs(l.h-body)<.15*body;
+  L.forEach((l,i)=>{const a=L[i-1],b=L[i+1],nb=(o)=>o&&o.p===l.p&&ind(o)&&Math.abs(o.x-l.x)<2.5;l.hang=ind(l)&&(nb(a)||nb(b))});
+  const bul=/^(?:[•·▪◦■□●○‣⁃➢➤➔▶►❖✓✔\uf0b7\uf0a7\uf076\uf0d8\uf0fc]\s*|[\-–—*]\s+)/,num=/^(\d{1,2}\s?[.)]|[a-hA-H]\)|[IVX]{1,4}\.)\s+/;
+  const blocks=[];let cur=null,pv=null;
+  for(const l of L){
+    const head=l.h>=body*1.12||(l.t.length>=6&&l.t.length<=90&&l.t===l.t.toUpperCase()&&/[A-ZÀ-Ý]{4}/.test(l.t));
+    const sp=!!pv&&pv.p===l.p&&/[.;:!?»”)]\s*$/.test(pv.t),li=bul.test(l.t)||(l.hang&&(!pv||!pv.hang||sp)),nm=!li&&num.test(l.t),same=!!pv&&pv.p===l.p,gap=same?pv.y-l.y:0;
+    let brk;
+    if(!cur)brk=true;
+    else if(head||cur.k==='h')brk=!(head&&cur.k==='h'&&same&&gap<=1.7*Math.max(l.h,pv.h));
+    else if(li||nm)brk=true;
+    else if(cur.k==='li'&&!l.hang&&!(l.x-mg>.5*body)&&sp)brk=true;
+    else if(same)brk=gap>1.45*lead;
+    else brk=/[.!?:;»”)]\s*$/.test(pv.t);
+    if(brk){cur={k:head?'h':li?'li':'p',t:l.t};blocks.push(cur)}else cur.t+=' '+l.t;
+    pv=l;
+  }
+  let md='',prevK='';
+  blocks.forEach(b=>{
+    const s=b.k==='h'?'## '+b.t:b.k==='li'?'- '+b.t.replace(bul,''):b.t.replace(num,m=>'**'+m.trim()+'** ');
+    md+=(md?(b.k==='li'&&prevK==='li'?'\n':'\n\n'):'')+s;prevK=b.k;
+  });
+  return md?{md}:null;
+}
+/* PDF sur téléphone : texte lisible par défaut, pages d'origine (zoomables) en option */
+async function pdfMobile(doc,box){
+  const max=Math.min(doc.numPages,40);
+  let tx=null;
+  try{tx=await pdfExtract(doc,max)}catch(e){tx=null}
+  if(!box.isConnected)return;
+  const baseW=box.clientWidth||320;
+  box.innerHTML=(tx?'<div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Affichage du document"><button type="button" class="chip" data-act="pdfMode" data-v="text" aria-pressed="true">Texte</button><button type="button" class="chip" data-act="pdfMode" data-v="pages" aria-pressed="false">Pages d\'origine</button></div>':'')
+    +`<div id="pdfTx"${tx?'':' hidden'}>${tx?'<p class="text-xs text-stone-500">Texte mis en page pour le téléphone. Touche « Pages d\'origine » pour voir le PDF tel quel.</p>'+mdLite(tx.md):''}</div><div id="pdfPg" class="pgwrap"${tx?' hidden':''}></div>`
+    +(doc.numPages>max?`<p class="text-sm text-stone-500">Aperçu limité aux ${max} premières pages.</p>`:'');
+  rdPdf={doc,max,baseW,box,items:null,io:null,w:0};
+  if(!tx)await pdfPages();
+}
+async function pdfSetMode(m){
+  const r=rdPdf,tx=$('#pdfTx'),pg=$('#pdfPg');
+  if(!r||!r.box.isConnected||!tx||!pg)return;
+  tx.hidden=m!=='text';pg.hidden=m!=='pages';
+  $$('[data-act=pdfMode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===m)));
+  if(m==='pages'){if(!r.items)await pdfPages();else pdfZoom()}
+  sheet.scrollTop=0;
+}
+async function pdfPages(){
+  const r=rdPdf,pg=$('#pdfPg');
+  if(!r||!pg)return;
+  pg.innerHTML='<p class="text-sm text-stone-500">Chargement des pages…</p>';
+  const items=[];
+  try{
+    for(let p=1;p<=r.max;p++){
+      const page=await r.doc.getPage(p);
+      if(!pg.isConnected)return;
+      const v=page.getViewport({scale:1}),bx=document.createElement('div'),cv=document.createElement('canvas');
+      bx.className='pgbox';bx.style.aspectRatio=v.width+' / '+v.height;bx.appendChild(cv);
+      items.push({page,box:bx,cv,v,z:0,busy:false,again:false});
+    }
+  }catch(e){pg.innerHTML='<p class="text-sm text-stone-600">Les pages n\'ont pas pu s\'afficher. Réessaie dans un instant.</p>';return}
+  pg.innerHTML='';items.forEach(i=>pg.appendChild(i.box));
+  r.items=items;
+  r.io=new IntersectionObserver(es=>es.forEach(e=>{
+    const it=items.find(x=>x.box===e.target);if(!it)return;
+    if(e.isIntersecting)pdfDraw(it);else if(!it.busy&&it.cv.width){it.cv.width=it.cv.height=0;it.z=0}
+  }),{root:sheet,rootMargin:'900px 0px'});
+  r.w=0;pdfZoom();
+}
+/* largeur des pages d'origine selon A− / A+ ; on redessine seulement les pages proches de l'écran */
+function pdfZoom(){
+  const r=rdPdf;
+  if(!r||!r.items||!r.io||!r.box.isConnected)return;
+  const w=Math.round(r.baseW*RD_ZOOM[rdStep]);
+  if(r.w===w)return;
+  r.w=w;
+  r.items.forEach(i=>{i.box.style.width=w+'px';i.z=0;r.io.unobserve(i.box);r.io.observe(i.box)});
+}
+async function pdfDraw(it){
+  const r=rdPdf;
+  if(!r)return;
+  if(it.busy){it.again=true;return}
+  it.busy=true;
+  try{
+    do{
+      it.again=false;
+      const w=r.w||r.baseW;
+      if(it.z===w&&it.cv.width)break;
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      let sc=w/it.v.width*dpr;const px=it.v.width*sc*it.v.height*sc;
+      if(px>5e6)sc*=Math.sqrt(5e6/px);
+      const vp=it.page.getViewport({scale:sc});
+      it.cv.width=Math.floor(vp.width);it.cv.height=Math.floor(vp.height);
+      await it.page.render({canvasContext:it.cv.getContext('2d'),viewport:vp}).promise;
+      it.z=w;
+    }while(it.again);
+  }catch(e){}
+  it.busy=false;
 }
 
 /* =====================================================================
@@ -3633,6 +3815,8 @@ const ACT={
   resetFilters(){S.cls='';S.subject='';S.type='';S.access='';S.q='';viewRes()},
   openRes(el){openRes(el.dataset.id,el.dataset.preview==='1')},
   closeModal(){closeModal()},
+  rdSize(el){rdSet(+el.dataset.v)},
+  pdfMode(el){pdfSetMode(el.dataset.v)},
   choosePlan(el){openPay(el.dataset.id)},
   payMethod(el){payStep2(el.dataset.v)},
   payBack(){payStep1()},
