@@ -136,7 +136,7 @@ body:has(.at-compose) #supFab{display:none}
 .at-err{margin-top:.9rem;border-radius:1rem;background:#fef2f2;color:#991b1b;padding:.8rem 1rem;font-size:.9rem;font-weight:500}
 .at-err .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
 #aiCompose{position:sticky;bottom:.5rem;z-index:20;margin-top:1rem}
-@media (max-width:767.98px){#aiCompose{bottom:calc(var(--tab-h) + 8px)}}
+@media (max-width:767.98px){#aiCompose{bottom:calc(var(--tab-h) + 6px);margin-top:.6rem}}
 .at-compose{padding:.7rem .75rem .75rem;background:rgba(250,250,249,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:1.25rem;box-shadow:0 6px 24px -12px rgba(28,25,23,.35)}
 #aiLive,#aiOut{scroll-margin-top:84px}
 .at-steps{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.55rem;scrollbar-width:none}
@@ -149,18 +149,41 @@ body:has(.at-compose) #supFab{display:none}
 .at-send:hover{background:var(--orange-deep)}
 .at-send:disabled{opacity:.45;cursor:not-allowed}
 .at-hint{margin-top:.4rem;font-size:.75rem;color:var(--ink-soft)}
-.at-cam{flex:none;display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:9999px;background:var(--orange-soft);color:var(--orange-deep);border:1px solid #fed7aa;transition:background .15s,opacity .15s}
-.at-cam:hover{background:#ffedd5}
-.at-cam:disabled{opacity:.45;cursor:not-allowed}
-.at-prev{display:flex;align-items:center;gap:.6rem;margin:0 0 .5rem;padding:.4rem .5rem;border:1px solid #fed7aa;background:var(--orange-soft);border-radius:1rem;font-size:.82rem;font-weight:600;color:#7c2d12}
-.at-prev img{width:3.25rem;height:3.25rem;object-fit:cover;border-radius:.65rem;flex:none;background:#fff}
-.at-prev span{flex:1;min-width:0}
-.at-prev button{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:9999px;background:#fff;color:#7c2d12}
-.at-prev button:disabled{opacity:.45}
+/* Bouton « + » (téléphone), vignette de la photo jointe et tiroir « Appareil photo / Galerie » */
+.at-plus{flex:none;display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:9999px;background:var(--orange-soft);color:var(--orange-deep);border:1px solid #fed7aa;transition:background .15s,opacity .15s}
+.at-plus:hover{background:#ffedd5}
+.at-plus:disabled{opacity:.45;cursor:not-allowed}
+.at-thumb{position:relative;display:block;width:3rem;height:3rem;margin:.1rem 0 .4rem .15rem}
+.at-thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:.7rem;border:1px solid #fed7aa;background:#fff}
+.at-thumb button{position:absolute;top:-.45rem;right:-.5rem;display:grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:9999px;background:#1c1917;color:#fff;border:2px solid #fff}
+.at-thumb button::before{content:"";position:absolute;inset:-.6rem}
+.at-thumb button svg{width:.8rem;height:.8rem}
+.at-thumb button:disabled{opacity:.45}
+.at-drawer{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end}
+.at-drawer-bg{position:absolute;inset:0;width:100%;background:rgba(28,25,23,.5);touch-action:none;animation:atFade .15s ease-out}
+.at-drawer-box{position:relative;width:100%;background:#fff;border-radius:1.25rem 1.25rem 0 0;padding:.5rem .75rem max(.75rem,env(safe-area-inset-bottom,0px));box-shadow:0 -10px 32px -14px rgba(28,25,23,.45);animation:atUp .18s ease-out}
+.at-drawer-grip{display:block;width:2.5rem;height:.28rem;border-radius:9999px;background:#d6d3d1;margin:.2rem auto .45rem}
+.at-drawer-it{display:flex;align-items:center;gap:.9rem;width:100%;min-height:3.5rem;padding:.6rem .8rem;border-radius:1rem;font-size:1.0625rem;font-weight:700;color:var(--ink);text-align:left}
+.at-drawer-it:hover,.at-drawer-it:active{background:var(--orange-soft)}
+.at-drawer-it svg{flex:none;color:var(--orange-deep)}
+@keyframes atFade{from{opacity:0}to{opacity:1}}
+@keyframes atUp{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.at-drawer-bg,.at-drawer-box{animation:none}}
 .at-photo{display:block;max-width:100%;max-height:11rem;border-radius:.8rem;margin:.1rem 0 .4rem;object-fit:cover;background:#fff}
 .at-photo-ph{display:inline-flex;align-items:center;gap:.35rem;font-weight:700}
 .at-thumbs{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
 .at-thumbs img{width:4.5rem;height:4.5rem;object-fit:cover;border-radius:.7rem;border:1px solid var(--line)}
+/* Zone de saisie compacte (téléphone) : barre basse « + » / champ / envoi, suggestions au-dessus, lignes d'aide masquées */
+@media (max-width:767.98px){
+  .at-compose{padding:.4rem .5rem .45rem;border-radius:1.15rem}
+  .at-steps{gap:.35rem;padding-bottom:.4rem}
+  .at-steps .chip{padding:.28rem .7rem;font-size:.8rem}
+  .at-form{gap:.4rem}
+  .at-ta{min-height:2.5rem;max-height:6.5rem;padding:.5rem .85rem;line-height:1.35}
+  .at-send,.at-plus{width:2.5rem;height:2.5rem}
+  .at-compose .at-hint{margin-top:.3rem}
+  .at-compose .at-info{display:none}
+}
 .at-cam-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .at-cam-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.5rem .75rem;border:2px dashed #d6d3d1;border-radius:1rem;background:#fff;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
 .at-cam-btn:hover{border-color:var(--orange);background:var(--orange-soft)}
@@ -631,7 +654,7 @@ function route(opts){
     try{history.replaceState(null,'','#accueil')}catch(e){}
   }
   const v=VIEWS[h]?h:'accueil';
-  closeModal();leaveView(current);current=v;
+  closeModal();aiPlusClose();leaveView(current);current=v;
   VIEWS[v]();setNav(v);updateHeader();supFabSync(v);
   app.firstElementChild&&app.firstElementChild.classList.add('view-in');
   if(!(opts&&opts.keepScroll))window.scrollTo(0,0);
@@ -2848,7 +2871,7 @@ function aiSendStep(step,msg){
   step=step||'libre';msg=String(msg||'').trim().slice(0,1500);
   const cam=aiCamOn()?AI.cam:null;
   if(step==='libre'&&msg.length<2&&!cam){aiChatMsg(aiCamOn()?'Écris ta question, joins une photo, ou choisis une étape ci-dessus.':'Écris ta question, ou choisis une étape ci-dessus.');return}
-  if(stepAsk(step)&&!msg&&!cam){AI.armed=step;aiComposePaint();aiChatMsg(stepAsk(step));const t=$('#aiMsgIn');if(t)t.focus();return}
+  if(stepAsk(step)&&!msg&&!cam){AI.armed=step;aiComposePaint();if(!isPhone())aiChatMsg(stepAsk(step));const t=$('#aiMsgIn');if(t)t.focus();return} /* téléphone : le rappel de l'étape est déjà dans la ligne au-dessus du champ */
   AI.pend={step,msg,label:step==='libre'?'':stepName(step),img:cam?cam.data:null,imgUrl:cam?cam.url:''};
   AI.cam=null;AI.armed='';AI.draft='';
   aiExec('follow');
@@ -2869,6 +2892,24 @@ async function aiCamPick(f){
   }catch(e){aiChatMsg('Cette photo n\'a pas pu être lue. Essaie-en une autre (JPG ou PNG).')}
 }
 function aiChatMsgHide(){const e=$('#aiChatMsg');if(e)e.hidden=true}
+/* Tiroir du bouton « + » (téléphone) : deux choix seulement, Appareil photo (arrière) et Galerie.
+   Il est posé sur <body> et non dans la zone de saisie, qui est redessinée et dont le flou casserait le positionnement fixe. */
+function aiPlusOpen(){
+  if(!aiCamOn()||AI.busy||$('#aiPlusSheet'))return;
+  const d=document.createElement('div');
+  d.id='aiPlusSheet';d.className='at-drawer';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Ajouter une photo');
+  d.innerHTML=`<button type="button" class="at-drawer-bg" data-act="aiPlusClose" aria-label="Fermer"></button>
+    <div class="at-drawer-box"><span class="at-drawer-grip" aria-hidden="true"></span>
+      <button type="button" class="at-drawer-it" data-act="aiCamera">${I('camera','h-6 w-6')}<span>Appareil photo</span></button>
+      <button type="button" class="at-drawer-it" data-act="aiGallery">${I('image','h-6 w-6')}<span>Galerie</span></button></div>`;
+  document.body.appendChild(d);
+  const f=d.querySelector('.at-drawer-it');if(f)try{f.focus({preventScroll:true})}catch(e){}
+}
+function aiPlusClose(back){
+  const d=$('#aiPlusSheet');if(!d)return;
+  d.remove();
+  if(back){const b=$('.at-plus');if(b)try{b.focus({preventScroll:true})}catch(e){}}
+}
 
 /* ----- Affichage ----- */
 function aiChatHtml(){
@@ -2923,16 +2964,15 @@ function aiComposePaint(){
   el.innerHTML=`<div class="at-compose">
     <div class="at-steps" role="group" aria-label="Étapes proposées">${stepList().map(x=>`<button type="button" class="chip" data-act="aiStep" data-v="${x[0]}" aria-pressed="${AI.armed===x[0]}" ${off?'disabled':''}>${esc(x[1])}</button>`).join('')}</div>
     ${AI.armed?`<p class="at-hint" style="margin:0 0 .45rem"><strong>${esc(stepName(AI.armed))}</strong> : ${esc(stepAsk(AI.armed))} <button type="button" data-act="aiDisarm" class="font-semibold underline">Annuler</button></p>`:''}
-    ${aiCamOn()&&AI.cam?`<div class="at-prev"><img src="${AI.cam.url}" alt="Photo jointe"><span>Photo jointe à ton prochain message</span><button type="button" data-act="aiCamClear" aria-label="Retirer la photo" ${off?'disabled':''}>${I('x','h-4 w-4')}</button></div>`:''}
+    ${aiCamOn()&&AI.cam?`<div class="at-thumb"><img src="${AI.cam.url}" alt="Photo jointe"><button type="button" data-act="aiCamClear" aria-label="Retirer la photo" ${off?'disabled':''}>${I('x','h-4 w-4')}</button></div>`:''}
     <form id="aiChatForm" class="at-form" novalidate>
-      ${aiCamOn()?`<input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" class="sr-only"><button type="button" class="at-cam" data-act="aiCamera" aria-label="Prendre une photo" ${off?'disabled':''}>${I('camera','h-5 w-5')}</button>`:''}
+      ${aiCamOn()?`<input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true"><button type="button" class="at-plus" data-act="aiPlus" aria-label="Ajouter une photo" aria-haspopup="dialog" ${off?'disabled':''}>${I('plus','h-5 w-5')}</button>`:''}
       <label for="aiMsgIn" class="sr-only">Ta question</label>
-      <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" maxlength="1500" class="field at-ta" placeholder="${esc(AI.armed?stepAsk(AI.armed):'Pose ta question sur ce sujet…')}" ${off?'disabled':''}></textarea>
+      <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" maxlength="1500" class="field at-ta" placeholder="${esc(AI.armed?(isPhone()?'Écris ici…':stepAsk(AI.armed)):(isPhone()?'Pose ta question…':'Pose ta question sur ce sujet…'))}" ${off?'disabled':''}></textarea>
       <button type="submit" class="at-send" aria-label="Envoyer" ${off?'disabled':''}>${I('send','h-5 w-5')}</button>
     </form>
     <p id="aiChatMsg" role="alert" class="at-hint font-semibold text-red-700" hidden></p>
-    ${aiCamOn()&&!AI.cam?`<p class="at-hint">Tu peux joindre une photo de ton sujet, d'un exercice ou de ta copie : bouton appareil photo, ou <button type="button" data-act="aiGallery" class="font-semibold underline" ${off?'disabled':''}>une image de la galerie</button>.</p>`:''}
-    <p class="at-hint">${unl?`${I('crown','mr-1 inline h-4 w-4')}Pass VIP : suivis illimités sur ce sujet, sans correction en plus.`:`Il te reste ${left} suivi${left>1?'s':''} sur ce sujet, sans correction en plus.`}</p></div>`;
+    <p class="at-hint at-info">${unl?`${I('crown','mr-1 inline h-4 w-4')}Pass VIP : suivis illimités sur ce sujet, sans correction en plus.`:`Il te reste ${left} suivi${left>1?'s':''} sur ce sujet, sans correction en plus.`}</p></div>`;
   const t2=$('#aiMsgIn');if(t2){t2.value=AI.draft;aiGrow(t2);if(had&&!off)t2.focus()}
 }
 function aiCountPaint(){
@@ -3875,8 +3915,10 @@ const ACT={
   aiRetry(){if(REMOTE)aiRetryR();else aiRun()},
   aiCopy(el){const i=el&&el.dataset.i!==undefined?+el.dataset.i:-1,x=i>=0?AI.turns[i]:null;copyText(x?aiNorm(x.t):AI.out,x?'Réponse':'Correction')},
   aiStep(el){aiSendStep(el.dataset.v,AI.draft)},
-  aiCamera(){const i=$('#aiCamIn');if(i&&!AI.busy)i.click()},
-  aiGallery(){const i=$('#aiGalIn');if(i&&!AI.busy)i.click()},
+  aiPlus(){aiPlusOpen()},
+  aiPlusClose(){aiPlusClose(true)},
+  aiCamera(){aiPlusClose();const i=$('#aiCamIn');if(i&&!AI.busy)i.click()},
+  aiGallery(){aiPlusClose();const i=$('#aiGalIn');if(i&&!AI.busy)i.click()},
   aiCamClear(){AI.cam=null;aiComposePaint()},
   aiDisarm(){AI.armed='';aiComposePaint()},
   aiDropPend(){AI.pend=null;AI.err='';AI.out='';AI.partial=false;AI.retry=false;AI.code='';aiChatPaint()},
@@ -3996,6 +4038,7 @@ document.addEventListener('drop',e=>{
   if(z.dataset.drop==='pdf')pickPdf(fl[0]);else pickImgs(Array.from(fl));
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#aiPlusSheet')){aiPlusClose(true);return}
   if(e.key==='Escape'&&!modalEl.hidden){closeModal();return}
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target&&e.target.id==='aiMsgIn'){e.preventDefault();aiSendStep(AI.armed||'libre',e.target.value);return} /* Ctrl/Cmd + Entrée envoie ; Entrée seul revient à la ligne */
   if(current==='quiz'&&Q.phase==='play'&&modalEl.hidden&&!(e.target.closest&&e.target.closest('input,textarea,select'))){
