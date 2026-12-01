@@ -149,49 +149,65 @@ body:has(.at-compose) #supFab{display:none}
 .at-send:hover{background:var(--orange-deep)}
 .at-send:disabled{opacity:.45;cursor:not-allowed}
 .at-hint{margin-top:.4rem;font-size:.75rem;color:var(--ink-soft)}
+.at-cam{flex:none;display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:9999px;background:var(--orange-soft);color:var(--orange-deep);border:1px solid #fed7aa;transition:background .15s,opacity .15s}
+.at-cam:hover{background:#ffedd5}
+.at-cam:disabled{opacity:.45;cursor:not-allowed}
+.at-prev{display:flex;align-items:center;gap:.6rem;margin:0 0 .5rem;padding:.4rem .5rem;border:1px solid #fed7aa;background:var(--orange-soft);border-radius:1rem;font-size:.82rem;font-weight:600;color:#7c2d12}
+.at-prev img{width:3.25rem;height:3.25rem;object-fit:cover;border-radius:.65rem;flex:none;background:#fff}
+.at-prev span{flex:1;min-width:0}
+.at-prev button{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:9999px;background:#fff;color:#7c2d12}
+.at-prev button:disabled{opacity:.45}
+.at-photo{display:block;max-width:100%;max-height:11rem;border-radius:.8rem;margin:.1rem 0 .4rem;object-fit:cover;background:#fff}
+.at-photo-ph{display:inline-flex;align-items:center;gap:.35rem;font-weight:700}
+.at-thumbs{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.at-thumbs img{width:4.5rem;height:4.5rem;object-fit:cover;border-radius:.7rem;border:1px solid var(--line)}
+.at-cam-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.at-cam-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.5rem .75rem;border:2px dashed #d6d3d1;border-radius:1rem;background:#fff;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.at-cam-btn:hover{border-color:var(--orange);background:var(--orange-soft)}
+.at-cam-main{border:2px solid var(--orange);background:var(--orange-soft);color:var(--orange-deep)}
 .at-end{border-radius:1rem;background:var(--orange-soft);border:1px solid #fed7aa;padding:.8rem 1rem;font-size:.9rem;color:#7c2d12}
 .rdfab{display:none}
 /* Lisibilité sur téléphone : texte des documents (fenêtre de lecture), pages de méthodes et réponses du correcteur IA.
    .rd = zone de lecture ; .rdh = en-tête de la fenêtre de lecture. Aucun effet sur ordinateur (≥ 768 px). */
 @media (max-width:767.98px){
   :is(#sheet,#app) .rd{text-rendering:optimizeLegibility}
-  #sheet .rd{--fs:var(--rdfs,20px)}
-  #app .rd{--fs:18px}
-  :is(#sheet,#app) .rd :is(p,li,dt,dd,td){font-size:var(--fs,18px);line-height:1.75}
-  :is(#sheet,#app) .rd p{margin:0 0 16px}
-  :is(#sheet,#app) .rd :is(ul,ol){margin-bottom:16px}
+  #sheet .rd{--fs:var(--rdfs,16px)}
+  #app .rd{--fs:16px}
+  :is(#sheet,#app) .rd :is(p,li,dt,dd,td){font-size:var(--fs,16px);line-height:1.7}
+  :is(#sheet,#app) .rd p{margin:0 0 14px}
+  :is(#sheet,#app) .rd :is(ul,ol){margin-bottom:14px}
   :is(#sheet,#app) .rd ul.list-disc{padding-left:1.5rem}
-  :is(#sheet,#app) .rd :is(ul,ol)>li{margin:0 0 12px}
-  :is(#sheet,#app) .rd ol>li.flex{margin-bottom:22px}
+  :is(#sheet,#app) .rd :is(ul,ol)>li{margin:0 0 9px}
+  :is(#sheet,#app) .rd ol>li.flex{margin-bottom:18px}
   :is(#sheet,#app) .rd ol.grid>li{margin-bottom:0}
   :is(#sheet,#app) .rd :is(dt,dd){margin:0}
-  :is(#sheet,#app) .rd h2{font-size:calc(var(--fs,18px)*1.28);line-height:1.25;margin:0 0 10px}
-  :is(#sheet,#app) .rd h3{font-size:calc(var(--fs,18px)*1.11);line-height:1.3;margin:0 0 6px}
-  :is(#sheet,#app) .rd h4{font-size:calc(var(--fs,18px)*1.22);line-height:1.3;margin:28px 0 12px}
-  :is(#sheet,#app) .rd .text-sm{font-size:var(--fs,18px);line-height:1.75}
-  :is(#sheet,#app) .rd .text-xs,:is(#sheet,#app) .rd thead th{font-size:14px;line-height:1.5}
+  :is(#sheet,#app) .rd h2{font-size:calc(var(--fs,16px)*1.25);line-height:1.25;margin:0 0 8px}
+  :is(#sheet,#app) .rd h3{font-size:calc(var(--fs,16px)*1.1);line-height:1.3;margin:0 0 5px}
+  :is(#sheet,#app) .rd h4{font-size:calc(var(--fs,16px)*1.15);line-height:1.3;margin:22px 0 10px}
+  :is(#sheet,#app) .rd .text-sm{font-size:var(--fs,16px);line-height:1.7}
+  :is(#sheet,#app) .rd .text-xs,:is(#sheet,#app) .rd thead th{font-size:13px;line-height:1.5}
   :is(#sheet,#app) .rd p.text-xs{margin:0 0 6px}
-  :is(#sheet,#app) .rd dd.font-display{font-size:calc(var(--fs,18px)*1.17);line-height:1.4}
-  :is(#sheet,#app) .rd ol>li>span.grid{width:2.25rem;height:2.25rem;font-size:17px}
-  :is(#sheet,#app) .rd strong{font-weight:800;color:var(--ink)}
+  :is(#sheet,#app) .rd dd.font-display{font-size:calc(var(--fs,16px)*1.1);line-height:1.4}
+  :is(#sheet,#app) .rd ol>li>span.grid{width:2rem;height:2rem;font-size:15px}
+  :is(#sheet,#app) .rd strong{font-weight:700;color:var(--ink)}
   :is(#sheet,#app) .rd h4:first-child{margin-top:0}
   :is(#sheet,#app) .rd p:last-child,:is(#sheet,#app) .rd :is(ul,ol):last-child,:is(#sheet,#app) .rd :is(ul,ol)>li:last-child{margin-bottom:0}
-  #sheet .rd h4{border-left:4px solid var(--orange);padding-left:10px}
-  #sheet .rd .chip{font-size:16px}
-  #sheet .rd{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  #sheet .rd h4{border-left:3px solid var(--orange);padding-left:9px}
+  #sheet .rd{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
   .rdfab{display:block;position:sticky;bottom:0;height:0;z-index:15;pointer-events:none}
-  .rdfab-in{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;pointer-events:auto;background:#fff;border:2px solid var(--orange);border-radius:9999px;box-shadow:0 8px 22px -8px rgba(28,25,23,.5)}
-  .rdfab button{min-width:46px;height:46px;padding:0 14px;border-radius:9999px;background:#fff;color:#c2410c;font-size:19px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;gap:6px}
+  .rdfab-in{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:3px;padding:3px;pointer-events:auto;background:#fff;border:2px solid var(--orange);border-radius:9999px;box-shadow:0 8px 22px -8px rgba(28,25,23,.5)}
+  .rdfab button{min-width:42px;height:42px;padding:0 12px;border-radius:9999px;background:#fff;color:#c2410c;font-size:17px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;gap:6px}
   .rdfab button#rdPlus{background:#fff7ed}
-  .rdfab button span{font-size:15px;font-weight:700}
+  .rdfab button span{font-size:14px;font-weight:700}
   .rdfab button:disabled{opacity:.35}
-  .pgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .pgbox{position:relative;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .pgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-left:-20px;margin-right:-20px;touch-action:pan-x pan-y}
+  .pgbox{position:relative;margin:0 0 10px;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
   .pgbox canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-  #sheet #imgBox{overflow-x:auto}
+  #sheet #imgBox{overflow-x:auto;margin-left:-20px;margin-right:-20px;touch-action:pan-x pan-y}
+  #sheet #imgBox .rdz{border-radius:0;border-left:0;border-right:0}
   #sheet .rdh{padding-top:10px;padding-bottom:10px}
-  #sheet .rdh h2{font-size:20px;line-height:1.25;overflow-wrap:break-word;word-break:normal;hyphens:manual}
-  #sheet .rdh p{font-size:14px;line-height:1.3;margin-top:2px}
+  #sheet .rdh h2{font-size:18px;line-height:1.25;overflow-wrap:break-word;word-break:normal;hyphens:manual}
+  #sheet .rdh p{font-size:13px;line-height:1.3;margin-top:2px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -450,6 +466,7 @@ const IC={
   search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
   file:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
   image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
   text:'<path d="M17 6H3M21 12H3M15 18H3"/>',
   chart:'<path d="M3 3v18h18"/><path d="M7 16V9M12 16V5M17 16v-4"/>',
@@ -557,7 +574,7 @@ function openModal(html){
   sheet.innerHTML=html;modalEl.hidden=false;document.body.classList.add('lock');
   sheet.scrollTop=0;sheet.focus({preventScroll:true});
 }
-let rdPdf=null; /* PDF ouvert sur téléphone (voir « Lecture confortable sur téléphone ») */
+let rdPdf=null; /* PDF ouvert sur téléphone (voir « Lecture sur téléphone ») */
 function closeModal(){
   if(modalEl.hidden)return;
   if(rdPdf){try{if(rdPdf.io)rdPdf.io.disconnect()}catch(e){}rdPdf=null}
@@ -864,162 +881,123 @@ async function showImages(files,box){
 }
 
 /* =====================================================================
-   Lecture confortable sur téléphone (< 768 px) : taille du texte A− / A+,
-   texte des PDF remis en page pour l'écran, pages d'origine zoomables.
-   Rien de tout cela ne s'active sur ordinateur.
+   Lecture sur téléphone (< 768 px) : A− / A+ règle la taille du texte des documents et des réponses de l'IA ;
+   sur un PDF ou une photo, les mêmes boutons zooment. Les pages PDF sont recadrées (marges blanches retirées),
+   dessinées nettes, à la demande, une à la fois. Rien de tout cela ne s'active sur ordinateur.
    ===================================================================== */
-const RD_SIZES=[18,20,22,24,26,28],RD_ZOOM=[1,1,1.3,1.6,2,2.5];
-let rdStep=(()=>{const v=Math.floor(+store.get('rdStep',1));return v>=0&&v<RD_SIZES.length?v:1})();
+const RD_SIZES=[15,16,17,18,20,22],PDF_ZOOM=[1,1.35,1.7,2.1,2.6,3.2];
+const stepOf=(k,def,len)=>{const v=Math.floor(+store.get(k,def));return v>=0&&v<len?v:def};
+let rdStep=stepOf('rdSz',1,RD_SIZES.length),pzStep=stepOf('pzStep',1,PDF_ZOOM.length);
 const isPhone=()=>!!(window.matchMedia&&window.matchMedia('(max-width:767.98px)').matches);
-const rdFab=()=>`<div class="rdfab"><div class="rdfab-in" role="group" aria-label="Taille du texte"><button type="button" id="rdMinus" data-act="rdSize" data-v="-1" aria-label="Réduire le texte">A−</button><button type="button" id="rdPlus" data-act="rdSize" data-v="1" aria-label="Agrandir le texte">A+<span>Agrandir</span></button></div></div>`;
+const rdZoomMode=()=>!!($('#pdfBox')||$('#imgBox'));
+const rdFab=()=>`<div class="rdfab"><div class="rdfab-in" role="group" aria-label="Taille d'affichage"><button type="button" id="rdMinus" data-act="rdSize" data-v="-1" aria-label="Réduire">A−</button><button type="button" id="rdPlus" data-act="rdSize" data-v="1" aria-label="Agrandir">A+<span>Agrandir</span></button></div></div>`;
 function rdApply(){
   if(!isPhone())return;
   sheet.style.setProperty('--rdfs',RD_SIZES[rdStep]+'px');
-  const mi=$('#rdMinus'),pl=$('#rdPlus');
-  if(mi)mi.disabled=rdStep<=0;
-  if(pl)pl.disabled=rdStep>=RD_SIZES.length-1;
-  $$('#imgBox .rdz').forEach(im=>{im.style.width=(100*RD_ZOOM[rdStep])+'%';im.style.maxWidth='none'});
+  const z=rdZoomMode(),st=z?pzStep:rdStep,len=z?PDF_ZOOM.length:RD_SIZES.length,mi=$('#rdMinus'),pl=$('#rdPlus');
+  if(mi)mi.disabled=st<=0;
+  if(pl)pl.disabled=st>=len-1;
+  $$('#imgBox .rdz').forEach(im=>{im.style.width=(100*PDF_ZOOM[pzStep])+'%';im.style.maxWidth='none'});
   pdfZoom();
 }
 function rdSet(d){
-  const n=Math.max(0,Math.min(RD_SIZES.length-1,rdStep+d));
-  if(n===rdStep)return;
-  rdStep=n;store.set('rdStep',n);rdApply();
+  const z=rdZoomMode(),len=z?PDF_ZOOM.length:RD_SIZES.length,cur=z?pzStep:rdStep,n=Math.max(0,Math.min(len-1,cur+d));
+  if(n===cur)return;
+  if(z){pzStep=n;store.set('pzStep',n)}else{rdStep=n;store.set('rdSz',n)}
+  rdApply();
 }
-/* Extrait le texte d'un PDF (lignes, titres, listes) en retirant « Page X/Y » et les pieds de page répétés.
-   Renvoie null si le PDF n'a presque pas de texte (document scanné) : on garde alors les pages d'origine. */
-async function pdfExtract(doc,max){
-  const pages=[];
-  for(let p=1;p<=max;p++){
-    const page=await doc.getPage(p),tc=await page.getTextContent(),vw=page.view,H=(vw[3]-vw[1])||800;
-    const its=tc.items.filter(i=>typeof i.str==='string'&&i.transform).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.height)||Math.abs(i.transform[3])||10}));
-    its.sort((a,b)=>b.y-a.y||a.x-b.x);
-    const raw=[];
-    for(const it of its){
-      const l=raw[raw.length-1];
-      if(l&&Math.abs(l.y-it.y)<=Math.max(1.5,.4*Math.min(l.h,it.h)))l.its.push(it);else raw.push({y:it.y,h:it.h,its:[it]});
+/* Marges blanches à gauche et à droite : lues sur quelques pages (en petit), puis retirées pour que le texte occupe tout l'écran.
+   Si la mise en page ne s'y prête pas (page pleine, scan avec ombres), on garde la page entière. */
+async function pdfCrop(doc,max){
+  const n=Math.min(max,16),pick=[];
+  for(let i=0;i<n;i++)pick.push(n>=max?i+1:Math.round(1+i*(max-1)/(n-1)));
+  let l=1,r=0;
+  for(const p of pick){
+    const page=await doc.getPage(p),v=page.getViewport({scale:1}),vp=page.getViewport({scale:240/v.width});
+    const W=Math.ceil(vp.width),H=Math.ceil(vp.height),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,W,H);
+    await page.render({canvasContext:g,viewport:vp}).promise;
+    const d=g.getImageData(0,0,W,H).data;
+    for(let y=0;y<H;y++){
+      let o=y*W*4;
+      for(let x=0;x<W;x++,o+=4)if(d[o]+d[o+1]+d[o+2]<690){if(x/W<l)l=x/W;if((x+1)/W>r)r=(x+1)/W}
     }
-    const lines=[];
-    for(const l of raw){
-      l.its.sort((a,b)=>a.x-b.x);
-      let t='',pv=null,hs=0,cs=0;
-      for(const it of l.its){
-        if(pv){const gap=it.x-(pv.x+pv.w);if(gap>.15*Math.max(it.h,pv.h)&&!/\s$/.test(t)&&!/^\s/.test(it.s))t+=' '}
-        t+=it.s;pv=it;
-        const n=it.s.trim().length;if(n){hs+=it.h*n;cs+=n}
-      }
-      t=t.replace(/\s+/g,' ').trim();
-      if(t)lines.push({t,y:l.y,x:l.its[0].x,rel:(l.y-vw[1])/H,h:cs?hs/cs:l.h,p});
-    }
-    pages.push(lines);
+    cv.width=cv.height=0;
   }
-  const key=t=>t.replace(/\d+/g,'#').toLowerCase(),edge=l=>l.rel<.12||l.rel>.88,cnt={};
-  pages.forEach(ls=>new Set(ls.filter(edge).map(l=>key(l.t))).forEach(k=>{cnt[k]=(cnt[k]||0)+1}));
-  const pn=/^(page\s*)?\d+\s*(\/|sur|of)\s*\d+$|^page\s*\d+$|^-?\s*\d+\s*-?$/i;
-  const L=[];
-  pages.forEach(ls=>ls.forEach(l=>{if(edge(l)&&(pn.test(l.t)||(max>1&&cnt[key(l.t)]>=2)))return;L.push(l)}));
-  if(L.reduce((a,l)=>a+l.t.length,0)<30*Math.max(1,max))return null;
-  const hist={};L.forEach(l=>{const k=Math.round(l.h*2)/2;hist[k]=(hist[k]||0)+l.t.length});
-  const body=+Object.keys(hist).sort((a,b)=>hist[b]-hist[a])[0];
-  const gaps=[];
-  for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];if(a.p===b.p&&Math.abs(a.h-body)<.15*body&&Math.abs(b.h-body)<.15*body){const g=a.y-b.y;if(g>.9*body&&g<2.6*body)gaps.push(g)}}
-  gaps.sort((a,b)=>a-b);
-  const lead=gaps.length?gaps[gaps.length>>1]:1.35*body;
-  const mxh={};L.forEach(l=>{if(Math.abs(l.h-body)<.15*body){const k=Math.round(l.x/3)*3;mxh[k]=(mxh[k]||0)+l.t.length}});
-  const mg=+Object.keys(mxh).sort((a,b)=>mxh[b]-mxh[a])[0]||0,ind=l=>l.x-mg>.9*body&&l.x-mg<8*body&&Math.abs(l.h-body)<.15*body;
-  L.forEach((l,i)=>{const a=L[i-1],b=L[i+1],nb=(o)=>o&&o.p===l.p&&ind(o)&&Math.abs(o.x-l.x)<2.5;l.hang=ind(l)&&(nb(a)||nb(b))});
-  const bul=/^(?:[•·▪◦■□●○‣⁃➢➤➔▶►❖✓✔\uf0b7\uf0a7\uf076\uf0d8\uf0fc]\s*|[\-–—*]\s+)/,num=/^(\d{1,2}\s?[.)]|[a-hA-H]\)|[IVX]{1,4}\.)\s+/;
-  const blocks=[];let cur=null,pv=null;
-  for(const l of L){
-    const head=l.h>=body*1.12||(l.t.length>=6&&l.t.length<=90&&l.t===l.t.toUpperCase()&&/[A-ZÀ-Ý]{4}/.test(l.t));
-    const sp=!!pv&&pv.p===l.p&&/[.;:!?»”)]\s*$/.test(pv.t),li=bul.test(l.t)||(l.hang&&(!pv||!pv.hang||sp)),nm=!li&&num.test(l.t),same=!!pv&&pv.p===l.p,gap=same?pv.y-l.y:0;
-    let brk;
-    if(!cur)brk=true;
-    else if(head||cur.k==='h')brk=!(head&&cur.k==='h'&&same&&gap<=1.7*Math.max(l.h,pv.h));
-    else if(li||nm)brk=true;
-    else if(cur.k==='li'&&!l.hang&&!(l.x-mg>.5*body)&&sp)brk=true;
-    else if(same)brk=gap>1.45*lead;
-    else brk=/[.!?:;»”)]\s*$/.test(pv.t);
-    if(brk){cur={k:head?'h':li?'li':'p',t:l.t};blocks.push(cur)}else cur.t+=' '+l.t;
-    pv=l;
-  }
-  let md='',prevK='';
-  blocks.forEach(b=>{
-    const s=b.k==='h'?'## '+b.t:b.k==='li'?'- '+b.t.replace(bul,''):b.t.replace(num,m=>'**'+m.trim()+'** ');
-    md+=(md?(b.k==='li'&&prevK==='li'?'\n':'\n\n'):'')+s;prevK=b.k;
-  });
-  return md?{md}:null;
+  if(r<=l)return null;
+  const pad=n<max?.05:.03;
+  l=Math.max(0,l-pad);r=Math.min(1,r+pad);
+  return r-l<.94&&r-l>.5?{x0:l,x1:r}:null;
 }
-/* PDF sur téléphone : texte lisible par défaut, pages d'origine (zoomables) en option */
+/* PDF sur téléphone : les pages telles quelles, recadrées, sur toute la largeur de l'écran */
 async function pdfMobile(doc,box){
   const max=Math.min(doc.numPages,40);
-  let tx=null;
-  try{tx=await pdfExtract(doc,max)}catch(e){tx=null}
-  if(!box.isConnected)return;
-  const baseW=box.clientWidth||320;
-  box.innerHTML=(tx?'<div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Affichage du document"><button type="button" class="chip" data-act="pdfMode" data-v="text" aria-pressed="true">Texte</button><button type="button" class="chip" data-act="pdfMode" data-v="pages" aria-pressed="false">Pages d\'origine</button></div>':'')
-    +`<div id="pdfTx"${tx?'':' hidden'}>${tx?'<p class="text-xs text-stone-500">Texte mis en page pour le téléphone. Touche « Pages d\'origine » pour voir le PDF tel quel.</p>'+mdLite(tx.md):''}</div><div id="pdfPg" class="pgwrap"${tx?' hidden':''}></div>`
-    +(doc.numPages>max?`<p class="text-sm text-stone-500">Aperçu limité aux ${max} premières pages.</p>`:'');
-  rdPdf={doc,max,baseW,box,items:null,io:null,w:0};
-  if(!tx)await pdfPages();
-}
-async function pdfSetMode(m){
-  const r=rdPdf,tx=$('#pdfTx'),pg=$('#pdfPg');
-  if(!r||!r.box.isConnected||!tx||!pg)return;
-  tx.hidden=m!=='text';pg.hidden=m!=='pages';
-  $$('[data-act=pdfMode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===m)));
-  if(m==='pages'){if(!r.items)await pdfPages();else pdfZoom()}
-  sheet.scrollTop=0;
-}
-async function pdfPages(){
-  const r=rdPdf,pg=$('#pdfPg');
-  if(!r||!pg)return;
-  pg.innerHTML='<p class="text-sm text-stone-500">Chargement des pages…</p>';
+  box.innerHTML='<p class="flex items-center gap-2 text-sm text-stone-500"><span class="spin inline-block h-4 w-4 rounded-full border-2 border-orange-600 border-t-transparent"></span>Préparation des pages…</p>';
+  let crop=null;
+  try{crop=await pdfCrop(doc,max)}catch(e){crop=null}
   const items=[];
   try{
-    for(let p=1;p<=r.max;p++){
-      const page=await r.doc.getPage(p);
-      if(!pg.isConnected)return;
-      const v=page.getViewport({scale:1}),bx=document.createElement('div'),cv=document.createElement('canvas');
-      bx.className='pgbox';bx.style.aspectRatio=v.width+' / '+v.height;bx.appendChild(cv);
-      items.push({page,box:bx,cv,v,z:0,busy:false,again:false});
+    for(let p=1;p<=max;p++){
+      const page=await doc.getPage(p),v=page.getViewport({scale:1}),bx=document.createElement('div'),cv=document.createElement('canvas');
+      const cw=crop?(crop.x1-crop.x0)*v.width:v.width;
+      bx.className='pgbox';bx.style.aspectRatio=cw+' / '+v.height;bx.appendChild(cv);
+      items.push({page,box:bx,cv,v,cw,x0:crop?crop.x0*v.width:0,z:0,busy:false,vis:false});
     }
-  }catch(e){pg.innerHTML='<p class="text-sm text-stone-600">Les pages n\'ont pas pu s\'afficher. Réessaie dans un instant.</p>';return}
-  pg.innerHTML='';items.forEach(i=>pg.appendChild(i.box));
-  r.items=items;
-  r.io=new IntersectionObserver(es=>es.forEach(e=>{
-    const it=items.find(x=>x.box===e.target);if(!it)return;
-    if(e.isIntersecting)pdfDraw(it);else if(!it.busy&&it.cv.width){it.cv.width=it.cv.height=0;it.z=0}
-  }),{root:sheet,rootMargin:'900px 0px'});
-  r.w=0;pdfZoom();
+  }catch(e){if(box.isConnected)box.innerHTML='<div class="rounded-2xl bg-stone-50 p-4 text-sm text-stone-600">Les pages n\'ont pas pu s\'afficher. Réessaie dans un instant.</div>';return}
+  if(!box.isConnected)return;
+  box.innerHTML='<div id="pdfPg" class="pgwrap"></div>'+(doc.numPages>max?`<p class="mt-2 text-sm text-stone-500">Aperçu limité aux ${max} premières pages.</p>`:'');
+  const pg=$('#pdfPg');items.forEach(i=>pg.appendChild(i.box));
+  const r=rdPdf={doc,max,pg,box,items,q:[],w:0,run:false,io:null,baseW:Math.round(sheet.clientWidth||box.clientWidth||360)};
+  r.io=new IntersectionObserver(es=>{
+    for(const e of es){
+      const it=items.find(x=>x.box===e.target);if(!it)continue;
+      it.vis=e.isIntersecting;
+      if(it.vis){if(it.z!==r.w&&!r.q.includes(it))r.q.push(it)}
+      else if(!it.busy&&it.cv.width){it.cv.width=it.cv.height=0;it.z=0} /* page loin de l'écran : on libère la mémoire */
+    }
+    pdfPump();
+  },{root:sheet,rootMargin:'700px 0px'});
+  pdfZoom();
 }
-/* largeur des pages d'origine selon A− / A+ ; on redessine seulement les pages proches de l'écran */
+/* largeur des pages selon A− / A+ ; les pages déjà dessinées restent visibles (étirées) le temps d'être redessinées nettes */
 function pdfZoom(){
   const r=rdPdf;
-  if(!r||!r.items||!r.io||!r.box.isConnected)return;
-  const w=Math.round(r.baseW*RD_ZOOM[rdStep]);
+  if(!r||!r.box.isConnected)return;
+  const w=Math.round(r.baseW*PDF_ZOOM[pzStep]);
   if(r.w===w)return;
-  r.w=w;
-  r.items.forEach(i=>{i.box.style.width=w+'px';i.z=0;r.io.unobserve(i.box);r.io.observe(i.box)});
+  const k=r.w?w/r.w:1,top=sheet.scrollTop,left=r.pg.scrollLeft;
+  r.w=w;r.q.length=0;
+  r.items.forEach(i=>{i.box.style.width=w+'px';i.z=0});
+  if(k!==1){sheet.scrollTop=top*k;r.pg.scrollLeft=left*k} /* on reste au même endroit du document */
+  r.items.forEach(i=>{r.io.unobserve(i.box);r.io.observe(i.box)});
 }
-async function pdfDraw(it){
+/* Une seule page dessinée à la fois, la plus proche de l'écran d'abord : fluide, sans bloquer le défilement */
+async function pdfPump(){
   const r=rdPdf;
-  if(!r)return;
-  if(it.busy){it.again=true;return}
+  if(!r||r.run)return;
+  r.run=true;
+  try{
+    while(rdPdf===r&&r.q.length){
+      const sr=sheet.getBoundingClientRect(),dist=it=>{const b=it.box.getBoundingClientRect();return b.top>sr.bottom?b.top-sr.bottom:b.bottom<sr.top?sr.top-b.bottom:0};
+      r.q.sort((a,b)=>dist(a)-dist(b)||a.box.getBoundingClientRect().top-b.box.getBoundingClientRect().top);
+      const it=r.q.shift();
+      if(!it.vis||it.z===r.w)continue;
+      await pdfDraw(r,it);
+    }
+  }finally{r.run=false}
+}
+async function pdfDraw(r,it){
+  const w=r.w;
   it.busy=true;
   try{
-    do{
-      it.again=false;
-      const w=r.w||r.baseW;
-      if(it.z===w&&it.cv.width)break;
-      const dpr=Math.min(window.devicePixelRatio||1,2);
-      let sc=w/it.v.width*dpr;const px=it.v.width*sc*it.v.height*sc;
-      if(px>5e6)sc*=Math.sqrt(5e6/px);
-      const vp=it.page.getViewport({scale:sc});
-      it.cv.width=Math.floor(vp.width);it.cv.height=Math.floor(vp.height);
-      await it.page.render({canvasContext:it.cv.getContext('2d'),viewport:vp}).promise;
-      it.z=w;
-    }while(it.again);
+    const cssW=w,cssH=w*it.v.height/it.cw;
+    let k=Math.min(Math.max(window.devicePixelRatio||1,1.5),3); /* au moins 1,5 et jusqu'à 3 pixels par pixel d'écran : texte net */
+    const px=cssW*cssH*k*k;if(px>5e6)k*=Math.sqrt(5e6/px); /* plafond de mémoire */
+    const sc=cssW*k/it.cw,vp=it.page.getViewport({scale:sc,offsetX:-it.x0*sc});
+    const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(cssW*k));cv.height=Math.max(1,Math.round(cssH*k));
+    const g=cv.getContext('2d',{alpha:false});g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+    await it.page.render({canvasContext:g,viewport:vp}).promise;
+    if(rdPdf===r&&it.box.contains(it.cv)){it.box.replaceChild(cv,it.cv);it.cv=cv;it.z=w} /* on remplace la page d'un coup : pas de clignotement */
   }catch(e){}
   it.busy=false;
 }
@@ -1743,7 +1721,7 @@ const FOLLOW_MAX=6; /* suivis gratuits sur un même sujet (1 crédit = 1 sujet +
 const VIP_FOLLOW_MAX=100; /* Pass VIP actif : suivis « illimités » (garde-fou de 100 par sujet, même valeur que dans la fonction corrector) */
 const aiUnl=()=>AI.fuMax>FOLLOW_MAX; /* vrai pour un compte VIP : le serveur annonce plus que la limite gratuite */
 const aiCap=()=>AI.rem&&AI.rem.vip?VIP_FOLLOW_MAX:FOLLOW_MAX;
-const AI={subject:'',cls:'',kind:'',mode:REMOTE?'study':'correct',enonce:'',copie:'',photos:[],state:'checking',offCode:'',lim:null,busy:false,out:'',note:'',err:'',ctl:null,rem:null,who:'',why:'',exhausted:false,partial:false,retry:false,refunded:false,
+const AI={subject:'',cls:'',kind:'',mode:REMOTE?'study':'correct',enonce:'',copie:'',photos:[],cam:null,state:'checking',offCode:'',lim:null,busy:false,out:'',note:'',err:'',ctl:null,rem:null,who:'',why:'',exhausted:false,partial:false,retry:false,refunded:false,
   code:'',view:'form',thread:'',turns:[],sent:null,fu:0,fuMax:FOLLOW_MAX,pend:null,armed:'',draft:''};
 const AI_STALE={};
 let SAMPLE=null,sampleP=null;
@@ -1860,14 +1838,17 @@ function aiPhotos(){
   const box=$('#aiPhotoBox');if(!box)return;
   const im=AI.lim&&AI.lim.images;
   if(!im){box.innerHTML='';return}
+  const ph=isPhone(); /* sur téléphone : bouton « Prendre en photo » + galerie ; sur ordinateur : le bloc d'origine, inchangé */
   box.innerHTML=`<div><span class="mb-1 block text-sm font-semibold">Photos <span class="font-normal text-stone-500">(sujet ou copie manuscrite, ${im.maxCount} maximum)</span></span>
-    <input id="aiPhoto" data-in="aiPhoto" type="file" accept="${esc(im.mediaTypes.join(','))}" multiple class="sr-only">
-    <label for="aiPhoto" class="dz !flex-row !justify-start !gap-3 !p-3 text-left"><span class="text-stone-400">${I('image','h-6 w-6')}</span><span class="text-sm font-semibold">${AI.photos.length?'Ajouter une photo':'Prendre ou choisir une photo'}</span></label>
+    ${ph?`<input id="aiPhotoCam" data-in="aiPhoto" type="file" accept="image/*" capture="environment" class="sr-only">`:''}
+    <input id="aiPhoto" data-in="aiPhoto" type="file" accept="${ph?'image/*':esc(im.mediaTypes.join(','))}" multiple class="sr-only">
+    ${ph?`<div class="at-cam-row"><label for="aiPhotoCam" class="at-cam-btn at-cam-main">${I('camera','h-5 w-5')}<span>${AI.photos.length?'Autre photo':'Prendre en photo'}</span></label><label for="aiPhoto" class="at-cam-btn">${I('image','h-5 w-5')}<span>Galerie</span></label></div>`
+      :`<label for="aiPhoto" class="dz !flex-row !justify-start !gap-3 !p-3 text-left"><span class="text-stone-400">${I('image','h-6 w-6')}</span><span class="text-sm font-semibold">${AI.photos.length?'Ajouter une photo':'Prendre ou choisir une photo'}</span></label>`}
     ${AI.photos.length?`<ul class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">${AI.photos.map((p,i)=>`<li class="relative"><img src="${p.url}" alt="${esc(p.name)}" class="aspect-square w-full rounded-xl border border-stone-200 object-cover"><button type="button" data-act="aiRmPhoto" data-i="${i}" class="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-stone-900/80 text-white hover:bg-red-700" aria-label="Retirer la photo ${i+1}">${I('x','h-4 w-4')}</button></li>`).join('')}</ul>`:''}</div>`;
 }
 function aiPick(files){
   const im=AI.lim&&AI.lim.images;if(!im)return;
-  const ok=files.filter(f=>im.mediaTypes.includes(f.type));
+  const ok=files.filter(f=>isPhone()?/^image\//.test(f.type):im.mediaTypes.includes(f.type)); /* téléphone : toute image (convertie en JPEG avant l'envoi) ; ordinateur : JPG ou PNG comme avant */
   if(files.length&&!ok.length){aiMsg('Choisis une photo au format JPG ou PNG.');return}
   for(const f of ok){
     if(AI.photos.length>=im.maxCount){aiMsg(`${im.maxCount} photos au maximum.`);break}
@@ -2660,7 +2641,7 @@ async function getSampleR(){
   AI.rem={left:+b.left||0,limit:+b.limit||0,vip:!!b.vip};
   AI.fuMax=+b.follow_max||FOLLOW_MAX; /* 6 (compte gratuit) ou illimité (Pass VIP actif), tel que le serveur l'annonce */
   if(!b.enabled){AI.why=b.why||'off';return null}
-  AI.lim=b.images?{images:{maxCount:b.images.maxCount,mediaTypes:b.images.mediaTypes,maxInputBytes:15*1024*1024}}:null;
+  AI.lim=b.images?{images:{maxCount:b.images.maxCount,mediaTypes:b.images.mediaTypes,follow:!!b.images.follow,maxInputBytes:15*1024*1024}}:null; /* follow : le serveur accepte une photo jointe à un suivi */
   aiRestore(); /* discussion en cours avant un rechargement de la page ? */
   return aiRemote;
 }
@@ -2709,7 +2690,7 @@ async function aiRemote(p,opts){
     let r;
     arm(70000);
     try{
-      r=await fetch(FN_URL('corrector'),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE.key,Authorization:'Bearer '+t},body:JSON.stringify({action:'run',subject:p.subject,cls:p.cls,kind:p.kind,mode:p.mode,enonce:p.enonce,copie:p.copie,...(p.thread?{thread:p.thread,step:p.step||'libre',msg:p.msg||'',history:p.history||[]}:{}),...(images?{images}:{})}),signal:ctl.signal});
+      r=await fetch(FN_URL('corrector'),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE.key,Authorization:'Bearer '+t},body:JSON.stringify({action:'run',subject:p.subject,cls:p.cls,kind:p.kind,mode:p.mode,enonce:p.enonce,copie:p.copie,...(p.thread?{thread:p.thread,step:p.step||'libre',msg:p.msg||'',history:p.history||[]}:{}),...(images?{images}:{}),...(opts.msgImage?{msg_image:opts.msgImage}:{})}),signal:ctl.signal});
     }catch(e){throw err(e&&e.name==='AbortError'?stopped():'network')}
     if(!r.ok||!/ndjson/.test(r.headers.get('Content-Type')||'')){
       const j=await r.json().catch(()=>({}));
@@ -2755,7 +2736,7 @@ const stepList=()=>{const s=AI.sent;return !s?[]:s.mode==='correct'?FOLLOW_STEPS
 const stepAsk=k=>{const s=AI.sent;return s&&s.mode!=='correct'?(STEP_ASK[k]||''):''}; /* étapes qui attendent un texte de l'élève */
 const stepName=k=>{const x=stepList().find(y=>y[0]===k);return x?x[1]:'Ma question'};
 const aiEnded=()=>!!AI.thread&&AI.fu>=AI.fuMax;
-const userTurn=pd=>({r:'u',t:pd.msg||pd.label||'Suite',s:pd.step||'libre',label:pd.label||'',msg:pd.msg||''});
+const userTurn=pd=>({r:'u',t:(pd.msg||pd.label||(pd.img?'':'Suite'))+(pd.img?(pd.msg||pd.label?' ':'')+'[photo jointe]':''),s:pd.step||'libre',label:pd.label||'',msg:pd.msg||'',img:pd.imgUrl||'',photo:!!pd.img});
 function aiChatReset(){
   Object.assign(AI,{view:'form',thread:'',turns:[],sent:null,fu:0,fuMax:aiCap(),pend:null,armed:'',draft:'',out:'',note:'',err:'',code:'',exhausted:false,partial:false,retry:false,refunded:false});
   try{sessionStorage.removeItem(AT_KEY)}catch(e){}
@@ -2766,7 +2747,7 @@ function aiSave(){
   try{
     const s=AI.sent;
     if(!s||!AI.thread||s.files.length||!s.who){sessionStorage.removeItem(AT_KEY);return}
-    sessionStorage.setItem(AT_KEY,JSON.stringify({who:s.who,t0:s.t0||Date.now(),thread:AI.thread,fu:AI.fu,max:AI.fuMax,turns:AI.turns,sent:{subject:s.subject,cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie}}));
+    sessionStorage.setItem(AT_KEY,JSON.stringify({who:s.who,t0:s.t0||Date.now(),thread:AI.thread,fu:AI.fu,max:AI.fuMax,turns:AI.turns.map(x=>x.img?{...x,img:''}:x),sent:{subject:s.subject,cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie}}));
   }catch(e){}
 }
 function aiRestore(){
@@ -2808,6 +2789,7 @@ async function aiExec(kind){
   const lv=$('#aiLive');if(lv&&lv.scrollIntoView)lv.scrollIntoView({behavior:'smooth',block:'start'});
   const opts={signal:AI.ctl.signal,onText:u=>{AI.out=u.text;aiLivePaint()},onMeta:m=>{meta=m},onImages:im=>{s.imgData=im}};
   if(s.imgData)opts.imgData=s.imgData;else if(s.files.length)opts.images=s.files;
+  if(kind==='follow'&&pd.img)opts.msgImage=pd.img; /* photo jointe à ce suivi (déjà réduite) */
   const p={subject:s.subject,cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie};
   if(kind==='follow'){p.thread=s.thread;p.step=pd.step||'libre';p.msg=pd.msg||'';p.history=aiHistory()}
   try{
@@ -2864,15 +2846,29 @@ async function aiExec(kind){
 function aiSendStep(step,msg){
   if(AI.busy||!AI.sent||!AI.thread||aiEnded())return;
   step=step||'libre';msg=String(msg||'').trim().slice(0,1500);
-  if(step==='libre'&&msg.length<2){aiChatMsg('Écris ta question, ou choisis une étape ci-dessus.');return}
-  if(stepAsk(step)&&!msg){AI.armed=step;aiComposePaint();aiChatMsg(stepAsk(step));const t=$('#aiMsgIn');if(t)t.focus();return}
-  AI.pend={step,msg,label:step==='libre'?'':stepName(step)};
-  AI.armed='';AI.draft='';
+  const cam=aiCamOn()?AI.cam:null;
+  if(step==='libre'&&msg.length<2&&!cam){aiChatMsg(aiCamOn()?'Écris ta question, joins une photo, ou choisis une étape ci-dessus.':'Écris ta question, ou choisis une étape ci-dessus.');return}
+  if(stepAsk(step)&&!msg&&!cam){AI.armed=step;aiComposePaint();aiChatMsg(stepAsk(step));const t=$('#aiMsgIn');if(t)t.focus();return}
+  AI.pend={step,msg,label:step==='libre'?'':stepName(step),img:cam?cam.data:null,imgUrl:cam?cam.url:''};
+  AI.cam=null;AI.armed='';AI.draft='';
   aiExec('follow');
 }
 function aiRetryR(){if(AI.sent&&!AI.busy)aiExec(AI.pend?'follow':'open')}
 function aiChatMsg(m){const e=$('#aiChatMsg');if(e){e.textContent=m;e.hidden=false}}
 const aiGrow=t=>{t.style.height='auto';t.style.height=Math.min(t.scrollHeight,128)+'px'};
+/* Photo jointe à un suivi (appareil photo ou galerie) : proposée seulement si le serveur l'accepte (statut « images.follow »). */
+const aiCamOn=()=>!!(isPhone()&&AI.lim&&AI.lim.images&&AI.lim.images.follow&&AI.thread); /* téléphone seulement : la version ordinateur garde sa zone de saisie d'origine */
+async function aiCamPick(f){
+  if(!f||AI.busy||!aiCamOn())return;
+  if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||'')){aiChatMsg('Choisis une photo (JPG ou PNG).');return}
+  if(f.size>AI.lim.images.maxInputBytes){aiChatMsg('Cette photo est trop lourde.');return}
+  try{
+    const data=await shrinkImage(f); /* JPEG de 1600 px au plus, comme les photos de l'ouverture */
+    AI.cam={data,url:'data:'+data.type+';base64,'+data.data};
+    aiComposePaint();aiChatMsgHide();
+  }catch(e){aiChatMsg('Cette photo n\'a pas pu être lue. Essaie-en une autre (JPG ou PNG).')}
+}
+function aiChatMsgHide(){const e=$('#aiChatMsg');if(e)e.hidden=true}
 
 /* ----- Affichage ----- */
 function aiChatHtml(){
@@ -2883,7 +2879,7 @@ function aiChatHtml(){
       <div class="at-ctx"><span class="at-badge">${esc(s.subject)}${s.kind?' · '+esc(s.kind):''}</span><span class="at-count" id="aiFu"></span></div>
       <button type="button" data-act="aiNew" class="${BTN_O} !py-2 text-sm">${I('plus','h-4 w-4')}Nouveau sujet</button>
     </div>
-    <details class="at-subj"><summary>Voir mon sujet</summary><p>${esc(body)}</p></details>
+    <details class="at-subj"><summary>Voir mon sujet</summary><p>${esc(body)}</p>${np&&AI.photos.length===np?`<div class="at-thumbs">${AI.photos.map(p=>`<img src="${p.url}" alt="Photo du sujet">`).join('')}</div>`:''}</details>
     <div id="aiPast" class="at-turns"></div>
     <div id="aiLive" class="at-turns" aria-live="polite"></div>
     <div id="aiCompose"></div>
@@ -2891,7 +2887,7 @@ function aiChatHtml(){
   </div>`;
 }
 function aiTurnHtml(x,i){
-  if(x.r==='u')return `<div class="at-me">${x.label?`<strong>${esc(x.label)}</strong>${x.msg?'<br>':''}`:''}${esc(x.msg||'')}</div>`;
+  if(x.r==='u')return `<div class="at-me">${x.img?`<img class="at-photo" src="${x.img}" alt="Photo envoyée">`:x.photo?`<span class="at-photo-ph">${I('camera','h-4 w-4')}Photo envoyée</span>${x.label||x.msg?'<br>':''}`:''}${x.label?`<strong>${esc(x.label)}</strong>${x.msg?'<br>':''}`:''}${esc(x.msg||'')}</div>`;
   return `<article class="at-bot rd">${mdLite(aiNorm(x.t))}${x.stopped?`<p class="at-note mt-3">Réponse arrêtée : elle peut être incomplète.</p>`:''}${x.cut?`<p class="at-note mt-3">La réponse a été coupée : demande la suite avec une étape (par exemple seulement l'introduction).</p>`:''}<div class="at-bot-tools"><button type="button" data-act="aiCopy" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I('copy','h-4 w-4')}Copier</button></div></article>`;
 }
 function aiLivePaint(){
@@ -2927,12 +2923,15 @@ function aiComposePaint(){
   el.innerHTML=`<div class="at-compose">
     <div class="at-steps" role="group" aria-label="Étapes proposées">${stepList().map(x=>`<button type="button" class="chip" data-act="aiStep" data-v="${x[0]}" aria-pressed="${AI.armed===x[0]}" ${off?'disabled':''}>${esc(x[1])}</button>`).join('')}</div>
     ${AI.armed?`<p class="at-hint" style="margin:0 0 .45rem"><strong>${esc(stepName(AI.armed))}</strong> : ${esc(stepAsk(AI.armed))} <button type="button" data-act="aiDisarm" class="font-semibold underline">Annuler</button></p>`:''}
+    ${aiCamOn()&&AI.cam?`<div class="at-prev"><img src="${AI.cam.url}" alt="Photo jointe"><span>Photo jointe à ton prochain message</span><button type="button" data-act="aiCamClear" aria-label="Retirer la photo" ${off?'disabled':''}>${I('x','h-4 w-4')}</button></div>`:''}
     <form id="aiChatForm" class="at-form" novalidate>
+      ${aiCamOn()?`<input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" class="sr-only"><button type="button" class="at-cam" data-act="aiCamera" aria-label="Prendre une photo" ${off?'disabled':''}>${I('camera','h-5 w-5')}</button>`:''}
       <label for="aiMsgIn" class="sr-only">Ta question</label>
       <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" maxlength="1500" class="field at-ta" placeholder="${esc(AI.armed?stepAsk(AI.armed):'Pose ta question sur ce sujet…')}" ${off?'disabled':''}></textarea>
       <button type="submit" class="at-send" aria-label="Envoyer" ${off?'disabled':''}>${I('send','h-5 w-5')}</button>
     </form>
     <p id="aiChatMsg" role="alert" class="at-hint font-semibold text-red-700" hidden></p>
+    ${aiCamOn()&&!AI.cam?`<p class="at-hint">Tu peux joindre une photo de ton sujet, d'un exercice ou de ta copie : bouton appareil photo, ou <button type="button" data-act="aiGallery" class="font-semibold underline" ${off?'disabled':''}>une image de la galerie</button>.</p>`:''}
     <p class="at-hint">${unl?`${I('crown','mr-1 inline h-4 w-4')}Pass VIP : suivis illimités sur ce sujet, sans correction en plus.`:`Il te reste ${left} suivi${left>1?'s':''} sur ce sujet, sans correction en plus.`}</p></div>`;
   const t2=$('#aiMsgIn');if(t2){t2.value=AI.draft;aiGrow(t2);if(had&&!off)t2.focus()}
 }
@@ -3816,7 +3815,6 @@ const ACT={
   openRes(el){openRes(el.dataset.id,el.dataset.preview==='1')},
   closeModal(){closeModal()},
   rdSize(el){rdSet(+el.dataset.v)},
-  pdfMode(el){pdfSetMode(el.dataset.v)},
   choosePlan(el){openPay(el.dataset.id)},
   payMethod(el){payStep2(el.dataset.v)},
   payBack(){payStep1()},
@@ -3877,14 +3875,19 @@ const ACT={
   aiRetry(){if(REMOTE)aiRetryR();else aiRun()},
   aiCopy(el){const i=el&&el.dataset.i!==undefined?+el.dataset.i:-1,x=i>=0?AI.turns[i]:null;copyText(x?aiNorm(x.t):AI.out,x?'Réponse':'Correction')},
   aiStep(el){aiSendStep(el.dataset.v,AI.draft)},
+  aiCamera(){const i=$('#aiCamIn');if(i&&!AI.busy)i.click()},
+  aiGallery(){const i=$('#aiGalIn');if(i&&!AI.busy)i.click()},
+  aiCamClear(){AI.cam=null;aiComposePaint()},
   aiDisarm(){AI.armed='';aiComposePaint()},
   aiDropPend(){AI.pend=null;AI.err='';AI.out='';AI.partial=false;AI.retry=false;AI.code='';aiChatPaint()},
   aiBack(){ /* retour au formulaire : la discussion est abandonnée, les champs saisis sont gardés */
     if(AI.busy)return;
+    AI.cam=null;
     aiChatReset();atRender();window.scrollTo(0,0);
   },
   aiNew(){
     if(AI.busy){toast('Appuie d\'abord sur « Arrêter ».');return}
+    AI.cam=null;
     AI.photos.forEach(p=>URL.revokeObjectURL(p.url));
     aiChatReset();
     Object.assign(AI,{enonce:'',copie:'',photos:[],out:'',note:'',err:'',exhausted:false,partial:false,retry:false,refunded:false});
@@ -3949,6 +3952,7 @@ const INP={
   aiCopie(el){AI.copie=el.value},
   aiMsgIn(el){AI.draft=el.value;aiGrow(el);const m=$('#aiChatMsg');if(m)m.hidden=true},
   aiPhoto(el){const fl=el.files?Array.from(el.files):[];el.value='';aiMsgHide();aiPick(fl)},
+  aiCamIn(el){const f=el.files&&el.files[0];el.value='';aiCamPick(f)},
   gSubj(el){G.subj=el.value;adminRender()},
   gFree(el){const n=Math.max(0,Math.min(20,Math.floor(+el.value)));store.set('aiFree',Number.isFinite(n)?n:FREE_PER_DAY);toast('Corrections gratuites par jour : '+freeQuota())},
   pStatus(el){A.pStatus=el.value;A.shown=10;$('#txBox').innerHTML=txHtml(allPays())},
