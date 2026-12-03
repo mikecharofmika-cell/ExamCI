@@ -184,6 +184,34 @@ body:has(.at-compose) #supFab{display:none}
   .at-compose .at-hint{margin-top:.3rem}
   .at-compose .at-info{display:none}
 }
+/* ---- Atelier sur téléphone : la discussion d'abord (écran de départ : matière, classe, type de travail, bulle d'accueil, barre de saisie) ---- */
+@media (max-width:767.98px){
+  .at-start-main,.at-ia .at-chat-main{display:flex;flex-direction:column;min-height:calc(100vh - 9rem - var(--tab-h));min-height:calc(100dvh - 9rem - var(--tab-h))}
+  .at-start-main>#aiCompose,.at-ia .at-chat-main>#aiCompose{margin-top:auto;padding-top:.6rem}
+  .at-ia .at-chat-main>.at-head,.at-ia .at-chat-main>.at-subj,.at-ia .at-chat-main>.at-turns{flex:none}
+}
+.at-start-main>#aiPast{margin-bottom:.6rem}
+.at-ctxbar{border:1px solid var(--line);background:#fff;border-radius:1.1rem;padding:.55rem .65rem .6rem;margin-bottom:.7rem}
+.at-sel2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.5rem;margin-bottom:.5rem}
+.at-lab{display:block;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 .2rem .15rem}
+.at-sel2 select.field{height:2.5rem;padding:.3rem 1.35rem .3rem .55rem;font-size:.875rem;border-radius:.75rem;text-overflow:ellipsis}
+.at-types{display:flex;gap:.35rem;overflow-x:auto;padding:.1rem 0 .3rem;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 1.4rem),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 1.4rem),transparent)}
+.at-types::-webkit-scrollbar{display:none}
+.at-types::after{content:"";flex:none;width:1.4rem}
+.at-types .chip{flex:none;padding:.3rem .75rem;font-size:.8rem}
+.at-struct{margin:.1rem .15rem 0;font-size:.75rem;line-height:1.4;color:var(--ink-soft)}
+.at-struct strong{color:var(--orange-deep)}
+.at-hello{padding:.65rem .9rem;border-radius:1.1rem;font-size:.875rem;line-height:1.5}
+.at-hello p{margin:0}
+.at-q{margin:0 .2rem .2rem}
+.at-thumbrow{display:flex;flex-wrap:wrap;gap:.7rem;margin:.1rem 0 .1rem}
+.at-thumbrow .at-thumb{margin:.1rem .1rem .4rem .15rem}
+@media (max-width:767.98px){
+  .wrap.at-ia{padding-top:.75rem;padding-bottom:1rem}
+  .at-ia>h1,.at-ia>p{display:none}
+  .at-ia>[role=tablist]{margin-top:0}
+  .at-ia>#atBody{margin-top:.7rem}
+}
 .at-cam-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .at-cam-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.5rem .75rem;border:2px dashed #d6d3d1;border-radius:1rem;background:#fff;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
 .at-cam-btn:hover{border-color:var(--orange);background:var(--orange-soft)}
@@ -1825,12 +1853,14 @@ function atRender(){
     t.classList.toggle('bg-white',on);t.classList.toggle('text-orange-800',on);t.classList.toggle('shadow-sm',on);
     t.classList.toggle('text-stone-600',!on);
   });
+  if(b.parentElement)b.parentElement.classList.toggle('at-ia',REMOTE&&W.tab==='ia'); /* téléphone : le titre de la page s'efface pour laisser la place à la discussion */
   if(W.tab==='methodes')b.innerHTML=methodsHtml();
   else{b.innerHTML=aiHtml();aiInit()}
 }
 
 function aiHtml(){
   if(REMOTE&&AI.view==='chat'&&AI.sent)return aiChatHtml();
+  if(aiStartOn())return aiStartHtml(); /* téléphone : la discussion d'abord (voir p3r) */
   const kinds=KINDS[AI.subject]||[],modes=REMOTE?MODES_R:MODES;
   if(REMOTE&&!modes.some(m=>m[0]===AI.mode))AI.mode='study';
   return `<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -1863,7 +1893,7 @@ function aiInit(){
     if(s===AI_STALE)return;
     AI.state=s?'ready':(REMOTE&&(!R.me||AI.why==='login')?'login':'off');
     if(W.tab==='ia'&&current==='atelier'){
-      if(REMOTE&&AI.view==='chat'&&AI.sent&&!$('#aiPast'))atRender(); /* discussion retrouvée après un rechargement */
+      if(REMOTE&&AI.view==='chat'&&AI.sent&&(!$('#aiPast')||$('#aiStart')))atRender(); /* discussion retrouvée après un rechargement */
       else{aiStatus();aiPhotos();aiQuotaUpdate();if(REMOTE)aiComposePaint()} /* le statut du compte a pu changer (Pass VIP activé) : la zone de saisie ou le bloc de fin se réaffiche */
     }
   });
@@ -2469,7 +2499,7 @@ function aiAuthChanged(){
   quizAuthChanged();
   if(AI.busy)return;
   const other=!!AI.sent&&AI.sent.who!==(R.me?R.me.id:''); /* autre compte : la discussion de l'ancien compte disparaît */
-  if(other)aiChatReset();
+  if(other){aiChatReset();AT.stage='enonce';AT.n0=0}
   AI.state='checking';AI.who='';AI.rem=null;AI.why='';AI.exhausted=false;AI.err='';
   if(current==='atelier'&&W.tab==='ia'){if(other)atRender();else aiInit()}
 }
@@ -2781,9 +2811,86 @@ async function aiRemote(p,opts){
    C'est le serveur qui décide de tout (crédit, nombre de suivis, même sujet) : la page ne fait que dialoguer avec lui. */
 const STEP_ASK={arg:'Quel argument ou quel point veux-tu que j\'explique ?',verif:'Écris ton résultat ou ta démarche : je la vérifie.',fautes:'Colle ici ton essai : je relève tes fautes.'};
 const AT_KEY='examci.atelier';
-const stepList=()=>{const s=AI.sent;return !s?[]:s.mode==='correct'?FOLLOW_STEPS.copie:(FOLLOW_STEPS[FAMILY[s.subject]||'lettres']||[])};
-const stepAsk=k=>{const s=AI.sent;return s&&s.mode!=='correct'?(STEP_ASK[k]||''):''}; /* étapes qui attendent un texte de l'élève */
-const stepName=k=>{const x=stepList().find(y=>y[0]===k);return x?x[1]:'Ma question'};
+/* ---------- Atelier sur téléphone : « discussion d'abord » + types de travail selon la classe ET la matière ----------
+   La fonction « corrector » ne connaît que ses propres types (kind) et ses propres étapes. Chaque libellé affiché ici est donc rattaché
+   à un type connu du serveur ou, pour « Texte argumentatif » (3ème) et « Commentaire de texte » (Histoire-Géographie), à une courte
+   consigne placée devant l'énoncé. Les consignes d'étape (hint) sont ajoutées au message envoyé, jamais à ce que l'élève voit.
+   Rien dans ce bloc ne touche au serveur ni aux constantes de méthode (KINDS, CASE_OF, FOLLOW_STEPS…). */
+const AT={type:'',touched:false,stage:'enonce',n0:0}; /* type : identifiant du type choisi ; stage : « Corriger ma copie » se fait en deux temps (sujet, puis copie) ; n0 : photos déjà jointes au sujet */
+const AT_RAW_MAX=3800; /* place gardée pour la consigne de type devant l'énoncé (le serveur lit 4000 caractères) */
+const AT_CTX={
+  arg:"[Type de travail choisi : texte argumentatif de 3ème (une thèse, des arguments illustrés d'exemples, une conclusion) ; ce n'est ni une dissertation ni un commentaire composé.]",
+  hg:"[Type de travail choisi : commentaire de texte en Histoire-Géographie (introduction et contexte, explication et analyse par parties, conclusion et portée).]"
+};
+const AT_ORD=['intro','dev','concl'];
+const AT_PARTS={
+  fr:{labels:["Introduction","Centres d'intérêt / Axes de lecture","Conclusion"],nouns:["l'introduction","les centres d'intérêt (axes de lecture)","la conclusion"],
+    intro:"Pour ce commentaire composé, rédige l'introduction : accroche, présentation du texte (auteur, œuvre, date, thème), problématique et annonce des centres d'intérêt.",
+    dev:"Pour ce commentaire composé, développe les centres d'intérêt (axes de lecture) : pour chaque axe, une idée directrice, des procédés d'écriture relevés dans le texte (citations courtes) et leur effet.",
+    concl:"Pour ce commentaire composé, rédige la conclusion : bilan des centres d'intérêt, réponse à la problématique et ouverture."},
+  ph:{labels:["Introduction","Étude ordonnée / Axes d'analyse","Conclusion"],nouns:["l'introduction","l'étude ordonnée (axes d'analyse)","la conclusion"],
+    intro:"Pour cette explication de texte, rédige l'introduction : présentation de l'auteur et du texte, thème, thèse, problème posé et annonce de l'étude ordonnée.",
+    dev:"Pour cette explication de texte, mène l'étude ordonnée : suis le mouvement du texte, un axe d'analyse par partie, en expliquant les idées et les termes importants.",
+    concl:"Pour cette explication de texte, rédige la conclusion : bilan de l'étude, intérêt et portée philosophique du texte."},
+  hg:{labels:["Introduction / Contexte","Explication & Analyse par parties","Conclusion / Portée"],nouns:["l'introduction et le contexte","l'explication et l'analyse par parties","la conclusion et la portée"],
+    intro:"Pour ce commentaire de texte, rédige l'introduction et présente le contexte : nature et auteur du document, date, situation historique ou géographique, thème, problématique et plan.",
+    dev:"Pour ce commentaire de texte, rédige l'explication et l'analyse par parties : pour chaque partie, explique les idées du document et complète avec les connaissances du cours.",
+    concl:"Pour ce commentaire de texte, rédige la conclusion et la portée : bilan, importance et conséquences du document."}
+};
+const atK=(s,k)=>(KINDS[s]||[]).includes(k)?k:''; /* un type n'est transmis au serveur que s'il le connaît */
+/* Les types proposés pour une matière et une classe. Aucun format littéraire hors des matières littéraires. */
+function atTypes(s,c){
+  const T=(id,label,kind,o)=>({id,label,kind:atK(s,kind),ctx:'',parts:'',lead:null,rename:null,arm:'',info:'',tip:'',def:false,...o});
+  const C=(id,label,kind,P,o)=>{ /* type « commentaire » : trois parties */
+    const p=AT_PARTS[P],rn={arg:['Expliquer un point']};AT_ORD.forEach((k,i)=>{rn[k]=[p.labels[i],p[k]]});
+    return T(id,label,kind,{parts:P,lead:[...AT_ORD,'plan','redac','arg','refs'],rename:rn,...o});
+  };
+  const I=()=>T('intro','Introduction seule','Introduction seule'),P=()=>T('plan','Plan détaillé','Plan détaillé');
+  const fam=FAMILY[s];
+  if(s==='Français')return c==='3ème'
+    ?[T('arg','Texte argumentatif','',{ctx:AT_CTX.arg,def:true,info:"Une thèse, des arguments avec exemples, une conclusion.",rename:{dev:["Arguments et exemples","Pour ce texte argumentatif de 3ème, développe les arguments : chacun avec un exemple précis et des mots de liaison."],refs:["Exemples précis"]}}),I(),P()]
+    :[C('comm','Commentaire de texte / Commentaire composé','Commentaire composé','fr'),T('diss','Dissertation','Dissertation littéraire'),I(),P()];
+  if(s==='Philosophie')return [C('comm','Commentaire / Explication de texte','Explication de texte','ph'),T('diss','Dissertation','Dissertation'),I(),P()];
+  if(s==='Histoire-Géographie')return [C('comm','Commentaire de texte','Étude de documents','hg',{ctx:AT_CTX.hg}),T('doc','Étude de documents','Étude de documents'),T('comp','Composition','Composition'),I()];
+  if(fam==='sci'){
+    const k='Exercice ou problème';
+    return [T('resol','Résolution détaillée',k,{lead:['resol','indice','methode','verif']}),
+      T('meth','Explication / Méthode',k,{lead:['methode','indice','resol','verif']}),
+      T('verif','Vérifier ma démarche',k,{lead:['verif','indice','methode','resol'],rename:{verif:['Vérifier ma démarche']},arm:'verif',tip:"Envoie l'énoncé : ensuite je te demanderai ta démarche pour la vérifier."}),
+      T('libre','Mode libre','')];
+  }
+  if(fam==='lang')return (KINDS[s]||[]).map((k,i)=>T('k'+i,k,k)).concat([T('libre','Mode libre','')]);
+  return [];
+}
+/* Le type choisi (écran de départ) ou le type de la discussion ouverte (s = AI.sent) */
+function atType(s){
+  const list=s?atTypes(s.subject,s.cls):atTypes(AI.subject,AI.cls),id=s?s.type:AT.type;
+  return id?(list.find(t=>t.id===id)||null):null;
+}
+/* Classe ou matière changée : la liste des types est recalculée et toute sélection devenue incompatible est réinitialisée */
+function atSync(){
+  const list=atTypes(AI.subject,AI.cls);
+  if(AT.type&&!list.some(t=>t.id===AT.type)){AT.type='';AT.touched=false}
+  if(!AT.type&&!AT.touched){const d=list.find(t=>t.def);if(d)AT.type=d.id}
+  const T=atType();AI.kind=T?T.kind:'';
+}
+/* Les puces d'étapes au-dessus de la zone de saisie, après l'ouverture : [clé, libellé, consigne ajoutée à la demande, étape du serveur] */
+function atSteps(s){
+  const T=atType(s),fam=FAMILY[s.subject]||'lettres',P=T&&T.parts?AT_PARTS[T.parts]:null;
+  if(s.mode==='correct'){
+    if(!P)return FOLLOW_STEPS.copie;
+    return P.labels.map((lb,i)=>['p-'+AT_ORD[i],lb,'Concentre-toi sur '+P.nouns[i]+' de ma copie : ce qui est réussi, ce qui manque, puis propose une version améliorée en montrant la méthode.','reecrire']).concat(FOLLOW_STEPS.copie);
+  }
+  let L=FOLLOW_STEPS[fam]||[];
+  if(T&&T.lead)L=T.lead.map(k=>L.find(x=>x[0]===k)).filter(Boolean);
+  if(T&&T.rename)L=L.map(x=>T.rename[x[0]]?[x[0],T.rename[x[0]][0],T.rename[x[0]][1]||'']:x);
+  return L;
+}
+const stepList=()=>{const s=AI.sent;return !s?[]:atSteps(s)};
+const stepDef=k=>{const x=stepList().find(y=>y[0]===k);return x?{key:k,step:x[3]||x[0],label:x[1],hint:x[2]||''}:{key:k,step:k,label:'Ma question',hint:''}};
+const stepAsk=k=>{const s=AI.sent;return s&&s.mode!=='correct'?(STEP_ASK[stepDef(k).step]||''):''}; /* étapes qui attendent un texte de l'élève */
+const stepName=k=>stepDef(k).label;
+const aiMsgOut=pd=>pd.hint?(pd.hint+(pd.msg?'\n\nPrécision de l\'élève : '+pd.msg:'')).slice(0,1500):(pd.msg||''); /* le message réellement envoyé : consigne d'étape + mots de l'élève (jamais plus de 1500 caractères) */
 const aiEnded=()=>!!AI.thread&&AI.fu>=AI.fuMax;
 const userTurn=pd=>({r:'u',t:(pd.msg||pd.label||(pd.img?'':'Suite'))+(pd.img?(pd.msg||pd.label?' ':'')+'[photo jointe]':''),s:pd.step||'libre',label:pd.label||'',msg:pd.msg||'',img:pd.imgUrl||'',photo:!!pd.img});
 function aiChatReset(){
@@ -2796,18 +2903,18 @@ function aiSave(){
   try{
     const s=AI.sent;
     if(!s||!AI.thread||s.files.length||!s.who){sessionStorage.removeItem(AT_KEY);return}
-    sessionStorage.setItem(AT_KEY,JSON.stringify({who:s.who,t0:s.t0||Date.now(),thread:AI.thread,fu:AI.fu,max:AI.fuMax,turns:AI.turns.map(x=>x.img?{...x,img:''}:x),sent:{subject:s.subject,cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie}}));
+    sessionStorage.setItem(AT_KEY,JSON.stringify({who:s.who,t0:s.t0||Date.now(),thread:AI.thread,fu:AI.fu,max:AI.fuMax,turns:AI.turns.map(x=>x.img?{...x,img:''}:x),sent:{subject:s.subject,cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie,type:s.type||'',tlabel:s.tlabel||'',shown:s.shown}}));
   }catch(e){}
 }
 function aiRestore(){
-  if(AI.sent||AI.busy||!R.me||AI.enonce.trim()||AI.copie.trim()||AI.photos.length)return false;
+  if(AI.sent||AI.busy||!R.me||AI.enonce.trim()||AI.copie.trim()||AI.draft.trim()||AI.photos.length)return false;
   try{
     const o=JSON.parse(sessionStorage.getItem(AT_KEY)||'null');
     if(!o||o.who!==R.me.id||!(Date.now()-o.t0<23*3600*1000)||!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(o.thread||'')||!o.sent||!SUBJECTS.includes(o.sent.subject))return false;
     const T=o.turns;
     if(!Array.isArray(T)||T.length%2!==1||T.some((x,i)=>!x||typeof x.t!=='string'||x.r!==(i%2?'u':'a')))return false;
     const s=o.sent;
-    AI.sent={subject:s.subject,cls:s.cls||'',kind:s.kind||'',mode:s.mode==='correct'?'correct':'study',enonce:String(s.enonce||''),copie:String(s.copie||''),files:[],imgData:null,thread:o.thread,who:o.who,t0:o.t0};
+    AI.sent={subject:s.subject,cls:s.cls||'',kind:s.kind||'',mode:s.mode==='correct'?'correct':'study',enonce:String(s.enonce||''),shown:s.shown!=null?String(s.shown):String(s.enonce||''),type:String(s.type||''),tlabel:String(s.tlabel||''),copie:String(s.copie||''),files:[],imgData:null,thread:o.thread,who:o.who,t0:o.t0};
     Object.assign(AI,{thread:o.thread,turns:T,fu:Math.max(0,+o.fu||0),fuMax:AI.fuMax||+o.max||FOLLOW_MAX,view:'chat',pend:null,armed:'',draft:'',out:'',err:'',note:'',code:''});
     return true;
   }catch(e){return false}
@@ -2822,8 +2929,11 @@ function aiHistory(){
   return h;
 }
 /* Ouverture d'un sujet, depuis le formulaire */
-function aiOpenR(){
-  AI.sent={subject:AI.subject,cls:AI.cls,kind:AI.kind,mode:AI.mode==='correct'?'correct':'study',enonce:AI.enonce,copie:AI.mode==='correct'?AI.copie:'',files:AI.photos.map(p=>p.file),imgData:null,thread:'',who:R.me?R.me.id:'',t0:0};
+function aiOpenR(mob){
+  /* mob : ouverture depuis l'écran de départ du téléphone (type de travail choisi, consigne de type devant l'énoncé) ; sinon le formulaire d'origine */
+  const T=mob?atType():null,raw=AI.enonce,body=raw.trim();
+  const enonce=T&&T.ctx?(T.ctx+(body?'\n\n'+body:'')).slice(0,4000):raw;
+  AI.sent={subject:AI.subject,cls:AI.cls,kind:mob?(T?T.kind:''):AI.kind,mode:AI.mode==='correct'?'correct':'study',enonce,shown:raw,type:T?T.id:'',tlabel:T?T.label:'',copie:AI.mode==='correct'?AI.copie:'',files:AI.photos.map(p=>p.file),imgData:null,thread:'',who:R.me?R.me.id:'',t0:0};
   Object.assign(AI,{view:'chat',thread:'',turns:[],fu:0,pend:null,armed:'',draft:'',out:'',err:'',note:'',code:''});
   atRender();window.scrollTo(0,0);
   aiExec('open');
@@ -2840,12 +2950,13 @@ async function aiExec(kind){
   if(s.imgData)opts.imgData=s.imgData;else if(s.files.length)opts.images=s.files;
   if(kind==='follow'&&pd.img)opts.msgImage=pd.img; /* photo jointe à ce suivi (déjà réduite) */
   const p={subject:s.subject,cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie};
-  if(kind==='follow'){p.thread=s.thread;p.step=pd.step||'libre';p.msg=pd.msg||'';p.history=aiHistory()}
+  if(kind==='follow'){p.thread=s.thread;p.step=pd.step||'libre';p.msg=aiMsgOut(pd);p.history=aiHistory()}
   try{
     const r=await aiRemote(p,opts);
     if(kind==='open'){
       s.thread=r.thread||(meta&&meta.thread)||'';s.t0=Date.now();
       AI.thread=s.thread;AI.fu=0;AI.turns=[{r:'a',t:r.text,cut:!!r.truncated}];
+      const T0=atType(s);if(T0&&T0.arm&&stepAsk(T0.arm))AI.armed=T0.arm; /* « Vérifier ma démarche » : la zone de saisie attend directement la démarche */
     }else{
       AI.turns.push(userTurn(pd),{r:'a',t:r.text,cut:!!r.truncated});
       AI.fu=r.follow&&typeof r.follow.used==='number'?r.follow.used:AI.fu+1;
@@ -2894,11 +3005,12 @@ async function aiExec(kind){
 /* Une étape (bouton) ou une question libre (zone de saisie) */
 function aiSendStep(step,msg){
   if(AI.busy||!AI.sent||!AI.thread||aiEnded())return;
-  step=step||'libre';msg=String(msg||'').trim().slice(0,1500);
+  step=step||'libre';const d=stepDef(step);
+  msg=String(msg||'').trim().slice(0,d.hint?Math.max(0,1500-d.hint.length-30):1500); /* consigne d'étape + mots de l'élève : 1500 caractères au plus pour le serveur */
   const cam=aiCamOn()?AI.cam:null;
   if(step==='libre'&&msg.length<2&&!cam){aiChatMsg(aiCamOn()?'Écris ta question, joins une photo, ou choisis une étape ci-dessus.':'Écris ta question, ou choisis une étape ci-dessus.');return}
   if(stepAsk(step)&&!msg&&!cam){AI.armed=step;aiComposePaint();if(!isPhone())aiChatMsg(stepAsk(step));const t=$('#aiMsgIn');if(t)t.focus();return} /* téléphone : le rappel de l'étape est déjà dans la ligne au-dessus du champ */
-  AI.pend={step,msg,label:step==='libre'?'':stepName(step),img:cam?cam.data:null,imgUrl:cam?cam.url:''};
+  AI.pend={step:d.step,msg,label:step==='libre'?'':d.label,hint:step==='libre'?'':d.hint,img:cam?cam.data:null,imgUrl:cam?cam.url:''};
   AI.cam=null;AI.armed='';AI.draft='';
   aiExec('follow');
 }
@@ -2906,9 +3018,10 @@ function aiRetryR(){if(AI.sent&&!AI.busy)aiExec(AI.pend?'follow':'open')}
 function aiChatMsg(m){const e=$('#aiChatMsg');if(e){e.textContent=m;e.hidden=false}}
 const aiGrow=t=>{t.style.height='auto';t.style.height=Math.min(t.scrollHeight,128)+'px'};
 /* Photo jointe à un suivi (appareil photo ou galerie) : proposée seulement si le serveur l'accepte (statut « images.follow »). */
-const aiCamOn=()=>!!(isPhone()&&AI.lim&&AI.lim.images&&AI.lim.images.follow&&AI.thread); /* téléphone seulement : la version ordinateur garde sa zone de saisie d'origine */
+const aiCamOn=()=>!!(isPhone()&&AI.lim&&AI.lim.images&&(AI.thread?AI.lim.images.follow:aiStartOn())); /* téléphone seulement : la version ordinateur garde sa zone de saisie d'origine */
 async function aiCamPick(f){
   if(!f||AI.busy||!aiCamOn())return;
+  if(!AI.thread){aiStartPick(f);return} /* écran de départ : photos du sujet ou de la copie */
   if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||'')){aiChatMsg('Choisis une photo (JPG ou PNG).');return}
   if(f.size>AI.lim.images.maxInputBytes){aiChatMsg('Cette photo est trop lourde.');return}
   try{
@@ -2940,16 +3053,16 @@ function aiPlusClose(back){
 /* ----- Affichage ----- */
 function aiChatHtml(){
   const s=AI.sent,np=s.files.length;
-  const body=(s.enonce.trim()||(np?'(sujet envoyé en photo)':''))+(s.copie.trim()?'\n\n— Ma copie —\n'+s.copie.slice(0,1500)+(s.copie.length>1500?'…':''):'')+(np?`\n\n(${np} photo${np>1?'s jointes':' jointe'})`:'');
-  return `<div class="at-chat">
+  const body=((s.shown!=null?s.shown:s.enonce).trim()||(np?'(sujet envoyé en photo)':''))+(s.copie.trim()?'\n\n— Ma copie —\n'+s.copie.slice(0,1500)+(s.copie.length>1500?'…':''):'')+(np?`\n\n(${np} photo${np>1?'s jointes':' jointe'})`:'');
+  return `<div class="at-chat"><div class="at-chat-main">
     <div class="at-head">
-      <div class="at-ctx"><span class="at-badge">${esc(s.subject)}${s.kind?' · '+esc(s.kind):''}</span><span class="at-count" id="aiFu"></span></div>
+      <div class="at-ctx"><span class="at-badge">${esc(s.subject)}${(s.tlabel||s.kind)?' · '+esc(s.tlabel||s.kind):''}</span><span class="at-count" id="aiFu"></span></div>
       <button type="button" data-act="aiNew" class="${BTN_O} !py-2 text-sm">${I('plus','h-4 w-4')}Nouveau sujet</button>
     </div>
     <details class="at-subj"><summary>Voir mon sujet</summary><p>${esc(body)}</p>${np&&AI.photos.length===np?`<div class="at-thumbs">${AI.photos.map(p=>`<img src="${p.url}" alt="Photo du sujet">`).join('')}</div>`:''}</details>
     <div id="aiPast" class="at-turns"></div>
     <div id="aiLive" class="at-turns" aria-live="polite"></div>
-    <div id="aiCompose"></div>
+    <div id="aiCompose"></div></div>
     <div class="mt-4 flex gap-3 rounded-2xl bg-stone-100 p-4 text-sm leading-relaxed text-stone-600">${I('alert','mt-0.5 h-5 w-5 flex-none text-stone-500')}<p>L'IA peut se tromper, surtout sur les calculs et les citations. Vérifie ses réponses avec ton cours et ton professeur. Tes messages sont envoyés au correcteur (Google Gemini) ; ExamCI ne les conserve pas.</p></div>
   </div>`;
 }
@@ -2981,7 +3094,10 @@ function aiLivePaint(){
 function aiComposePaint(){
   const el=$('#aiCompose');if(!el)return;
   const ta=$('#aiMsgIn'),had=!!ta&&document.activeElement===ta;
-  if(!AI.thread){el.innerHTML='';return} /* pas de sujet ouvert (l'ouverture a échoué) : pas de zone de saisie */
+  if(!AI.thread){ /* pas de sujet ouvert : écran de départ (téléphone), ou ouverture échouée (pas de zone de saisie) */
+    if(!AI.sent&&aiStartOn()){el.innerHTML=aiStartComposeHtml();const t0=$('#aiMsgIn');if(t0){t0.value=AI.draft;aiGrow(t0);if(had&&!AI.busy)t0.focus()}}else el.innerHTML='';
+    return;
+  }
   if(aiEnded()){
     el.innerHTML=`<div class="at-compose"><div class="at-end"><p class="font-bold">${aiUnl()?`Tu as atteint la limite de ${AI.fuMax} suivis sur ce sujet.`:`Tu as utilisé les ${AI.fuMax} suivis de ce sujet.`}</p><p class="mt-1">Pour continuer, ouvre un nouveau sujet : il compte pour 1 correction.${aiUnl()?'':' Avec le Pass VIP, les suivis sont illimités.'}</p><div class="mt-3 flex flex-wrap gap-2"><button type="button" data-act="aiNew" class="${BTN_P} !py-2 text-sm">${I('plus','h-4 w-4')}Nouveau sujet</button>${aiUnl()?'':`<button type="button" data-act="go" data-v="vip" class="${BTN_O} !py-2 text-sm">${I('crown','h-4 w-4')}Voir le Pass VIP</button>`}</div></div></div>`;
     return;
@@ -3007,9 +3123,123 @@ function aiCountPaint(){
 }
 function aiChatPaint(){
   const p=$('#aiPast');if(!p)return;
-  p.innerHTML=AI.turns.map(aiTurnHtml).join('');
+  p.innerHTML=AI.sent?AI.turns.map(aiTurnHtml).join(''):aiStartTurnsHtml();
   aiLivePaint();aiComposePaint();aiCountPaint();
 }
+
+/* ---------- Atelier sur téléphone : écran de départ « discussion d'abord » ----------
+   Sur téléphone (< 768 px), l'ouverture de l'onglet « Correcteur IA » montre la discussion : choix compact de la matière, de la classe et du type
+   de travail en haut, une bulle d'accueil, puis la barre de saisie basse (« + » / champ / envoi) avec « Étudier mon sujet » et « Corriger ma copie »
+   en puces. Le premier message de l'élève ouvre le sujet, comme le gros formulaire (qui reste tel quel sur ordinateur). */
+const aiStartOn=()=>REMOTE&&isPhone()&&!AI.sent;
+const AT_STAGE2=()=>AI.mode==='correct'&&AT.stage==='copie';
+const atDisclaimer=()=>`<div class="mt-4 flex gap-3 rounded-2xl bg-stone-100 p-4 text-sm leading-relaxed text-stone-600">${I('alert','mt-0.5 h-5 w-5 flex-none text-stone-500')}<p>L'IA peut se tromper, surtout sur les calculs et les citations. Vérifie ses réponses avec ton cours et ton professeur. Tes messages sont envoyés au correcteur (Google Gemini) ; ExamCI ne les conserve pas.</p></div>`;
+function aiStructHtml(){
+  const cur=atType(),P=cur&&cur.parts?AT_PARTS[cur.parts]:null;
+  if(!atTypes(AI.subject,AI.cls).length)return "Choisis ta matière pour voir les types de travail.";
+  if(!cur)return 'Sans choix, je déduis le type de ton sujet.';
+  return P?`<strong>Parties :</strong> ${P.labels.map(esc).join(' · ')}`:esc(cur.info||'');
+}
+function aiTypesHtml(){
+  const list=atTypes(AI.subject,AI.cls),cur=atType();
+  return `${list.length?`<span class="at-lab">Type de travail</span><div class="at-types" role="group" aria-label="Type de travail">${list.map(t=>`<button type="button" class="chip" data-act="aiType" data-v="${t.id}" aria-pressed="${!!cur&&cur.id===t.id}">${esc(t.label)}</button>`).join('')}</div>`:''}<p class="at-struct" id="aiStruct">${aiStructHtml()}</p>`;
+}
+function aiStartHtml(){
+  atSync();
+  return `<div class="at-chat at-start" id="aiStart">
+    <div class="at-start-main">
+      <div id="aiStatus"></div>
+      <section class="at-ctxbar" aria-label="Matière, classe et type de travail">
+        <div class="at-sel2">
+          <div><label for="aiSubject" class="at-lab">Matière</label><select id="aiSubject" data-in="aiSubject" class="field"><option value="">Choisir</option>${SUBJECTS.map(x=>`<option ${AI.subject===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+          <div><label for="aiCls" class="at-lab">Classe</label><select id="aiCls" data-in="aiCls" class="field"><option value="">Choisir</option>${CLASSES.map(c=>`<option ${AI.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+        </div>
+        <div id="aiTypes">${aiTypesHtml()}</div>
+      </section>
+      <div id="aiPast" class="at-turns"></div>
+      <p id="aiQuota" class="at-hint at-q">${quotaText()}</p>
+      <div id="aiCompose"></div>
+    </div>
+    <p id="aiFuHint" class="at-hint at-q mt-3">${fuHint()}</p>
+    ${atDisclaimer()}
+  </div>`;
+}
+/* Les bulles de l'écran de départ : accueil, puis (« Corriger ma copie ») le sujet déjà envoyé et la demande de la copie */
+function aiStartTurnsHtml(){
+  const cur=atType(),bot=t=>`<div class="at-bot at-hello"><p>${t}</p></div>`;
+  if(AI.mode==='correct'){
+    if(AT.stage==='copie'){
+      const sj=AI.enonce.trim(),n=AT.n0;
+      return `<div class="at-me">${sj?esc(sj.length>160?sj.slice(0,160)+'…':sj):''}${n?`${sj?'<br>':''}<span class="at-photo-ph">${I('camera','h-4 w-4')}${n} photo${n>1?'s':''} du sujet</span>`:''}</div>`
+        +bot("Merci ! Envoie maintenant <strong>ta copie</strong> : colle ton texte, ou prends-la en photo.");
+    }
+    return bot("<strong>Corriger ma copie.</strong> Envoie d'abord <strong>le sujet</strong> (texte, ou photo avec le « + »), puis ta copie.");
+  }
+  return bot("<strong>Étudier mon sujet.</strong> Écris ton sujet ci-dessous, ou prends-le en photo avec le « + »."+(cur&&cur.tip?' '+esc(cur.tip):''));
+}
+function aiStartComposeHtml(){
+  const off=AI.busy,ok=AI.state==='ready',im=AI.lim&&AI.lim.images,st2=AT_STAGE2();
+  const chips=MODES_R.map(m=>`<button type="button" class="chip" data-act="aiMode" data-v="${m[0]}" aria-pressed="${AI.mode===m[0]}">${m[1]}</button>`);
+  if(st2){chips.push(`<button type="button" class="chip" data-act="aiStageBack">‹ Modifier le sujet</button>`);if(AI.photos.length)chips.push(`<button type="button" class="chip" data-act="aiAllPhotos">Tout est sur mes photos</button>`)}
+  const ph=st2?'Colle ta copie…':AI.mode==='correct'?'Écris ou colle le sujet…':'Écris ton sujet…';
+  return `<div class="at-compose">
+    <div class="at-steps" role="group" aria-label="Que veux-tu faire ?">${chips.join('')}</div>
+    ${AI.photos.length?`<div class="at-thumbrow">${AI.photos.map((p,i)=>`<span class="at-thumb"><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-act="aiRmPhoto" data-i="${i}" aria-label="Retirer la photo ${i+1}">${I('x','h-4 w-4')}</button></span>`).join('')}</div>`:''}
+    <form id="aiChatForm" class="at-form" novalidate>
+      <input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true"><button type="button" class="at-plus" data-act="aiPlus" aria-label="Ajouter une photo" aria-haspopup="dialog" ${off||!im?'disabled':''}>${I('plus','h-5 w-5')}</button>
+      <label for="aiMsgIn" class="sr-only">${st2?'Ta copie':'Ton sujet'}</label>
+      <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" maxlength="${st2?10000:AT_RAW_MAX}" class="field at-ta" placeholder="${ph}" ${off?'disabled':''}></textarea>
+      <button type="submit" class="at-send" aria-label="Envoyer" ${off||!ok?'disabled':''}>${I('send','h-5 w-5')}</button>
+    </form>
+    <p id="aiChatMsg" role="alert" class="at-hint font-semibold text-red-700" hidden></p></div>`;
+}
+function aiTypesPaint(){const e=$('#aiTypes');if(e)e.innerHTML=aiTypesHtml()}
+function aiStartRefresh(){aiTypesPaint();const p=$('#aiPast');if(p)p.innerHTML=aiStartTurnsHtml();aiComposePaint()}
+/* Un type touché : les puces gardent leur défilement, seule la ligne « Parties » est refaite. Toucher le type choisi le retire. */
+function atPickType(id){
+  const list=atTypes(AI.subject,AI.cls);
+  if(!list.some(t=>t.id===id))return;
+  AT.touched=true;AT.type=AT.type===id?'':id;
+  const T=atType();AI.kind=T?T.kind:'';
+  $$('#aiTypes [data-act=aiType]').forEach(b=>b.setAttribute('aria-pressed',String(!!T&&b.dataset.v===T.id)));
+  const st=$('#aiStruct');if(st)st.innerHTML=aiStructHtml();
+  const p=$('#aiPast');if(p)p.innerHTML=aiStartTurnsHtml();
+}
+function atSubjectCls(){atSync();aiStartRefresh()} /* matière ou classe changée : types et parties mis à jour tout de suite */
+function aiStartMode(m){
+  if(AI.busy||AI.mode===m)return;
+  if(AT_STAGE2()&&m==='study')AI.draft=AI.enonce; /* on revient au sujet pour le modifier */
+  AT.stage='enonce';AT.n0=0;AI.mode=m;aiStartRefresh();
+}
+function aiStartBack(){if(AI.busy)return;AI.draft=AI.enonce;AT.stage='enonce';AT.n0=0;aiStartRefresh()}
+function aiStartPick(f){
+  const im=AI.lim&&AI.lim.images;if(!im)return;
+  if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||'')){aiChatMsg('Choisis une photo (JPG ou PNG).');return}
+  if(AI.photos.length>=im.maxCount){aiChatMsg(`${im.maxCount} photos au maximum.`);return}
+  if(f.size>im.maxInputBytes){aiChatMsg('Cette photo est trop lourde.');return}
+  AI.photos.push({file:f,name:f.name||'photo',url:URL.createObjectURL(f)});
+  aiComposePaint();aiChatMsgHide();
+}
+/* Envoi depuis l'écran de départ : même règles que le formulaire (sujet : 8 caractères ou une photo ; copie : 20 caractères ou une photo) */
+function aiStartSend(allPhotos){
+  if(AI.busy)return;
+  const t=$('#aiMsgIn'),txt=String(t?t.value:AI.draft).trim(),np=AI.photos.length,st2=AT_STAGE2();
+  if(AI.state!=='ready'){aiChatMsg(AI.state==='login'?'Connecte-toi pour utiliser le correcteur.':AI.state==='checking'?'Connexion au correcteur… réessaie dans un instant.':'Le correcteur n\'est pas disponible pour le moment.');return}
+  if(!AI.subject){aiChatMsg('Choisis d\'abord ta matière, en haut de l\'écran.');const e=$('#aiSubject');if(e){try{e.focus({preventScroll:true})}catch(x){}if(e.scrollIntoView)e.scrollIntoView({block:'center'})}return}
+  if(st2){
+    if(allPhotos?!np:(txt.length<20&&np<=AT.n0)){aiChatMsg('Colle ta copie (20 caractères au moins) ou joins une photo de ta copie.');return}
+    AI.copie=allPhotos?'':txt;AI.draft='';aiOpenR(true);return;
+  }
+  if(txt.length<8&&!np){aiChatMsg('Écris ton sujet (8 caractères au moins) ou joins une photo avec le « + ».');return}
+  AI.enonce=txt;AI.draft='';
+  if(AI.mode==='correct'){AT.stage='copie';AT.n0=np;AI.copie='';aiStartRefresh();return}
+  AI.copie='';aiOpenR(true);
+}
+/* Le téléphone qu'on tourne ou une fenêtre redimensionnée : l'écran de départ se redessine dans la bonne version (rien n'est perdu : les saisies sont gardées) */
+try{
+  const mq=window.matchMedia&&window.matchMedia('(max-width:767.98px)'),f=()=>{if(REMOTE&&current==='atelier'&&W.tab==='ia'&&!AI.busy&&!AI.sent&&!$('#aiPlusSheet'))atRender()};
+  if(mq){if(mq.addEventListener)mq.addEventListener('change',f);else if(mq.addListener)mq.addListener(f)}
+}catch(e){}
 
 /* ---------- Espace admin : consignes et réglages du correcteur ---------- */
 R.guides={};R.aiCfg=null;R.aiAdmin=null;R.aiLoaded=false;
@@ -4012,8 +4242,11 @@ const ACT={
   atSec(el){W.sec=el.dataset.v;atRender()},
   introType(el){W.intro=el.dataset.v;atRender()},
   aiKind(el){AI.kind=AI.kind===el.dataset.v?'':el.dataset.v;atRender()},
-  aiMode(el){AI.mode=el.dataset.v;atRender()},
-  aiRmPhoto(el){const i=+el.dataset.i,p=AI.photos[i];if(p){URL.revokeObjectURL(p.url);AI.photos.splice(i,1)}aiPhotos()},
+  aiMode(el){if(aiStartOn()){aiStartMode(el.dataset.v);return}AI.mode=el.dataset.v;atRender()},
+  aiType(el){atPickType(el.dataset.v)},
+  aiStageBack(){aiStartBack()},
+  aiAllPhotos(){aiStartSend(true)},
+  aiRmPhoto(el){const i=+el.dataset.i,p=AI.photos[i];if(p){URL.revokeObjectURL(p.url);AI.photos.splice(i,1)}AT.n0=Math.min(AT.n0,AI.photos.length);aiPhotos();if(aiStartOn())aiComposePaint()},
   aiStop(){if(AI.ctl)AI.ctl.abort()},
   aiRetry(){if(REMOTE)aiRetryR();else aiRun()},
   aiCopy(el){const i=el&&el.dataset.i!==undefined?+el.dataset.i:-1,x=i>=0?AI.turns[i]:null;copyText(x?aiNorm(x.t):AI.out,x?'Réponse':'Correction')},
@@ -4028,7 +4261,9 @@ const ACT={
   aiBack(){ /* retour au formulaire : la discussion est abandonnée, les champs saisis sont gardés */
     if(AI.busy)return;
     AI.cam=null;
-    aiChatReset();atRender();window.scrollTo(0,0);
+    aiChatReset();
+    if(aiStartOn())AI.draft=AI.mode==='correct'&&AT.stage==='copie'?AI.copie:AI.enonce; /* téléphone : on retrouve le texte de l'élève dans la zone de saisie */
+    atRender();window.scrollTo(0,0);
   },
   aiNew(){
     if(AI.busy){toast('Appuie d\'abord sur « Arrêter ».');return}
@@ -4036,6 +4271,7 @@ const ACT={
     AI.photos.forEach(p=>URL.revokeObjectURL(p.url));
     aiChatReset();
     Object.assign(AI,{enonce:'',copie:'',photos:[],out:'',note:'',err:'',exhausted:false,partial:false,retry:false,refunded:false});
+    AT.stage='enonce';AT.n0=0;
     atRender();window.scrollTo(0,0);
   },
   /* Installer l'application (PWA) */
@@ -4091,8 +4327,8 @@ const INP={
   fText(el){F.text=el.value},
   pdf(el){const f=el.files&&el.files[0];el.value='';pickPdf(f)},
   img(el){const fl=el.files?Array.from(el.files):[];el.value='';pickImgs(fl)},
-  aiSubject(el){AI.subject=el.value;AI.kind=(KINDS[el.value]||[])[0]||'';atRender()},
-  aiCls(el){AI.cls=el.value},
+  aiSubject(el){AI.subject=el.value;if(aiStartOn()){atSubjectCls();return}AI.kind=(KINDS[el.value]||[])[0]||'';atRender()},
+  aiCls(el){AI.cls=el.value;if(aiStartOn())atSubjectCls()},
   aiEnonce(el){AI.enonce=el.value},
   aiCopie(el){AI.copie=el.value},
   aiMsgIn(el){AI.draft=el.value;aiGrow(el);const m=$('#aiChatMsg');if(m)m.hidden=true},
@@ -4125,7 +4361,7 @@ document.addEventListener('submit',e=>{
   else if(id==='payForm'){e.preventDefault();paySubmit()}
   else if(id==='addForm'){e.preventDefault();adminSave()}
   else if(id==='aiForm'){e.preventDefault();aiRun()}
-  else if(id==='aiChatForm'){e.preventDefault();const t=$('#aiMsgIn');aiSendStep(AI.armed||'libre',t?t.value:AI.draft)}
+  else if(id==='aiChatForm'){e.preventDefault();if(aiStartOn()){aiStartSend();return}const t=$('#aiMsgIn');aiSendStep(AI.armed||'libre',t?t.value:AI.draft)}
   else if(id==='regForm'){e.preventDefault();regSubmit()}
   else if(id==='userLoginForm'){e.preventDefault();userLoginSubmit()}
   else if(id==='forgotForm'){e.preventDefault();forgotSubmit()}
@@ -4143,7 +4379,7 @@ document.addEventListener('drop',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#aiPlusSheet')){aiPlusClose(true);return}
   if(e.key==='Escape'&&!modalEl.hidden){closeModal();return}
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target&&e.target.id==='aiMsgIn'){e.preventDefault();aiSendStep(AI.armed||'libre',e.target.value);return} /* Ctrl/Cmd + Entrée envoie ; Entrée seul revient à la ligne */
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target&&e.target.id==='aiMsgIn'){e.preventDefault();if(aiStartOn())aiStartSend();else aiSendStep(AI.armed||'libre',e.target.value);return} /* Ctrl/Cmd + Entrée envoie ; Entrée seul revient à la ligne */
   if(current==='quiz'&&Q.phase==='play'&&modalEl.hidden&&!(e.target.closest&&e.target.closest('input,textarea,select'))){
     if(['1','2','3','4'].includes(e.key)&&Q.picked===null&&+e.key<=Q.list[Q.i].o.length)quizPick(+e.key-1);
     else if(e.key==='ArrowRight'&&Q.picked!==null)quizNext();
