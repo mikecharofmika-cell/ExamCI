@@ -144,7 +144,10 @@ body:has(.at-compose) #supFab{display:none}
 .at-steps .chip{flex:none;padding:.35rem .8rem;font-size:.82rem}
 .at-steps .chip:disabled{opacity:.45;cursor:not-allowed}
 .at-form{display:flex;gap:.5rem;align-items:flex-end}
-.at-ta{resize:none;min-height:2.75rem;max-height:8rem;flex:1;border-radius:1.4rem!important}
+.at-ta{resize:none;min-height:2.75rem;max-height:8rem;flex:1;border-radius:1.4rem!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.at-hint.over{color:#b91c1c;font-weight:700}
+.at-feed{display:contents}
+.at-disc-in{display:none}
 .at-send{flex:none;display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:9999px;background:var(--orange);color:#fff;transition:background .15s,opacity .15s}
 .at-send:hover{background:var(--orange-deep)}
 .at-send:disabled{opacity:.45;cursor:not-allowed}
@@ -171,15 +174,17 @@ body:has(.at-compose) #supFab{display:none}
 @media (prefers-reduced-motion:reduce){.at-drawer-bg,.at-drawer-box{animation:none}}
 .at-photo{display:block;max-width:100%;max-height:11rem;border-radius:.8rem;margin:.1rem 0 .4rem;object-fit:cover;background:#fff}
 .at-photo-ph{display:inline-flex;align-items:center;gap:.35rem;font-weight:700}
-.at-thumbs{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
-.at-thumbs img{width:4.5rem;height:4.5rem;object-fit:cover;border-radius:.7rem;border:1px solid var(--line)}
+.at-thumbs{display:flex;flex-wrap:nowrap;gap:.5rem;margin-top:.6rem;overflow-x:auto;padding-bottom:.3rem;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.at-thumbs img{flex:0 0 auto;width:4.5rem;height:4.5rem;object-fit:cover;border-radius:.7rem;border:1px solid var(--line)}
+.at-copie p{text-indent:1.6rem}
+.at-copie p.at-note,.at-copie p.at-warn{text-indent:0}
 /* Zone de saisie compacte (téléphone) : barre basse « + » / champ / envoi, suggestions au-dessus, lignes d'aide masquées */
 @media (max-width:767.98px){
   .at-compose{padding:.4rem .5rem .45rem;border-radius:1.15rem}
   .at-steps{gap:.35rem;padding-bottom:.4rem}
   .at-steps .chip{padding:.28rem .7rem;font-size:.8rem}
   .at-form{gap:.4rem}
-  .at-ta{min-height:2.5rem;max-height:6.5rem;padding:.5rem .85rem;line-height:1.35}
+  .at-ta{min-height:2.5rem;max-height:min(35vh,16rem);padding:.5rem .85rem;line-height:1.35;font-size:16px}
   .at-send,.at-plus{width:2.5rem;height:2.5rem}
   .at-compose .at-hint{margin-top:.3rem}
   .at-compose .at-info{display:none}
@@ -188,7 +193,15 @@ body:has(.at-compose) #supFab{display:none}
 @media (max-width:767.98px){
   .at-start-main,.at-ia .at-chat-main{display:flex;flex-direction:column;min-height:calc(100vh - 9rem - var(--tab-h));min-height:calc(100dvh - 9rem - var(--tab-h))}
   .at-start-main>#aiCompose,.at-ia .at-chat-main>#aiCompose{margin-top:auto;padding-top:.6rem}
-  .at-ia .at-chat-main>.at-head,.at-ia .at-chat-main>.at-subj,.at-ia .at-chat-main>.at-turns{flex:none}
+  .at-ia .at-chat-main>.at-head,.at-ia .at-chat-main>.at-subj{flex:none}
+  /* Zone de lecture fixe : le cadre prend la hauteur de l'écran, seul le fil de la discussion défile (réponses, textes à recopier) */
+  .at-ia .at-chat-main{height:calc(100vh - var(--at-top,9rem) - var(--tab-h) - .5rem);height:calc(100dvh - var(--at-top,9rem) - var(--tab-h) - .5rem);min-height:20rem}
+  .at-ia .at-chat-main>.at-feed{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:.1rem .1rem 1rem}
+  .at-ia .at-chat-main>.at-feed>.at-turns+.at-turns{margin-top:.9rem}
+  .at-ia .at-chat-main>#aiCompose{position:static;flex:none;margin-top:.5rem}
+  .at-ia .at-disc-in{display:flex;margin-top:1rem}
+  .at-ia .at-disc-out{display:none}
+  .at-subj{max-height:42vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 }
 .at-start-main>#aiPast{margin-bottom:.6rem}
 .at-ctxbar{border:1px solid var(--line);background:#fff;border-radius:1.1rem;padding:.55rem .65rem .6rem;margin-bottom:.7rem}
@@ -204,8 +217,8 @@ body:has(.at-compose) #supFab{display:none}
 .at-hello{padding:.65rem .9rem;border-radius:1.1rem;font-size:.875rem;line-height:1.5}
 .at-hello p{margin:0}
 .at-q{margin:0 .2rem .2rem}
-.at-thumbrow{display:flex;flex-wrap:wrap;gap:.7rem;margin:.1rem 0 .1rem}
-.at-thumbrow .at-thumb{margin:.1rem .1rem .4rem .15rem}
+.at-thumbrow{display:flex;flex-wrap:nowrap;gap:.7rem;margin:.1rem 0 .1rem;overflow-x:auto;overflow-y:hidden;padding:.55rem .65rem .1rem .15rem;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}
+.at-thumbrow .at-thumb{flex:0 0 auto;margin:.1rem .1rem .4rem .15rem}
 @media (max-width:767.98px){
   .wrap.at-ia{padding-top:.75rem;padding-bottom:1rem}
   .at-ia>h1,.at-ia>p{display:none}
@@ -1637,6 +1650,9 @@ function copieHtml(){
    ===================================================================== */
 const LANGK=['Expression écrite','Traduction','Grammaire ou exercice','Compréhension de texte'],SCIK=['Exercice ou problème'];
 const KINDS={'Philosophie':['Dissertation','Introduction seule','Plan détaillé','Explication de texte'],'Français':['Dissertation littéraire','Commentaire composé','Introduction seule','Plan détaillé'],'Histoire-Géographie':['Composition','Étude de documents','Introduction seule'],'Anglais':LANGK,'Espagnol':LANGK,'Allemand':LANGK,'Mathématiques':SCIK,'Physique-Chimie':SCIK,'SVT':SCIK};
+/* Types reconnus en plus par le serveur (ronde 13) : l'Atelier du téléphone les envoie ; la liste KINDS reste celle du formulaire ordinateur (inchangée). */
+const KINDS_X={'Philosophie':['Commentaire de texte'],'Français':['Explication de texte','Texte argumentatif','Résumé de texte'],'Histoire-Géographie':['Dissertation','Commentaire de documents','Plan détaillé']};
+const KINDS_ALL=Object.fromEntries(Object.keys(KINDS).map(m=>[m,[...KINDS[m],...(KINDS_X[m]||[]).filter(x=>!KINDS[m].includes(x))]]));
 const LANG_OF={'Anglais':'anglais','Espagnol':'espagnol','Allemand':'allemand'};
 const GUIDE_BASE={
   'Philosophie':`Barème indicatif sur 20 : compréhension et analyse du sujet (4), problématique (3), plan et progression des idées (5), connaissances philosophiques et exemples précis (5), rédaction et présentation (3). Attendus : introduction en 4 temps (amorce, analyse des termes, problématique, annonce du plan), plan adapté à la forme du sujet (dialectique pour une question fermée, progressif pour une question ouverte), références exactes d'auteurs, conclusion qui répond à la problématique. Erreurs fréquentes : récitation de cours, hors-sujet, problématique absente ou recopiée du sujet, exemples vagues.`,
@@ -1657,47 +1673,179 @@ const BAREME={
   'Histoire-Géographie':`Barème indicatif sur 20 : compréhension et délimitation du sujet (4), problématique (3), plan et organisation (5), exactitude et précision des connaissances (dates, lieux, acteurs) ou exploitation des documents (5), rédaction et présentation (3).`
 };
 const CASE_COMMON=`MÉTHODE COMMUNE À TOUTES LES CASES (Terminale) :
-1. Étude parcellaire d'abord : on analyse le sujet ou le texte « parcelle par parcelle » (termes, parties, mouvements) avant de rédiger quoi que ce soit.
-2. Les étapes suivantes (plan, introduction, développement, conclusion, rédaction complète) ne sont données qu'à la demande de l'élève, une à la fois.
-3. Introduction en 4 temps : amorce, présentation et analyse du sujet ou du texte, problématique, annonce du plan.
-4. Développement en 2 axes ; chaque axe compte 2 arguments (sous-parties) appuyés sur des exemples ou références précis ; transitions fluides entre les arguments et entre les axes.
-5. Conclusion : bilan qui répond à la problématique, puis ouverture.
-ÉCUEILS À SANCTIONNER : hors-sujet ; paraphrase ou résumé à la place de l'analyse ; récitation de cours plaquée ; références, citations, dates ou œuvres inventées ou approximatives ; problématique absente ; transitions absentes.`;
+1. Travail préparatoire d'abord, propre à la case appliquée ci-dessous (celui qui figure en tête de la case : jamais celui d'une autre case) : on prépare le sujet, le texte ou les documents avant de rédiger quoi que ce soit.
+2. Les étapes suivantes (plan, introduction, développement, conclusion, rédaction complète) ne sont données qu'à la demande de l'élève, une à la fois, selon la structure précise de la case appliquée ci-dessous (ordre des temps de l'introduction, nombre d'axes et de paragraphes).
+3. Tout ce que tu rédiges est destiné à être recopié sur une copie d'examen du BAC : phrases et paragraphes complets, jamais de listes à puces ni de tirets dans la rédaction argumentée, transitions fluides, références et citations exactes. Seuls le plan et les repères de méthode (hors copie) peuvent être en puces.
+4. Applique la MISE EN PAGE SUR LA COPIE de la case et exige-la dans ta correction : alinéa à chaque paragraphe, lignes à sauter aux endroits prévus. Dans ton texte, chaque ligne à sauter est signalée par une courte note entre parenthèses sur sa propre ligne, par exemple « (saute 2 lignes) » ; ces notes ne se recopient pas sur la copie.
+ÉCUEILS À SANCTIONNER : hors-sujet ; paraphrase ou résumé à la place de l'analyse ; récitation de cours plaquée ; références, citations, dates ou œuvres inventées ou approximatives ; problématique absente ; transitions absentes ; paragraphes sans alinéa ; listes à puces dans la rédaction ; titres « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION » écrits sur la copie (philosophie et français).`;
 const CASES={
   'phil-diss':{titre:'Dissertation philosophique',txt:`CASE APPLIQUÉE : DISSERTATION PHILOSOPHIQUE (méthode de la philosophie, et d'aucune autre matière).
-- Étude du sujet : sens de chaque terme (analyse conceptuelle : définitions, distinctions, présupposés), forme du sujet (question fermée, question ouverte, ou citation à discuter), problème philosophique (tension entre deux thèses défendables).
-- Problématique : une vraie question philosophique, qui dépasse le sujet recopié.
-- Plan : 2 axes, dialectique ou progressif selon la forme du sujet ; chaque argument défend une thèse appuyée sur un auteur et une œuvre exacts, ou sur un exemple précis (historique, scientifique, social, concret).
+ÉTUDE PARCELLAIRE DU SUJET (travail préparatoire propre à la dissertation de philosophie ; à mener dans cet ordre, sans sauter d'étape) :
+1. DÉFINITION PRÉCISE DES MOTS ET NOTIONS CLÉS : pour chaque terme important du sujet, le sens courant, le sens philosophique, la distinction utile avec une notion voisine et le présupposé éventuel (analyse conceptuelle). Ne définis que ce qui sert le sujet ; ne récite pas de cours.
+2. REFORMULATION FIDÈLE du sujet avec tes propres mots, sans changer son sens ni sa portée (si le sujet est une citation, transforme-la en question).
+3. FORME DU SUJET (question fermée, question ouverte ou citation à discuter) et PROBLÈME PHILOSOPHIQUE : la tension entre deux thèses défendables qui rend le sujet digne d'être posé.
+4. PROBLÉMATIQUE : une vraie question philosophique, qui dépasse le sujet recopié, en une ou deux phrases interrogatives.
+5. ASPECTS ET AXES D'ANALYSE : les deux aspects du problème (thèse et antithèse, ou deux étapes d'une progression) qui deviendront les axes du plan, chacun avec son idée directrice.
+STRUCTURE À RESPECTER :
+- Introduction en 4 temps : amorce (une idée ou un fait qui mène au sujet) ; analyse du sujet (termes, reformulation, forme du sujet) ; problème et problématique ; annonce du plan (les 2 axes).
+- Développement en 2 axes (dialectiques pour une question fermée, progressifs pour une question ouverte). Chaque axe est lancé par une idée directrice et compte 2 arguments. Chaque argument est un paragraphe argumenté : il pose l'idée, l'explique, l'appuie sur un auteur et une œuvre exacts (avec une citation courte seulement si tu en es certain) ou sur un exemple précis (historique, scientifique, social, concret), puis revient au sujet. Transitions fluides entre les arguments et entre les axes.
+- Conclusion : bilan qui reprend le fil de la démonstration, réponse nette à la problématique, puis ouverture sur une question voisine.
 - Références : auteurs et notions du programme de philosophie, uniquement des idées dont tu es certain.
-- Ne traite jamais le sujet comme un commentaire de texte ni comme une analyse littéraire (pas de procédés de style, pas de « citation → effet de sens »).`},
+- Ne traite jamais le sujet comme un commentaire de texte ni comme une analyse littéraire (pas de procédés de style, pas de « citation → effet de sens »).
+MISE EN PAGE SUR LA COPIE (philosophie) :
+- 1 alinéa (retrait d'environ 1 à 2 carreaux) au début de chaque paragraphe ; aucune liste à puces ni tiret dans la rédaction.
+- Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION », ni titre d'axe : le devoir est une suite de paragraphes.
+- Saute 2 lignes après l'introduction et avant la conclusion ; saute 1 ligne entre les grands axes et avant et après chaque transition.
+EXEMPLE DE FORME (sur un AUTRE sujet : imite la structure et la mise en page, ne recopie jamais le contenu ; les crochets sont des repères pour l'élève, à ne pas écrire dans le texte). Sujet : « La liberté est-elle une illusion ? »
+Nos choix semblent naître de notre seule volonté, et pourtant la science découvre sans cesse une cause de plus derrière nos actes. [amorce] Affirmer que la liberté est une illusion, c'est soutenir que le sentiment de choisir cache une nécessité que nous ignorons : le sujet oppose le pouvoir réel de se déterminer à l'apparence de ce pouvoir. [analyse du sujet] L'homme est-il l'auteur de ses actes, ou seulement le spectateur de causes qui le dépassent ? [problème et problématique] Nous verrons d'abord pourquoi la liberté peut passer pour une illusion, puis ce qui permet de la défendre. [annonce du plan]
+(saute 2 lignes)
+Pour Spinoza, les hommes se croient libres parce qu'ils ont conscience de leurs désirs et ignorent les causes qui les déterminent. [idée] Le sentiment de liberté serait donc un effet de notre ignorance, comme celui du dormeur qui croit choisir ce qu'il rêve. [explication] Ainsi, la liberté ressentie ne prouve pas la liberté réelle. [retour au sujet] (le paragraphe suivant, le deuxième argument de l'axe 1, est rédigé de la même façon.)
+(saute 1 ligne)
+Mais si la liberté n'est qu'une illusion, comment expliquer que nous nous sentions responsables ? [transition vers l'axe 2] (...)`},
   'fr-diss':{titre:'Dissertation française / littéraire',txt:`CASE APPLIQUÉE : DISSERTATION FRANÇAISE / LITTÉRAIRE (méthode de lettres, et d'aucune autre matière).
-- Étude du sujet : termes clés, enjeu littéraire (genre, registre, rôle de la littérature, notion ou thème), type de sujet (thèse à discuter, question sur un genre, un personnage ou un thème).
-- Problématique : l'enjeu littéraire formulé en question.
-- Argumentation appuyée sur des œuvres, auteurs, genres, personnages ou courants précis (œuvres du programme ou lues en classe) : chaque argument cite une œuvre, un passage ou un personnage exact.
-- Ne résume pas et ne paraphrase pas une œuvre. Ne plaque pas les codes d'une dissertation de philosophie (pas de concepts abstraits sans œuvre) ni d'Histoire-Géographie (pas de chronologie de cours).`},
-  'phil-texte':{titre:'Commentaire de texte philosophique',txt:`CASE APPLIQUÉE : COMMENTAIRE DE TEXTE PHILOSOPHIQUE (explication de texte ; méthode de la philosophie).
-- Étude parcellaire du texte : découpage en parties (mouvements), idée de chaque partie, enchaînement logique (connecteurs), thèse de l'auteur, problème posé, concepts clés.
-- Fidélité au texte : on explique ce que dit l'auteur (pas ce que pense l'élève) ; chaque explication s'appuie sur une courte citation exacte du texte.
-- Explication conceptuelle appuyée sur le texte, puis mise en perspective : intérêt, limites, discussion critique (objection d'un autre auteur), position éventuelle.
-- Introduction adaptée en 4 temps : amorce, présentation du texte (auteur, œuvre, thème), problème et thèse, annonce des 2 axes d'explication.
-- Ne traite jamais le texte comme une dissertation sur sujet nu (pas d'exposé de cours qui remplace le texte) ni comme une analyse littéraire (pas de procédés de style).`},
-  'fr-comm':{titre:'Commentaire de texte français / littéraire',txt:`CASE APPLIQUÉE : COMMENTAIRE DE TEXTE FRANÇAIS / LITTÉRAIRE (commentaire composé ; méthode de lettres).
-- Étude parcellaire : situer le texte (auteur, œuvre, époque, genre), thème, découpage en mouvements, registre(s) dominant(s), projet de lecture.
-- Axes qui sont des idées (jamais une liste de procédés), chacun en 2 sous-parties.
-- Démarche systématique pour chaque remarque : procédé stylistique ou grammatical → citation courte et exacte → interprétation et effet de sens.
-- Évite la paraphrase plate (« l'auteur dit que… ») et les grilles d'autres matières (ni plan dialectique de philosophie, ni chronologie d'Histoire).`},
-  'hg':{titre:'Histoire-Géographie',txt:`CASE APPLIQUÉE : HISTOIRE-GÉOGRAPHIE (composition / dissertation OU commentaire / étude de documents ; méthode d'Histoire-Géographie, et d'aucune autre matière).
-- Cadrage : délimiter le sujet dans le TEMPS (dates, périodes) et/ou dans l'ESPACE (échelles, territoires) ; définir les termes.
-- Contenu : faits, acteurs, mécanismes, causes et conséquences, vérifiés et datés, avec des exemples localisés. Aucun anachronisme ; aucune date, aucun chiffre, aucune statistique inventés : si tu n'es pas sûr, dis-le.
-- Composition : problématique, plan en 2 axes (chronologique, thématique ou analytique selon le sujet), 2 arguments par axe.
-- Étude de documents : présenter chaque document (nature, auteur, date, contexte), en extraire les idées, les confronter, puis conclure ; on exploite d'abord les documents, ensuite les connaissances.
-- Ne mélange pas avec la philosophie (pas de dissertation conceptuelle) ni avec les lettres (pas de procédés de style).`}
+ANALYSE DU SUJET (travail préparatoire de la dissertation littéraire) : termes clés, enjeu littéraire (genre, registre, rôle de la littérature, notion ou thème), type de sujet (thèse à discuter, question sur un genre, un personnage ou un thème), thèse et aspect contraire, problématique.
+STRUCTURE À RESPECTER :
+- Introduction, dans cet ordre : 1. amorce ; 2. aspect contraire (la position opposée à la thèse, qui prépare l'Axe 2) ; 3. le sujet : la thèse citée avec son auteur ; 4. reformulation du sujet avec tes propres mots ; 5. problématique en 2 questions (en général, la première prépare l'Axe 1, la seconde l'Axe 2) ; 6. annonce du plan.
+- Développement : Axe 1 et Axe 2, chacun en 3 paragraphes. Chaque paragraphe enchaîne un ARGUMENT (l'idée, en une phrase), son EXPLICATION (le raisonnement qui la justifie) et une ILLUSTRATION PRÉCISE (œuvre, auteur, personnage, passage ou courant exacts, œuvres du programme ou lues en classe). Une transition relie l'Axe 1 à l'Axe 2.
+- Conclusion : bilan (le chemin parcouru, axe par axe) et synthèse (réponse nette à la problématique).
+- Ne résume pas et ne paraphrase pas une œuvre. Ne plaque pas les codes d'une dissertation de philosophie (pas de concepts abstraits sans œuvre) ni d'Histoire-Géographie (pas de chronologie de cours).
+MISE EN PAGE SUR LA COPIE (français, dissertation) :
+- 1 alinéa au début de chaque paragraphe ; aucune liste à puces ni tiret dans la rédaction.
+- Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION », ni titre d'axe : on distingue les parties par les alinéas et les lignes sautées.
+- Saute 2 à 3 lignes après l'introduction et avant la conclusion ; saute 1 ligne avant et après la transition entre l'Axe 1 et l'Axe 2.
+EXEMPLE DE FORME (sur un AUTRE sujet : imite la structure et la mise en page, ne recopie jamais le contenu ; les crochets sont des repères, à ne pas écrire dans le texte). Sujet : « La littérature a-t-elle pour seule fonction de divertir ? »
+Depuis toujours, on lit pour se distraire des soucis du quotidien. [amorce] Certains soutiennent pourtant que lire ne sert qu'à passer le temps, tandis que d'autres y voient un moyen de comprendre le monde et de le changer. [aspect contraire] Cette question revient à se demander si la littérature se réduit au plaisir, comme le laisse entendre l'affirmation proposée. [le sujet, avec la thèse citée et son auteur] En d'autres termes, un livre n'aurait pas d'autre rôle que de nous amuser. [reformulation] La littérature se limite-t-elle au divertissement ? Ne sert-elle pas aussi à instruire et à faire réfléchir ? [problématique en 2 questions] Nous verrons d'abord comment elle divertit, puis comment elle enseigne et engage. [annonce du plan]
+(saute 2 à 3 lignes)
+La littérature procure d'abord un plaisir immédiat. [argument] Le récit, l'intrigue et l'humour retiennent le lecteur et lui font oublier ses soucis. [explication] Dans Candide, Voltaire entraîne son lecteur dans une suite d'aventures rapides et comiques. [illustration précise] (les deux autres paragraphes de l'Axe 1 suivent le même modèle.)
+(saute 1 ligne)
+Mais ce plaisir est-il suffisant ? [transition]
+(saute 1 ligne)
+(le premier paragraphe de l'Axe 2 est introduit ici ; Molière, dans la Préface de Tartuffe, défend l'idée que la comédie doit corriger les vices, ce qui fournit l'illustration précise.)`},
+  'phil-texte':{titre:'Commentaire de texte philosophique',txt:`CASE APPLIQUÉE : COMMENTAIRE DE TEXTE PHILOSOPHIQUE (explication de texte ; méthode de la philosophie, et d'aucune autre matière).
+GRILLE D'ANALYSE DU TEXTE (travail préparatoire du commentaire de philosophie) : thème ; problème posé ; thèse de l'auteur ; intention de l'auteur ; enjeu ; structure logique (découpage en mouvements, idée de chaque mouvement, connecteurs qui les enchaînent) ; démarche (raisonnement, exemples, concepts clés).
+STRUCTURE À RESPECTER (rédaction en blocs, sans tirets) :
+- Introduction : amorce ; présentation du texte (auteur, œuvre, thème) ; problème et thèse ; annonce de la structure (les mouvements) et du plan d'étude.
+- Étude ordonnée : on suit le texte mouvement par mouvement. Pour chaque mouvement : l'idée, expliquée avec tes mots, et des INDICES TEXTUELS (courtes citations exactes du texte, entre guillemets) analysés, jamais recopiés ni paraphrasés ; on explique les termes et concepts importants.
+- Critique interne : la cohérence du raisonnement de l'auteur (force des arguments, limites, présupposés).
+- Critique externe : mise en perspective avec un autre auteur ou une autre thèse, intérêt et portée du texte aujourd'hui.
+- Conclusion : bilan de l'étude et réponse au problème posé, puis ouverture.
+- Fidélité au texte : on explique ce que dit l'auteur, pas ce que pense l'élève. Ne traite jamais le texte comme une dissertation sur sujet nu (pas d'exposé de cours qui remplace le texte) ni comme une analyse littéraire (pas de procédés de style).
+MISE EN PAGE SUR LA COPIE (philosophie, commentaire) :
+- 1 alinéa au début de chaque paragraphe ; aucune liste à puces ni tiret dans la rédaction.
+- Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION » : on distingue les parties par les alinéas et les lignes sautées.
+- Saute 2 lignes après l'introduction et avant la conclusion ; saute 1 ligne entre les grands mouvements et avant et après les transitions (entre l'étude ordonnée, la critique interne et la critique externe).
+EXEMPLE DE FORME (sur un AUTRE texte : imite la structure et la mise en page, ne recopie jamais le contenu ; les crochets sont des repères, à ne pas écrire dans le texte). Texte d'Épictète, extrait du Manuel :
+Ce que nous subissons nous trouble moins que la manière dont nous le jugeons. [amorce] Ce texte, extrait du Manuel d'Épictète, philosophe stoïcien, traite de l'origine de nos troubles. [présentation du texte] L'auteur soutient que ce sont nos jugements sur les choses, et non les choses elles-mêmes, qui nous troublent : comment peut-on se libérer du trouble ? [problème et thèse] Nous étudierons d'abord le mouvement qui pose la thèse, puis celui qui en tire la conséquence pratique, avant d'en discuter la portée. [annonce du plan d'étude]
+(saute 2 lignes)
+Dans le premier mouvement, l'auteur distingue les choses et le jugement que nous portons sur elles, ce qui montre que « [courte citation exacte du texte] ». [idée + indice textuel] (le mouvement suivant est traité de la même façon.)
+(saute 1 ligne)
+(Critique interne, puis critique externe : un paragraphe chacun, séparés par une ligne sautée.)`},
+  'fr-comm':{titre:'Commentaire de texte français / littéraire',txt:`CASE APPLIQUÉE : COMMENTAIRE DE TEXTE FRANÇAIS / LITTÉRAIRE (commentaire composé ; méthode de lettres, et d'aucune autre matière).
+LECTURE PRÉPARATOIRE DU TEXTE (travail préparatoire du commentaire composé) : situer le texte (auteur, œuvre, titre, source, époque, genre), tonalité (registre dominant), thème et idée générale, découpage en mouvements, projet de lecture.
+STRUCTURE À RESPECTER :
+- Introduction, dans cet ordre : amorce ; auteur, titre et source du texte ; genre ; tonalité ; idée générale du texte ; annonce des deux centres d'intérêt.
+- Développement : 2 centres d'intérêt (des idées, jamais une liste de procédés), chacun avec des sous-parties. Chaque sous-partie suit toujours le même parcours : REPÉRAGE (citations courtes et exactes, avec les lignes) → ANALYSE (procédé d'écriture ou fait de langue, et son effet) → INTERPRÉTATION (ce que cela révèle, le sens). Une transition relie le centre d'intérêt 1 au centre d'intérêt 2.
+- Conclusion : bilan (les deux centres d'intérêt et la réponse au projet de lecture) et élargissement littéraire (rapprochement avec une œuvre, un auteur ou un courant).
+- Évite la paraphrase plate (« l'auteur dit que… ») et les grilles d'autres matières (ni plan dialectique de philosophie, ni chronologie d'Histoire).
+MISE EN PAGE SUR LA COPIE (français, commentaire composé) :
+- 1 alinéa au début de chaque paragraphe ; aucune liste à puces ni tiret dans la rédaction.
+- Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION », ni titre de centre d'intérêt : on distingue les parties par les alinéas et les lignes sautées.
+- Saute 2 lignes après l'introduction et avant la conclusion ; saute 1 ligne avant et après la transition entre les deux centres d'intérêt.
+EXEMPLE DE FORME (texte imaginaire : imite la structure et la mise en page, ne recopie jamais le contenu ; les crochets sont des repères, à ne pas écrire dans le texte ; les éléments entre [ ] sont à remplacer par ceux du vrai texte) :
+Le portrait d'un personnage permet souvent à un écrivain de dire plus que ce qu'il décrit. [amorce] Dans cet extrait de [titre], [auteur] dépeint [sujet du texte]. [auteur, titre, source] Ce texte [genre] est dominé par la tonalité [registre]. [genre et tonalité] Il montre que [idée générale]. [idée générale] Nous verrons d'abord [centre d'intérêt 1], puis [centre d'intérêt 2]. [annonce des centres d'intérêt]
+(saute 2 lignes)
+[Centre d'intérêt 1, sous-partie 1] Le narrateur insiste sur [idée] : « [citation courte] » (l. 3-4) [repérage]. La [procédé, par exemple une métaphore] met en relief [élément] [analyse]. Elle révèle que [sens] [interprétation]. (la sous-partie suivante suit le même parcours.)
+(saute 1 ligne)
+[Transition vers le centre d'intérêt 2]
+(saute 1 ligne)
+(le centre d'intérêt 2 suit le même modèle ; la conclusion donne le bilan, puis rapproche le texte d'une œuvre ou d'un courant littéraire.)`},
+  'hg-diss':{titre:'Histoire-Géographie : dissertation (composition)',txt:`CASE APPLIQUÉE : HISTOIRE-GÉOGRAPHIE, DISSERTATION (composition ; méthode d'Histoire-Géographie, et d'aucune autre matière).
+CADRAGE DU SUJET (travail préparatoire de la dissertation d'Histoire-Géographie) : délimiter le sujet dans le TEMPS (dates, périodes) et/ou dans l'ESPACE (échelles, territoires) ; définir chaque terme ; identifier les acteurs, les mécanismes, les causes et les conséquences.
+CONTENU : faits, acteurs, mécanismes, causes et conséquences, vérifiés et datés, avec des exemples localisés et des chiffres exacts. Aucun anachronisme ; aucune date, aucun chiffre, aucune statistique inventés : si tu n'es pas sûr, dis-le.
+STRUCTURE À RESPECTER :
+- Introduction : contexte spatio-temporel (Histoire) ou données géographiques (Géographie) qui situent le sujet ; définition des termes ; problématique ; plan annoncé.
+- Développement : 2 axes ou 2 à 3 grandes parties (chronologique, thématique ou analytique selon le sujet), chacune organisée en paragraphes continus et argumentés. Chaque paragraphe pose une idée, l'explique et l'appuie sur des repères chronologiques, des faits, des chiffres et des exemples précis, puis fait le lien avec la problématique. Transitions entre les parties.
+- Conclusion : bilan qui répond à la problématique, puis ouverture (prolongement, comparaison ou enjeu actuel).
+- Rédige en paragraphes continus et argumentés, jamais en simples tirets ni en liste.
+- Ne mélange pas avec la philosophie (pas de dissertation conceptuelle) ni avec les lettres (pas de procédés de style).
+MISE EN PAGE SUR LA COPIE (Histoire-Géographie) :
+- 1 alinéa au début de chaque paragraphe.
+- Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION » ; les grandes parties peuvent porter un intitulé court (I., II.) si le plan s'y prête.
+- Saute 2 lignes entre l'introduction, le développement et la conclusion ; saute 1 ligne entre les grandes parties.
+EXEMPLES DE FORME (imite la structure, ne recopie jamais le contenu ; les crochets sont des repères, à ne pas écrire dans le texte) :
+Histoire. Sujet : « 1947 ou la formation des blocs ». Contexte : à la sortie de la Seconde Guerre mondiale, les États-Unis et l'URSS, alliés contre l'Allemagne nazie, s'opposent. [contexte spatio-temporel] 1947 est l'année où cette rivalité se structure : le 12 mars, la doctrine Truman engage les États-Unis à soutenir les pays menacés par le communisme ; en juin, le plan Marshall propose une aide économique à l'Europe, que l'URSS et les pays de l'Est refusent ; en septembre, la création du Kominform et la doctrine Jdanov consacrent la division du monde en deux camps. [faits datés] Comment, en 1947, la rivalité américano-soviétique aboutit-elle à la formation de deux blocs ? [problématique] Nous verrons d'abord le bloc occidental, puis le bloc de l'Est. [plan annoncé]
+Géographie. Sujet : « Les fondements naturels et humains dans le développement économique de la Côte d'Ivoire ». Pays de l'Afrique de l'Ouest ouvert sur le golfe de Guinée, la Côte d'Ivoire est le premier producteur mondial de cacao. [données géographiques] Comment ses conditions naturelles et humaines expliquent-elles son développement économique ? [problématique] Nous étudierons d'abord les atouts naturels (climat, sols, forêt, littoral et ports d'Abidjan et de San-Pédro), puis les atouts humains. [plan annoncé]`},
+  'hg-doc':{titre:'Histoire-Géographie : commentaire de documents',txt:`CASE APPLIQUÉE : HISTOIRE-GÉOGRAPHIE, COMMENTAIRE DE DOCUMENTS (étude de documents ; méthode d'Histoire-Géographie, et d'aucune autre matière).
+ANALYSE DES DOCUMENTS ET DES CONSIGNES (travail préparatoire du commentaire de documents) : identifier chaque document (nature, auteur, date, source) ; repérer ce qu'il apporte (idées, chiffres, tableaux, extraits) ; relever les consignes et ce que chacune demande ; délimiter le sujet dans le temps et l'espace.
+CONTENU : on exploite D'ABORD les documents (cités par leur numéro, avec leurs chiffres et leurs extraits), ENSUITE les connaissances du cours pour les expliquer et les compléter. Aucun anachronisme ; aucune date, aucun chiffre, aucune statistique inventés : si tu n'es pas sûr, dis-le.
+STRUCTURE À RESPECTER :
+- Introduction : présentation des documents (nature, auteurs, dates, sources), thème commun, problème posé, annonce de la démarche.
+- Réponse structurée aux consignes, dans l'ordre : pour chaque consigne, une réponse rédigée en paragraphes qui croise les documents (chiffres, extraits, sources, auteurs) et les connaissances. Selon les consignes : IDÉE COMMUNE aux documents, justifiée par des éléments précis ; EXPLICATION contextualisée (contexte, causes), avec les progrès et les limites montrés par les documents ; DISCUSSION argumentée et nuancée (avantages et limites, points de vue différents, portée des documents).
+- Conclusion : bilan qui répond à la question posée, puis ouverture ou portée.
+- Rédige en paragraphes continus et argumentés, jamais en simples tirets.
+- Ne mélange pas avec la philosophie (pas de dissertation conceptuelle) ni avec les lettres (pas de procédés de style).
+MISE EN PAGE SUR LA COPIE (Histoire-Géographie) :
+- 1 alinéa au début de chaque paragraphe.
+- Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION » ; on reprend le numéro de chaque consigne (1., 2., 3.) avant sa réponse.
+- Saute 2 lignes entre l'introduction, le développement et la conclusion ; saute 1 ligne entre les grandes parties ou entre les consignes.
+EXEMPLE DE FORME (imite la structure, ne recopie jamais le contenu ; les éléments entre [ ] sont à remplacer par ceux des vrais documents) :
+Le document 1, [nature], rédigé par [auteur] en [date], montre [idée] ; le document 2, [nature], donne [chiffres] sur [thème]. Ensemble, ils posent la question suivante : [problème]. [introduction]
+(saute 2 lignes)
+1. [consigne 1] Les deux documents s'accordent sur [idée commune] : le document 1 affirme que « [courte citation] » et le document 2 indique que [chiffre] (idée commune justifiée). Cela s'explique par [contexte, connaissance du cours]. [réponse à la consigne]
+(saute 1 ligne)
+2. [consigne 2] (explication contextualisée, avec les progrès et les limites.)
+(saute 1 ligne)
+3. [consigne 3] (discussion argumentée et nuancée.)
+(saute 2 lignes)
+(la conclusion répond à la question posée et en montre la portée.)`},
+  'fr3-arg':{titre:'Français 3ème : texte argumentatif',txt:`CASE APPLIQUÉE : FRANÇAIS 3ème, TEXTE ARGUMENTATIF (programme du BEPC en Côte d'Ivoire). Ce n'est ni une dissertation, ni un commentaire composé.
+STRUCTURE À RESPECTER :
+- Questions préalables (travail sur le texte support, quand il y en a) : le THÈME du texte, puis la REFORMULATION du point de vue de l'auteur avec les mots de l'élève. Réponds à chaque question par une phrase complète.
+- Production argumentée : une INTRODUCTION (amorce, présentation du sujet, prise de position claire), des ARGUMENTS (chacun dans son paragraphe : l'idée, puis un EXEMPLE CONCRET qui l'illustre, avec des mots de liaison comme d'abord, ensuite, en outre, enfin), une CONCLUSION (bilan et réaffirmation de la position).
+- Les exemples sont concrets et peuvent s'appuyer sur les réalités ivoiriennes quand c'est pertinent (école, famille, quartier, ville, vie quotidienne), sans inventer de chiffres.
+- Barème indicatif : compréhension du texte et respect de la consigne (6), qualité des arguments et des exemples (6), organisation et mots de liaison (4), langue et orthographe (4). Corrige les fautes en donnant la forme correcte et la règle.
+MISE EN PAGE SUR LA COPIE (3ème) :
+- Numérote clairement les questions préalables (1., 2., …) et saute 1 ligne entre chacune.
+- Saute 1 à 2 lignes avant la production argumentée.
+- 1 alinéa au début de chaque paragraphe argumentatif ; aucune liste à puces ni tiret dans la production.
+EXEMPLE DE FORME (sur un AUTRE sujet : imite la structure et la mise en page, ne recopie jamais le contenu ; les crochets sont des repères, à ne pas écrire dans le texte) :
+1. Le thème du texte est l'influence de la télévision sur les enfants.
+(saute 1 ligne)
+2. L'auteur pense que la télévision peut éduquer à condition que les parents surveillent ce qui est regardé.
+(saute 1 à 2 lignes)
+Aujourd'hui, beaucoup d'élèves passent leurs soirées devant l'écran. [amorce] Faut-il leur laisser cette liberté ? Je pense qu'il faut limiter le temps de télévision. [prise de position]
+D'abord, trop de télévision fatigue les élèves : ceux qui se couchent tard arrivent endormis en classe, comme on le voit dans beaucoup d'écoles d'Abidjan. [argument 1 + exemple concret]
+En outre, elle réduit le temps consacré aux leçons : un élève qui regarde un film jusqu'à vingt-deux heures n'a plus le temps de réviser. [argument 2 + exemple concret]
+En conclusion, la télévision est utile quand on en use avec mesure. [bilan]`},
+  'fr3-resume':{titre:'Français 3ème : résumé de texte',txt:`CASE APPLIQUÉE : FRANÇAIS 3ème, RÉSUMÉ DE TEXTE (programme du BEPC en Côte d'Ivoire). Ce n'est ni un commentaire, ni une dissertation, ni un texte argumentatif.
+RÈGLES DU RÉSUMÉ :
+- Respect STRICT de la longueur demandée : la consigne de l'énoncé ou de l'élève (une proportion comme le tiers ou le quart, un nombre de mots précis, une fourchette, une marge) ; sans consigne de longueur, repère standard : le tiers du texte. Longueur cible = nombre de mots du texte × proportion ; reste dans une marge d'environ 10 % en dessous de la cible et ne la dépasse pas de plus de quelques mots (par exemple pour un texte d'environ 370 mots résumé au tiers : cible d'environ 123 mots, soit entre 110 et 125 mots). Le nombre de mots du texte, la longueur cible et le décompte du résumé de l'élève te sont fournis dans le « CALCUL AUTOMATIQUE FAIT PAR LE SERVEUR » : utilise-les tels quels, sans les recalculer. S'ils sont absents (texte ou résumé sur une photo), compte les mots un par un, avec soin.
+- Reformulation FIDÈLE avec les mots de l'élève : aucun copier-coller de phrases du texte, aucune citation.
+- Aucun avis personnel, aucun exemple ni idée qui ne soit dans le texte ; pas d'introduction ni de conclusion ajoutées.
+- Les idées essentielles sont conservées DANS L'ORDRE du texte, reliées par des mots de liaison ; le temps et le point de vue du texte sont respectés.
+- Étude du texte avant de rédiger : nombre de mots du texte, longueur cible du résumé, idées essentielles dans l'ordre, ce qu'il faut supprimer (exemples, détails, répétitions).
+- Barème indicatif : respect de la longueur (4), fidélité aux idées essentielles (6), reformulation et cohérence (6), langue et orthographe (4). Si l'élève donne son résumé, appuie-toi sur son décompte fourni par le serveur, compare à la cible et dis ce qui dépasse ou manque.
+MISE EN PAGE SUR LA COPIE (3ème, résumé) :
+- Un seul paragraphe continu, avec un alinéa au début.
+- Saute 1 à 2 lignes avant le résumé si des questions précèdent.
+- Écris le décompte des mots à la fin, entre parenthèses, si la consigne le demande.
+EXEMPLE DE FORME (sur un texte imaginaire : imite la mise en page, ne recopie jamais le contenu ; les crochets sont des repères, à ne pas écrire dans le texte) :
+Texte de 370 mots résumé au tiers : cible d'environ 123 mots, résumé accepté entre 110 et 125 mots.
+(saute 1 à 2 lignes)
+La télévision éduque lorsqu'elle est bien choisie, mais elle nuit lorsqu'on s'y laisse absorber ; les parents doivent donc guider les programmes que regardent les enfants et fixer des horaires, afin que l'écran reste un outil d'apprentissage et ne remplace ni les leçons ni le sommeil. [un seul paragraphe avec alinéa, idées dans l'ordre du texte]
+(Nombre de mots : 118)`}
 };
 /* Type de travail choisi → case. Vide : le serveur déduit la case de l'énoncé. */
 const CASE_OF={
-  'Philosophie':{'Dissertation':'phil-diss','Explication de texte':'phil-texte'},
-  'Français':{'Dissertation littéraire':'fr-diss','Commentaire composé':'fr-comm'},
-  'Histoire-Géographie':{'Composition':'hg','Étude de documents':'hg','Introduction seule':'hg'}
+  'Philosophie':{'Dissertation':'phil-diss','Commentaire de texte':'phil-texte','Explication de texte':'phil-texte'},
+  'Français':{'Dissertation littéraire':'fr-diss','Commentaire composé':'fr-comm','Explication de texte':'fr-comm'},
+  'Histoire-Géographie':{'Dissertation':'hg-diss','Composition':'hg-diss','Commentaire de documents':'hg-doc','Étude de documents':'hg-doc'}
+};
+/* Français, classe de 3ème : types de travail → cases du BEPC */
+const CASE_OF_3E={'Texte argumentatif':'fr3-arg','Résumé de texte':'fr3-resume','Introduction seule':'fr3-arg','Plan détaillé':'fr3-arg'};
+/* Précision ajoutée à la case quand le type choisi en est une variante */
+const VARIANT={
+  'Français|Explication de texte':`VARIANTE DEMANDÉE : explication de texte (explication du texte passage par passage). Suis le texte dans l'ordre, passage par passage, en expliquant chaque passage (idée, procédés d'écriture, effet) ; garde l'introduction, la conclusion et la mise en page du commentaire composé.`
 };
 const FAMILY={'Philosophie':'lettres','Français':'lettres','Histoire-Géographie':'lettres','Anglais':'lang','Espagnol':'lang','Allemand':'lang','Mathématiques':'sci','Physique-Chimie':'sci','SVT':'sci'};
 const MODES=[
@@ -1735,15 +1883,13 @@ Explique les temps de l'introduction et donne seulement les premiers mots de cha
 ## Pièges à éviter`,
   model:`Rédige un corrigé modèle complet, tel qu'un professeur le donnerait à sa classe, sans dépasser environ 900 mots. Dissertation : introduction complète, développement structuré (parties avec idées, références et exemples exacts), conclusion, puis une rubrique « ## Pourquoi ça marche » en 3 puces. Exercice scientifique : résolution détaillée étape par étape avec formules, calculs, unités et conclusion. Langue vivante : texte modèle dans la langue demandée, puis les expressions utiles expliquées en français.`
 };
-/* ---------- Discussion par étapes : étude parcellaire d'abord, puis les étapes demandées par l'élève ---------- */
+/* ---------- Discussion par étapes : le travail préparatoire de la case d'abord, puis les étapes demandées par l'élève ---------- */
 const STUDY_TASK={
-  lettres:`ÉTAPE 1 : ÉTUDE PARCELLAIRE. Ne rédige ni l'introduction, ni le plan détaillé, ni le devoir : ces étapes viendront à la demande de l'élève. Fais seulement l'étude, avec ces rubriques :
+  lettres:`ÉTAPE 1 : TRAVAIL PRÉPARATOIRE (celui de la case méthodologique appliquée ; si plusieurs cases sont proposées, identifie d'abord l'exercice puis n'applique que la case correspondante). Ne rédige ni l'introduction, ni le plan détaillé, ni le devoir : ces étapes viendront à la demande de l'élève. Fais seulement l'étude du sujet, avec ces rubriques :
 ## Ce que demande le sujet
-Type d'exercice identifié (dissertation, commentaire ou explication de texte, composition, étude de documents), consigne, forme du sujet.
-## Étude parcellaire
-Une puce par parcelle : chaque terme du sujet (sens, distinction utile) ou chaque partie du texte ou du document (idée, rôle dans le mouvement).
-## Le problème à dégager
-La tension, la thèse ou l'enjeu qui fait l'intérêt du sujet, en 2 à 3 phrases.
+Type d'exercice identifié, consigne, forme du sujet.
+## Étude du sujet
+Les termes ou les éléments importants du sujet, du texte ou des documents (sens, rôle), et ce qui fait l'intérêt du sujet.
 ## Piège à éviter
 Un piège précis. Termine ensuite par une seule phrase qui propose la suite (par exemple le plan détaillé), sans rien rédiger. Longueur : 250 à 450 mots.`,
   sci:`ÉTAPE 1 : ÉTUDE DE L'ÉNONCÉ. Ne donne ni la résolution complète ni le résultat final : l'élève les demandera ensuite. Rubriques :
@@ -1762,6 +1908,79 @@ Sens des mots clés, type de texte, temps à utiliser.
 ## Piège à éviter
 Termine par une seule phrase qui propose la suite. Longueur : 200 à 400 mots.`
 };
+/* Étape 1 propre à chaque case : le travail préparatoire de la case appliquée, et aucun autre (rien ne passe d'une case à l'autre). */
+const STUDY_CASE={
+  'phil-diss':`ÉTAPE 1 : ÉTUDE PARCELLAIRE DU SUJET (dissertation de philosophie). Ne rédige ni l'introduction, ni le plan détaillé, ni la dissertation : ces étapes viendront à la demande de l'élève. Suis l'étude parcellaire de la case, dans cet ordre exact, avec ces rubriques :
+## Définition des mots et notions clés
+Pour chaque terme important du sujet : sens courant, sens philosophique, distinction utile avec une notion voisine, présupposé éventuel.
+## Reformulation du sujet
+Le sujet reformulé fidèlement avec d'autres mots, sans en changer le sens (une citation est transformée en question).
+## Problème philosophique
+La forme du sujet (question fermée, question ouverte ou citation à discuter) et la tension entre deux thèses défendables.
+## Problématique
+Une vraie question philosophique, en une ou deux phrases.
+## Aspects et axes d'analyse
+Les deux aspects du problème, chacun avec son idée directrice, qui deviendront les axes du plan.
+## Piège à éviter
+Un piège précis. Termine par une seule phrase qui propose la suite (le plan détaillé), sans rien rédiger. Longueur : 350 à 600 mots.`,
+  'phil-texte':`ÉTAPE 1 : GRILLE D'ANALYSE DU TEXTE (commentaire de texte de philosophie). Ne rédige ni l'introduction, ni l'étude ordonnée, ni les critiques, ni la conclusion : ces étapes viendront à la demande de l'élève. Rubriques :
+## Thème et problème posé
+## Thèse et intention de l'auteur
+## Structure logique du texte
+Les mouvements, l'idée de chacun et les connecteurs qui les enchaînent.
+## Termes et concepts à expliquer
+## Piège à éviter
+Termine par une seule phrase qui propose la suite (le plan, puis l'introduction), sans rien rédiger. Longueur : 300 à 500 mots.`,
+  'fr-diss':`ÉTAPE 1 : ANALYSE DU SUJET (dissertation littéraire). Ne rédige ni l'introduction, ni le plan détaillé, ni la dissertation : ces étapes viendront à la demande de l'élève. Rubriques :
+## Ce que demande le sujet
+Type de sujet (thèse à discuter, question sur un genre, un personnage ou un thème) et consigne.
+## Termes clés et enjeu littéraire
+## Thèse et aspect contraire
+## Problématique
+## Piège à éviter
+Termine par une seule phrase qui propose la suite (le plan détaillé), sans rien rédiger. Longueur : 300 à 500 mots.`,
+  'fr-comm':`ÉTAPE 1 : LECTURE PRÉPARATOIRE DU TEXTE (commentaire composé). Ne rédige ni l'introduction, ni le plan détaillé, ni le commentaire : ces étapes viendront à la demande de l'élève. Rubriques :
+## Situer le texte
+Auteur, œuvre, titre, source, époque, genre : uniquement ce dont tu es certain.
+## Tonalité, thème et idée générale
+## Mouvements du texte
+## Projet de lecture
+## Piège à éviter
+Termine par une seule phrase qui propose la suite (le plan détaillé), sans rien rédiger. Longueur : 300 à 500 mots.`,
+  'hg-diss':`ÉTAPE 1 : CADRAGE DU SUJET (dissertation d'Histoire-Géographie). Ne rédige ni l'introduction, ni le plan détaillé, ni la composition : ces étapes viendront à la demande de l'élève. Rubriques :
+## Délimitation du sujet
+Dans le temps (dates, périodes) et/ou dans l'espace (échelles, territoires).
+## Définition des termes
+## Acteurs, mécanismes, causes et conséquences
+## Problématique
+## Piège à éviter
+Termine par une seule phrase qui propose la suite (le plan détaillé), sans rien rédiger. Longueur : 300 à 500 mots.`,
+  'hg-doc':`ÉTAPE 1 : ANALYSE DES DOCUMENTS ET DES CONSIGNES (commentaire de documents). Ne rédige ni l'introduction, ni le plan détaillé, ni le commentaire : ces étapes viendront à la demande de l'élève. Rubriques :
+## Identification des documents
+Nature, auteur, date, source de chaque document (cités par leur numéro).
+## Ce que chaque document apporte
+## Consignes et délimitation du sujet
+## Piège à éviter
+Termine par une seule phrase qui propose la suite (le plan détaillé), sans rien rédiger. Longueur : 300 à 500 mots.`,
+  'fr3-arg':`ÉTAPE 1 : ÉTUDE DU SUJET (texte argumentatif, BEPC). Ne rédige ni l'introduction, ni la production complète : ces étapes viendront à la demande de l'élève. Rubriques :
+## Ce que demande le sujet
+La consigne, le sujet de la production et les éventuelles questions préalables.
+## Le texte support
+Son thème et le point de vue de l'auteur reformulé simplement (seulement s'il y a un texte).
+## Ma position et mes arguments possibles
+Une position claire et deux ou trois arguments, chacun avec un exemple concret à trouver.
+## Piège à éviter
+Termine par une seule phrase qui propose la suite (le plan, puis l'introduction), sans rien rédiger. Longueur : 200 à 400 mots.`,
+  'fr3-resume':`ÉTAPE 1 : ÉTUDE DU TEXTE À RÉSUMER (résumé de texte, BEPC). Ne rédige pas le résumé à la place de l'élève : il le fera ensuite, puis le fera vérifier. Rubriques :
+## Ce que demande la consigne
+Proportion demandée (le tiers, le quart…), nombre de mots imposé ou marge indiquée ; sans consigne de longueur, le tiers du texte.
+## Longueur à respecter
+Nombre de mots du texte, longueur cible et marge autorisée, tels que fournis dans le calcul automatique du serveur (sinon compte-les un par un, avec soin).
+## Idées essentielles dans l'ordre
+Les idées principales, dans l'ordre du texte, à garder ; ce qu'il faut supprimer (exemples, détails, répétitions).
+## Piège à éviter
+Termine par une seule phrase qui invite l'élève à écrire son résumé. Longueur : 200 à 350 mots.`
+};
 const FOLLOW_STEPS={
   lettres:[['plan','Plan détaillé'],['intro','Introduction rédigée'],['dev','Développement'],['concl','Conclusion'],['redac','Rédaction complète'],['arg','Expliquer un argument'],['refs','Références et exemples']],
   sci:[['indice','Un indice'],['resol','Résolution détaillée'],['verif','Vérifier mon résultat'],['methode','Méthode à retenir']],
@@ -1769,24 +1988,34 @@ const FOLLOW_STEPS={
   copie:[['reecrire','Réécrire ma partie faible'],['fautes','Mes fautes en détail'],['plan','Plan amélioré'],['redac','Version complète améliorée']]
 };
 const FOLLOW_TASK={
-  plan:`Donne le PLAN DÉTAILLÉ : 2 axes, 2 arguments par axe. Pour chaque argument : l'idée directrice, les références ou exemples précis (uniquement ceux dont tu es certain) et la phrase de transition vers la suite. Respecte la case méthodologique appliquée. Pas de rédaction complète.`,
-  intro:`Rédige l'INTRODUCTION complète en 4 temps (amorce, présentation et analyse du sujet ou du texte, problématique, annonce du plan), avec une courte étiquette en gras devant chaque temps. Si un plan a déjà été proposé dans la conversation, annonce ce plan.`,
-  dev:`Rédige le DÉVELOPPEMENT complet (2 axes, 2 arguments par axe, transitions fluides), en suivant le plan de la conversation s'il existe. 600 mots au maximum.`,
-  concl:`Rédige la CONCLUSION : un bilan qui répond à la problématique, puis une ouverture.`,
-  redac:`Rédige la version COMPLÈTE et entièrement rédigée du devoir, comme un corrigé modèle, selon la méthodologie de Terminale en Côte d'Ivoire et la case méthodologique appliquée, en suivant le plan de la conversation s'il existe. Tout est écrit en phrases et en paragraphes complets : jamais de titres seuls, de notes ni de puces à la place du texte (sauf pour « Pourquoi ça marche »). Longueur : 1500 à 1800 mots, 1800 au maximum ; si tu dois raccourcir, condense les exemples plutôt que de supprimer la conclusion. Dissertation, commentaire ou composition, avec ces titres « ## » :
-## Introduction
-Un paragraphe continu en 4 temps, chacun repéré par une courte étiquette en gras : amorce ; présentation et analyse du sujet (ou présentation du texte : auteur, œuvre, thème) ; problématique ; annonce du plan.
-## Développement
-Deux axes, chacun lancé par une phrase d'idée directrice et composé de 2 arguments. Chaque argument est un paragraphe d'au moins 120 mots qui pose l'idée, l'explique, puis l'illustre par un exemple, une référence ou, pour un commentaire, une citation exacte du texte analysée (uniquement des références dont tu es certain). Chaque argument se termine par une phrase de transition vers le suivant, et chaque axe par un court bilan qui amène l'axe suivant.
-## Conclusion
-Un bilan qui répond clairement à la problématique, puis une ouverture sur une question voisine ou un prolongement.
+  plan:`Donne le PLAN DÉTAILLÉ selon la structure de la case méthodologique appliquée (ordre des temps de l'introduction, puis les parties de la case : axes, paragraphes, centres d'intérêt ou consignes selon la case). Pour chaque axe et chaque argument ou paragraphe : l'idée directrice, les références ou exemples précis (uniquement ceux dont tu es certain) et la phrase de transition vers la suite. Le plan est un outil de préparation : les puces sont permises ici, mais pas de rédaction complète.`,
+  intro:`Rédige l'INTRODUCTION complète en suivant exactement l'ordre des temps de la case méthodologique appliquée (à défaut de case : amorce, présentation et analyse du sujet ou du texte, problématique, annonce du plan). Si un plan a déjà été proposé dans la conversation, annonce ce plan. Présente ta réponse avec ces seuls titres « ## » :
+## Texte à recopier
+L'introduction telle qu'elle sera recopiée sur la copie : un ou plusieurs paragraphes avec alinéa, sans titre « Introduction » (philosophie et français), sans crochets ni étiquettes dans le texte ; termine par la note de la ligne à sauter après l'introduction, entre parenthèses sur sa propre ligne (par exemple « (saute 2 lignes) »).
+## Repères de la méthode
+Une puce par temps de l'introduction : le nom du temps, puis la phrase ou l'expression du texte qui le réalise.`,
+  dev:`Rédige le DÉVELOPPEMENT selon la structure et la mise en page de la case méthodologique appliquée (axes, paragraphes, centres d'intérêt, mouvements, transitions), en suivant le plan de la conversation s'il existe. Si le message de l'élève ne demande qu'une partie (un axe, un centre d'intérêt, ou une partie nommée dans la structure de la case), rédige seulement celle-ci. Présente ta réponse avec ces seuls titres « ## » :
+## Texte à recopier
+Le développement tel qu'il sera recopié sur la copie : paragraphes avec alinéa, sans titre « Développement » ni titre d'axe (philosophie et français), lignes à sauter signalées par une note entre parenthèses sur sa propre ligne. 800 mots au maximum.
+## Repères de la méthode
+2 ou 3 puces qui montrent la méthode utilisée (argument, explication, illustration ; repérage, analyse, interprétation ; indices textuels…).`,
+  concl:`Rédige la CONCLUSION selon la case méthodologique appliquée (bilan, puis synthèse, ouverture ou élargissement selon la case). Présente ta réponse avec ces seuls titres « ## » :
+## Texte à recopier
+La conclusion telle qu'elle sera recopiée : commence par la note de la ligne à sauter avant la conclusion, entre parenthèses sur sa propre ligne (par exemple « (saute 2 lignes) »), puis un paragraphe avec alinéa, sans titre « Conclusion » (philosophie et français).
+## Repères de la méthode
+Une puce par élément de la conclusion.`,
+  redac:`Rédige la version COMPLÈTE et entièrement rédigée du devoir, prête à être recopiée sur une copie d'examen, selon la méthodologie de Terminale en Côte d'Ivoire et la case méthodologique appliquée (structure, mise en page et exemple de forme de cette case), en suivant le plan de la conversation s'il existe. Tout est écrit en phrases et en paragraphes complets : jamais de titres seuls, de notes ni de puces à la place du texte. Longueur : 1500 à 1800 mots, 1800 au maximum ; si tu dois raccourcir, condense les exemples plutôt que de supprimer la conclusion. En 3ème : texte argumentatif de 300 à 450 mots (questions préalables comprises) ; résumé de texte : seulement le résumé, à la longueur de la proportion demandée, avec le décompte des mots. Dissertation, commentaire, composition ou étude de documents, avec ces seuls titres « ## » :
+## Texte à recopier
+Le devoir complet tel qu'il sera recopié sur la copie, selon la structure de la case : introduction, développement, conclusion, en paragraphes avec alinéa. Philosophie et français : AUCUN titre « Introduction », « Développement » ni « Conclusion », aucun titre d'axe. Histoire-Géographie : pas de titres « Introduction », « Développement », « Conclusion » (les grandes parties peuvent porter un intitulé court). Chaque ligne à sauter est signalée par une note entre parenthèses sur sa propre ligne, par exemple « (saute 2 lignes) », aux endroits prévus par la case. Chaque argument ou paragraphe de développement fait au moins 120 mots et s'appuie sur des références, des faits ou des citations exacts dont tu es certain (jamais inventés).
+## Mise en page sur ta copie
+3 puces qui rappellent à l'élève les règles de CE devoir : alinéas, lignes à sauter, titres à ne pas écrire.
 ## Pourquoi ça marche
-3 puces. Si la case appliquée prévoit une autre organisation (étude de documents, par exemple), elle prime sur ce découpage. Exercice scientifique : résolution complète étape par étape avec formules, calculs, unités et conclusion. Langue vivante : texte modèle dans la langue demandée (avec la longueur de la consigne), puis expressions utiles expliquées en français. Si l'élève a donné une copie : réécris sa version améliorée en gardant ses idées et en corrigeant la structure.`,
+3 puces. Si la case appliquée prévoit une autre organisation (étude de documents, par exemple), elle prime sur ce découpage. Exercice scientifique : résolution complète étape par étape avec formules, calculs, unités et conclusion (sans les titres ci-dessus). Langue vivante : texte modèle dans la langue demandée (avec la longueur de la consigne), puis expressions utiles expliquées en français. Si l'élève a donné une copie : réécris sa version améliorée en gardant ses idées et en corrigeant la structure.`,
   arg:`Explique en détail l'argument ou le point que l'élève désigne dans son message : l'idée, sa justification, un exemple ou une référence précis, et comment l'insérer dans le devoir. Si son message ne dit pas lequel, demande-le en une phrase.`,
   refs:`Propose des références (auteurs, œuvres, faits, dates ou exemples) utiles pour ce sujet, regroupées par argument, uniquement des éléments dont tu es certain ; indique pour chacun, en une phrase, comment l'utiliser.`,
   indice:`Donne UN indice pour avancer sur la question concernée (celle du message de l'élève, sinon la première non résolue), sans donner la réponse ni le résultat final.`,
   resol:`Donne la résolution détaillée, étape par étape (formules, calculs, unités, conclusion). Recalcule chaque étape avant de l'écrire.`,
-  verif:`Vérifie le résultat ou la démarche que l'élève donne dans son message : recalcule toi-même, dis si c'est juste, et localise exactement l'erreur s'il y en a une.`,
+  verif:`Vérifie le résultat ou la démarche que l'élève donne dans son message : recalcule toi-même, dis si c'est juste, et localise exactement l'erreur s'il y en a une. Si le message est un résumé de texte, vérifie-le à la place : compte ses mots et compare-les à la longueur demandée (dis le nombre exact), contrôle la fidélité au texte, l'ordre des idées, la reformulation (pas de phrases copiées), l'absence d'opinion personnelle et de détails inutiles, puis propose les corrections précises.`,
   methode:`Résume en 5 puces la méthode à retenir pour ce type d'exercice et les erreurs fréquentes.`,
   struct:`Propose la structure conseillée du texte demandé (paragraphes, connecteurs, temps à utiliser) avec le vocabulaire clé.`,
   lexique:`Donne le vocabulaire et les expressions utiles pour ce sujet (avec traduction ou explication en français) et 3 erreurs fréquentes.`,
@@ -2720,7 +2949,7 @@ async function getSampleR(){
   AI.rem={left:+b.left||0,limit:+b.limit||0,vip:!!b.vip};
   AI.fuMax=+b.follow_max||FOLLOW_MAX; /* 6 (compte gratuit) ou illimité (Pass VIP actif), tel que le serveur l'annonce */
   if(!b.enabled){AI.why=b.why||'off';return null}
-  AI.lim=b.images?{images:{maxCount:b.images.maxCount,mediaTypes:b.images.mediaTypes,follow:!!b.images.follow,maxInputBytes:15*1024*1024}}:null; /* follow : le serveur accepte une photo jointe à un suivi */
+  AI.lim=b.images?{images:{maxCount:+b.images.maxCount>0?Math.min(AT_PH_MAX,+b.images.maxCount):2,mediaTypes:b.images.mediaTypes,follow:!!b.images.follow,maxInputBytes:15*1024*1024}}:null; /* follow : le serveur accepte une photo jointe à un suivi */
   aiRestore(); /* discussion en cours avant un rechargement de la page ? */
   return aiRemote;
 }
@@ -2733,22 +2962,27 @@ async function aiResync(){
   }catch(e){}
   return false;
 }
-/* Photo de téléphone (souvent 3 à 8 Mo) → JPEG de 1600 px au plus : lisible par l'IA, rapide à envoyer. */
+/* Photo de téléphone (souvent 3 à 8 Mo) → JPEG de 1280 px de large au plus, qualité 0,75 : lisible par l'IA, assez légère pour que 10 photos passent vite. */
 function loadBitmap(file){
   const viaImg=()=>new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('image'))};im.src=u});
   return window.createImageBitmap?createImageBitmap(file,{imageOrientation:'from-image'}).catch(viaImg):viaImg();
 }
 async function shrinkImage(file){
   const bmp=await loadBitmap(file),w0=bmp.naturalWidth||bmp.width,h0=bmp.naturalHeight||bmp.height;
-  if(!w0||!h0)throw new Error('image');
-  for(const [side,q] of [[1600,.82],[1280,.7],[1024,.6]]){
-    const k=Math.min(1,side/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k));
-    const c=document.createElement('canvas');c.width=w;c.height=h;
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h); /* fond blanc : un PNG transparent ne devient pas noir */
-    const url=c.toDataURL('image/jpeg',q),data=url.slice(url.indexOf(',')+1);
-    if(data.length<=2400000)return {type:'image/jpeg',data};
-  }
-  throw new Error('image trop lourde');
+  try{
+    if(!w0||!h0)throw new Error('image');
+    /* largeur de 1280 px au plus (hauteur plafonnée à 1,5 fois), JPEG 0,75 ; si le résultat reste lourd, on réduit par paliers.
+       Chaque photo reste sous ~0,8 Mo (base64) : 10 photos tiennent largement sous la limite de 9,5 Mo du serveur. */
+    for(const [side,q,cap] of [[1280,.75,800000],[1100,.68,800000],[960,.6,800000],[800,.5,900000]]){
+      const k=Math.min(1,side/w0,side*1.5/h0),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k));
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h); /* fond blanc : un PNG transparent ne devient pas noir */
+      const url=c.toDataURL('image/jpeg',q),data=url.slice(url.indexOf(',')+1);
+      c.width=c.height=1; /* libère la mémoire du canvas avant la photo suivante */
+      if(data.length<=cap)return {type:'image/jpeg',data};
+    }
+    throw new Error('image trop lourde');
+  }finally{if(bmp.close)bmp.close()} /* libère l'image décodée (une photo de 12 Mpx pèse près de 50 Mo en mémoire) */
 }
 async function aiRemote(p,opts){
   opts=opts||{};
@@ -2757,7 +2991,7 @@ async function aiRemote(p,opts){
   if(!t)throw err('login');
   let images;
   if(opts.imgData&&opts.imgData.length)images=opts.imgData; /* photos déjà réduites lors de l'ouverture : un suivi renvoie exactement les mêmes */
-  else if(opts.images&&opts.images.length){try{images=await Promise.all(opts.images.map(shrinkImage))}catch(e){throw err('image_rejected')}if(opts.onImages)opts.onImages(images)}
+  else if(opts.images&&opts.images.length){try{images=[];for(const f of opts.images)images.push(await shrinkImage(f))}catch(e){throw err('image_rejected')} /* une photo après l'autre : 10 photos décodées en même temps feraient planter un petit téléphone */if(opts.onImages)opts.onImages(images)}
   /* Surveillance du flux : sur un réseau qui décroche (ex. 6 Ko/s) ou si le serveur ne dit plus rien, on s'arrête
      proprement au lieu de laisser l'élève attendre sans fin. « Arrêter » (opts.signal) reste prioritaire. */
   const ctl=new AbortController();let idle=false,timer=0;
@@ -2817,41 +3051,73 @@ const AT_KEY='examci.atelier';
    consigne placée devant l'énoncé. Les consignes d'étape (hint) sont ajoutées au message envoyé, jamais à ce que l'élève voit.
    Rien dans ce bloc ne touche au serveur ni aux constantes de méthode (KINDS, CASE_OF, FOLLOW_STEPS…). */
 const AT={type:'',touched:false,stage:'enonce',n0:0}; /* type : identifiant du type choisi ; stage : « Corriger ma copie » se fait en deux temps (sujet, puis copie) ; n0 : photos déjà jointes au sujet */
-const AT_RAW_MAX=3800; /* place gardée pour la consigne de type devant l'énoncé (le serveur lit 4000 caractères) */
-const AT_CTX={
-  arg:"[Type de travail choisi : texte argumentatif de 3ème (une thèse, des arguments illustrés d'exemples, une conclusion) ; ce n'est ni une dissertation ni un commentaire composé.]",
-  hg:"[Type de travail choisi : commentaire de texte en Histoire-Géographie (introduction et contexte, explication et analyse par parties, conclusion et portée).]"
-};
-const AT_ORD=['intro','dev','concl'];
+const AT_RAW_MAX=12000; /* le serveur lit jusqu'à 12 000 caractères d'énoncé ou de copie : un texte long (commentaire, résumé, texte argumentatif) se colle en entier, rien n'est coupé en silence */
+const AT_MSG_MAX=4000; /* un message de suivi : 4 000 caractères de l'élève (la consigne de l'étape s'y ajoute : 4 500 au plus pour le serveur) */
+const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+/* Depuis la ronde 13, chaque type de travail est un type connu du serveur (KINDS_ALL) : plus de consigne collée devant l'énoncé. */
+const AT_PH_MAX=10; /* photos au maximum (sujet ou copie) : le serveur annonce la même limite */
+/* Les parties guidables de chaque type : [clé, libellé, nom (« Corriger ma copie »), consigne ajoutée à la demande, étape connue du serveur].
+   L'élève ne voit que le libellé ; la consigne part avec sa demande. */
+const part=(k,label,noun,hint,step)=>({k,label,noun,hint,step});
 const AT_PARTS={
-  fr:{labels:["Introduction","Centres d'intérêt / Axes de lecture","Conclusion"],nouns:["l'introduction","les centres d'intérêt (axes de lecture)","la conclusion"],
-    intro:"Pour ce commentaire composé, rédige l'introduction : accroche, présentation du texte (auteur, œuvre, date, thème), problématique et annonce des centres d'intérêt.",
-    dev:"Pour ce commentaire composé, développe les centres d'intérêt (axes de lecture) : pour chaque axe, une idée directrice, des procédés d'écriture relevés dans le texte (citations courtes) et leur effet.",
-    concl:"Pour ce commentaire composé, rédige la conclusion : bilan des centres d'intérêt, réponse à la problématique et ouverture."},
-  ph:{labels:["Introduction","Étude ordonnée / Axes d'analyse","Conclusion"],nouns:["l'introduction","l'étude ordonnée (axes d'analyse)","la conclusion"],
-    intro:"Pour cette explication de texte, rédige l'introduction : présentation de l'auteur et du texte, thème, thèse, problème posé et annonce de l'étude ordonnée.",
-    dev:"Pour cette explication de texte, mène l'étude ordonnée : suis le mouvement du texte, un axe d'analyse par partie, en expliquant les idées et les termes importants.",
-    concl:"Pour cette explication de texte, rédige la conclusion : bilan de l'étude, intérêt et portée philosophique du texte."},
-  hg:{labels:["Introduction / Contexte","Explication & Analyse par parties","Conclusion / Portée"],nouns:["l'introduction et le contexte","l'explication et l'analyse par parties","la conclusion et la portée"],
-    intro:"Pour ce commentaire de texte, rédige l'introduction et présente le contexte : nature et auteur du document, date, situation historique ou géographique, thème, problématique et plan.",
-    dev:"Pour ce commentaire de texte, rédige l'explication et l'analyse par parties : pour chaque partie, explique les idées du document et complète avec les connaissances du cours.",
-    concl:"Pour ce commentaire de texte, rédige la conclusion et la portée : bilan, importance et conséquences du document."}
+  'ph-diss':[
+    part('intro','Introduction',"l'introduction","Pour cette dissertation de philosophie, rédige l'introduction : amorce, analyse du sujet, problème et problématique, annonce du plan.",'intro'),
+    part('axes',"Axes d'analyse","les axes d'analyse","Pour cette dissertation de philosophie, rédige le développement : les 2 axes d'analyse, avec des arguments appuyés sur des références précises (auteurs, œuvres) et des transitions.",'dev'),
+    part('concl','Conclusion','la conclusion',"Pour cette dissertation de philosophie, rédige la conclusion : bilan, réponse à la problématique et ouverture.",'concl')],
+  'ph-comm':[
+    part('intro','Introduction',"l'introduction","Pour ce commentaire de texte de philosophie, rédige l'introduction : amorce, présentation du texte (auteur, œuvre, thème), problème et thèse, annonce de la structure du texte et du plan d'étude.",'intro'),
+    part('etude','Étude ordonnée',"l'étude ordonnée","Pour ce commentaire de texte de philosophie, mène l'étude ordonnée : suis le texte mouvement par mouvement, avec des indices textuels (citations courtes et exactes, analysées sans paraphrase).",'dev'),
+    part('crit','Critique interne & externe',"la critique interne et externe","Pour ce commentaire de texte de philosophie, rédige la critique interne (cohérence et limites du raisonnement de l'auteur) puis la critique externe (mise en perspective avec un autre auteur, intérêt et portée du texte).",'dev'),
+    part('concl','Conclusion','la conclusion',"Pour ce commentaire de texte de philosophie, rédige la conclusion : bilan de l'étude, réponse au problème posé et ouverture.",'concl')],
+  'fr-diss':[
+    part('intro','Introduction',"l'introduction","Pour cette dissertation littéraire, rédige l'introduction : amorce, aspect contraire, le sujet avec la thèse et son auteur, reformulation, problématique en 2 questions, annonce du plan.",'intro'),
+    part('axe1','Axe 1','l\'Axe 1',"Pour cette dissertation littéraire, rédige seulement l'Axe 1 : 3 paragraphes, chacun avec un argument, son explication et une illustration précise (œuvre, auteur, passage), puis la transition vers l'Axe 2.",'dev'),
+    part('axe2','Axe 2','l\'Axe 2',"Pour cette dissertation littéraire, rédige seulement l'Axe 2 : 3 paragraphes, chacun avec un argument, son explication et une illustration précise (œuvre, auteur, passage).",'dev'),
+    part('concl','Conclusion','la conclusion',"Pour cette dissertation littéraire, rédige la conclusion : bilan et synthèse qui répond à la problématique.",'concl')],
+  'fr-comm':[
+    part('intro','Introduction',"l'introduction","Pour ce commentaire composé, rédige l'introduction : amorce, auteur, titre et source, genre, tonalité, idée générale, annonce des deux centres d'intérêt.",'intro'),
+    part('ci1',"Centre d'intérêt 1","le centre d'intérêt 1","Pour ce commentaire composé, développe seulement le centre d'intérêt 1 : des sous-parties construites sur Repérage (citations courtes avec les lignes), Analyse, Interprétation, puis la transition vers le centre d'intérêt 2.",'dev'),
+    part('ci2',"Centre d'intérêt 2","le centre d'intérêt 2","Pour ce commentaire composé, développe seulement le centre d'intérêt 2 : des sous-parties construites sur Repérage (citations courtes avec les lignes), Analyse, Interprétation.",'dev'),
+    part('concl','Conclusion','la conclusion',"Pour ce commentaire composé, rédige la conclusion : bilan et élargissement littéraire.",'concl')],
+  'fr-expl':[
+    part('intro','Introduction',"l'introduction","Pour cette explication de texte, rédige l'introduction : amorce, auteur, titre et source, genre, tonalité, idée générale, annonce du mouvement du texte.",'intro'),
+    part('lin','Explication du texte',"l'explication du texte","Pour cette explication de texte, explique le texte dans l'ordre, passage par passage : idées, procédés d'écriture relevés (citations courtes et exactes) et effets.",'dev'),
+    part('concl','Conclusion','la conclusion',"Pour cette explication de texte, rédige la conclusion : bilan et élargissement littéraire.",'concl')],
+  'hg-diss':[
+    part('intro','Introduction / Contexte',"l'introduction et le contexte","Pour cette dissertation d'Histoire-Géographie, rédige l'introduction : contexte spatio-temporel ou données géographiques, définition des termes, problématique et plan annoncé.",'intro'),
+    part('axes','Développement par axes',"le développement par axes","Pour cette dissertation d'Histoire-Géographie, rédige le développement en paragraphes continus et argumentés : axes structurés avec repères chronologiques, faits, chiffres et exemples précis, et transitions.",'dev'),
+    part('concl','Conclusion / Ouverture',"la conclusion et l'ouverture","Pour cette dissertation d'Histoire-Géographie, rédige la conclusion : bilan qui répond à la problématique, puis ouverture.",'concl')],
+  'hg-doc':[
+    part('intro','Introduction',"l'introduction","Pour ce commentaire de documents, rédige l'introduction : présentation des documents (nature, auteurs, dates, sources), thème commun, problème posé et démarche.",'intro'),
+    part('docs','Analyse des documents',"l'analyse des documents","Pour ce commentaire de documents, réponds aux consignes dans l'ordre en croisant les documents (chiffres, extraits, sources) et les connaissances : idée commune justifiée, explication contextualisée avec progrès et limites.",'dev'),
+    part('disc','Discussion',"la discussion","Pour ce commentaire de documents, rédige la discussion argumentée et nuancée : avantages et limites, points de vue différents, portée des documents.",'dev'),
+    part('concl','Conclusion / Portée',"la conclusion et la portée","Pour ce commentaire de documents, rédige la conclusion : bilan qui répond à la question posée, puis portée ou ouverture.",'concl')],
+  'fr3-arg':[
+    part('qp','Questions préalables',"les questions préalables","Pour ce texte argumentatif de 3ème, réponds aux questions préalables : le thème du texte, puis la reformulation du point de vue de l'auteur avec les mots de l'élève ; numérote chaque réponse.",'libre'),
+    part('intro','Introduction',"l'introduction","Pour ce texte argumentatif de 3ème, rédige l'introduction : amorce, présentation du sujet et prise de position claire.",'intro'),
+    part('args','Arguments et exemples',"les arguments et exemples","Pour ce texte argumentatif de 3ème, développe les arguments : chacun dans son paragraphe, avec un exemple concret (y compris tiré des réalités ivoiriennes quand c'est pertinent) et des mots de liaison.",'dev'),
+    part('concl','Conclusion','la conclusion',"Pour ce texte argumentatif de 3ème, rédige la conclusion : bilan et réaffirmation de la position.",'concl')]
 };
-const atK=(s,k)=>(KINDS[s]||[]).includes(k)?k:''; /* un type n'est transmis au serveur que s'il le connaît */
+/* Résumé de texte (3ème) : ses propres étapes [clé, libellé, consigne, étape du serveur, invite de saisie] */
+const AT_RESUME=[
+  ['idees','Idées essentielles',"Pour ce résumé de texte de 3ème, donne le nombre de mots du texte, la longueur cible du résumé (selon la proportion demandée), puis les idées essentielles dans l'ordre du texte avec le nombre de mots à leur consacrer. Ne rédige pas encore le résumé.",'plan'],
+  ['res','Résumé rédigé',"Pour ce résumé de texte de 3ème, rédige le résumé : un seul paragraphe avec alinéa, avec les mots de l'élève (aucun copier-coller), sans avis personnel, idées dans l'ordre du texte, à la longueur de la proportion demandée, puis le décompte des mots.",'redac'],
+  ['verif','Vérifier mon résumé','','verif','Colle ici ton résumé : je compte les mots et je le vérifie.'],
+  ['fautes','Mes fautes',"Pour ce résumé de texte de 3ème, relève les fautes de langue de mon résumé, avec la forme correcte et la règle.",'fautes']
+];
+const atK=(s,k)=>(KINDS_ALL[s]||[]).includes(k)?k:''; /* un type n'est transmis au serveur que s'il le connaît */
 /* Les types proposés pour une matière et une classe. Aucun format littéraire hors des matières littéraires. */
 function atTypes(s,c){
-  const T=(id,label,kind,o)=>({id,label,kind:atK(s,kind),ctx:'',parts:'',lead:null,rename:null,arm:'',info:'',tip:'',def:false,...o});
-  const C=(id,label,kind,P,o)=>{ /* type « commentaire » : trois parties */
-    const p=AT_PARTS[P],rn={arg:['Expliquer un point']};AT_ORD.forEach((k,i)=>{rn[k]=[p.labels[i],p[k]]});
-    return T(id,label,kind,{parts:P,lead:[...AT_ORD,'plan','redac','arg','refs'],rename:rn,...o});
-  };
+  const T=(id,label,kind,o)=>({id,label,kind:atK(s,kind),parts:'',lead:null,rename:null,own:null,arm:'',info:'',tip:'',def:false,...o});
   const I=()=>T('intro','Introduction seule','Introduction seule'),P=()=>T('plan','Plan détaillé','Plan détaillé');
+  const L=()=>T('libre','Mode libre','',{info:'Je déduis le type de ton sujet et je réponds librement à tes demandes.'});
+  const RN={arg:['Expliquer un point']};
   const fam=FAMILY[s];
   if(s==='Français')return c==='3ème'
-    ?[T('arg','Texte argumentatif','',{ctx:AT_CTX.arg,def:true,info:"Une thèse, des arguments avec exemples, une conclusion.",rename:{dev:["Arguments et exemples","Pour ce texte argumentatif de 3ème, développe les arguments : chacun avec un exemple précis et des mots de liaison."],refs:["Exemples précis"]}}),I(),P()]
-    :[C('comm','Commentaire de texte / Commentaire composé','Commentaire composé','fr'),T('diss','Dissertation','Dissertation littéraire'),I(),P()];
-  if(s==='Philosophie')return [C('comm','Commentaire / Explication de texte','Explication de texte','ph'),T('diss','Dissertation','Dissertation'),I(),P()];
-  if(s==='Histoire-Géographie')return [C('comm','Commentaire de texte','Étude de documents','hg',{ctx:AT_CTX.hg}),T('doc','Étude de documents','Étude de documents'),T('comp','Composition','Composition'),I()];
+    ?[T('arg','Texte argumentatif','Texte argumentatif',{parts:'fr3-arg',def:true,rename:{refs:['Exemples précis']},tip:"Colle le texte support et le sujet, en entier. Je commence par l'étude du sujet."}),T('resume','Résumé de texte','Résumé de texte',{own:AT_RESUME,tip:"Colle le texte en entier avec ta consigne, par exemple « résume ce texte au tiers ».",info:"Colle le texte en entier avec ta consigne (par exemple « résume ce texte au tiers »). Je compte les mots du texte, je calcule la longueur cible d'après ta consigne (sans consigne : le tiers) et je la respecte."}),I(),P(),L()]
+    :[T('diss','Dissertation littéraire','Dissertation littéraire',{parts:'fr-diss',tip:"Je commence par l'analyse du sujet."}),T('comm','Commentaire composé','Commentaire composé',{parts:'fr-comm',rename:RN,tip:'Colle le texte en entier. Je commence par la lecture du texte : situer, tonalité, mouvements, projet de lecture.'}),I(),P(),T('expl','Explication de texte','Explication de texte',{parts:'fr-expl',rename:RN,tip:'Colle le texte en entier. Je commence par la lecture du texte.'}),L()];
+  if(s==='Philosophie')return [T('diss','Dissertation','Dissertation',{parts:'ph-diss',tip:"Je commence par l'étude parcellaire du sujet : mots clés, reformulation, problème, problématique, axes."}),T('comm','Commentaire de texte','Commentaire de texte',{parts:'ph-comm',rename:RN,tip:"Colle le texte en entier. Je commence par la grille d'analyse du texte, puis l'étude ordonnée."}),I(),P(),L()];
+  if(s==='Histoire-Géographie')return [T('diss','Dissertation','Dissertation',{parts:'hg-diss',tip:'Je commence par le cadrage du sujet : temps, espace, termes.'}),T('doc','Commentaire de documents','Commentaire de documents',{parts:'hg-doc',rename:RN,tip:"Colle les documents et les consignes. Je commence par l'analyse des documents."}),I(),P(),L()];
   if(fam==='sci'){
     const k='Exercice ou problème';
     return [T('resol','Résolution détaillée',k,{lead:['resol','indice','methode','verif']}),
@@ -2874,23 +3140,27 @@ function atSync(){
   if(!AT.type&&!AT.touched){const d=list.find(t=>t.def);if(d)AT.type=d.id}
   const T=atType();AI.kind=T?T.kind:'';
 }
-/* Les puces d'étapes au-dessus de la zone de saisie, après l'ouverture : [clé, libellé, consigne ajoutée à la demande, étape du serveur] */
+/* Les puces d'étapes au-dessus de la zone de saisie, après l'ouverture : [clé, libellé, consigne ajoutée à la demande, étape du serveur, invite de saisie] */
 function atSteps(s){
   const T=atType(s),fam=FAMILY[s.subject]||'lettres',P=T&&T.parts?AT_PARTS[T.parts]:null;
   if(s.mode==='correct'){
     if(!P)return FOLLOW_STEPS.copie;
-    return P.labels.map((lb,i)=>['p-'+AT_ORD[i],lb,'Concentre-toi sur '+P.nouns[i]+' de ma copie : ce qui est réussi, ce qui manque, puis propose une version améliorée en montrant la méthode.','reecrire']).concat(FOLLOW_STEPS.copie);
+    return P.map(x=>['p-'+x.k,x.label,'Concentre-toi sur '+x.noun+' de ma copie : ce qui est réussi, ce qui manque, puis propose une version améliorée en montrant la méthode.','reecrire']).concat(FOLLOW_STEPS.copie);
   }
+  if(T&&T.own)return T.own;
   let L=FOLLOW_STEPS[fam]||[];
-  if(T&&T.lead)L=T.lead.map(k=>L.find(x=>x[0]===k)).filter(Boolean);
-  if(T&&T.rename)L=L.map(x=>T.rename[x[0]]?[x[0],T.rename[x[0]][0],T.rename[x[0]][1]||'']:x);
+  if(P)L=P.map(x=>['p-'+x.k,x.label,x.hint,x.step]).concat(['plan','redac','arg','refs'].map(k=>L.find(y=>y[0]===k)).filter(Boolean));
+  else if(T&&T.lead)L=T.lead.map(k=>L.find(x=>x[0]===k)).filter(Boolean);
+  if(T&&T.rename)L=L.map(x=>T.rename[x[0]]?[x[0],T.rename[x[0]][0],T.rename[x[0]][1]||'',x[3]||'']:x);
   return L;
 }
+/* Les textes à recopier (introduction, développement, conclusion, rédaction) s'affichent avec un alinéa à chaque paragraphe, comme sur la copie */
+const aiCopyCls=st=>AI.sent&&FAMILY[AI.sent.subject]==='lettres'&&['intro','dev','concl','redac','reecrire'].includes(st)?' at-copie':'';
 const stepList=()=>{const s=AI.sent;return !s?[]:atSteps(s)};
-const stepDef=k=>{const x=stepList().find(y=>y[0]===k);return x?{key:k,step:x[3]||x[0],label:x[1],hint:x[2]||''}:{key:k,step:k,label:'Ma question',hint:''}};
-const stepAsk=k=>{const s=AI.sent;return s&&s.mode!=='correct'?(STEP_ASK[stepDef(k).step]||''):''}; /* étapes qui attendent un texte de l'élève */
+const stepDef=k=>{const x=stepList().find(y=>y[0]===k);return x?{key:k,step:x[3]||x[0],label:x[1],hint:x[2]||'',ask:x[4]||''}:{key:k,step:k,label:'Ma question',hint:'',ask:''}};
+const stepAsk=k=>{const s=AI.sent;if(!s||s.mode==='correct')return '';const d=stepDef(k);return d.ask||STEP_ASK[d.step]||''}; /* étapes qui attendent un texte de l'élève */
 const stepName=k=>stepDef(k).label;
-const aiMsgOut=pd=>pd.hint?(pd.hint+(pd.msg?'\n\nPrécision de l\'élève : '+pd.msg:'')).slice(0,1500):(pd.msg||''); /* le message réellement envoyé : consigne d'étape + mots de l'élève (jamais plus de 1500 caractères) */
+const aiMsgOut=pd=>pd.hint?(pd.hint+(pd.msg?'\n\nPrécision de l\'élève : '+pd.msg:'')).slice(0,4500):(pd.msg||''); /* le message réellement envoyé : consigne d'étape + mots de l'élève (4 000 caractères de l'élève au plus, vérifiés avant l'envoi : rien n'est coupé ici) */
 const aiEnded=()=>!!AI.thread&&AI.fu>=AI.fuMax;
 const userTurn=pd=>({r:'u',t:(pd.msg||pd.label||(pd.img?'':'Suite'))+(pd.img?(pd.msg||pd.label?' ':'')+'[photo jointe]':''),s:pd.step||'libre',label:pd.label||'',msg:pd.msg||'',img:pd.imgUrl||'',photo:!!pd.img});
 function aiChatReset(){
@@ -2922,7 +3192,7 @@ function aiRestore(){
 /* L'historique envoyé au serveur : réponses de l'IA et demandes de l'élève en alternance, en finissant par une réponse.
    Le serveur plafonne la taille : au besoin on raccourcit les plus anciennes réponses. */
 function aiHistory(){
-  const h=AI.turns.slice(-(2*FOLLOW_MAX+1)).map(x=>x.r==='a'?{r:'a',t:x.t.slice(0,8800)}:{r:'u',t:(x.t||'Suite').slice(0,1500),s:x.s||'libre'}); /* fenêtre glissante : jamais plus de 13 tours (limite du serveur), même avec des suivis illimités */
+  const h=AI.turns.slice(-(2*FOLLOW_MAX+1)).map(x=>x.r==='a'?{r:'a',t:x.t.slice(0,8800)}:{r:'u',t:(x.t||'Suite').slice(0,AT_MSG_MAX),s:x.s||'libre'}); /* fenêtre glissante : jamais plus de 13 tours (limite du serveur), même avec des suivis illimités */
   while(h.length&&h[0].r!=='a')h.shift(); /* l'historique commence toujours par une réponse de l'IA */
   let total=h.reduce((n,x)=>n+x.t.length,0);
   for(let pass=0;pass<2&&total>43000;pass++)for(let i=0;i<h.length-1&&total>43000;i++)if(h[i].r==='a'&&h[i].t.length>1500){const n=Math.max(1500,Math.floor(h[i].t.length/2));total-=h[i].t.length-n;h[i].t=h[i].t.slice(0,n)}
@@ -2930,9 +3200,8 @@ function aiHistory(){
 }
 /* Ouverture d'un sujet, depuis le formulaire */
 function aiOpenR(mob){
-  /* mob : ouverture depuis l'écran de départ du téléphone (type de travail choisi, consigne de type devant l'énoncé) ; sinon le formulaire d'origine */
-  const T=mob?atType():null,raw=AI.enonce,body=raw.trim();
-  const enonce=T&&T.ctx?(T.ctx+(body?'\n\n'+body:'')).slice(0,4000):raw;
+  /* mob : ouverture depuis l'écran de départ du téléphone (type de travail choisi) ; sinon le formulaire d'origine */
+  const T=mob?atType():null,raw=AI.enonce,enonce=raw; /* depuis la ronde 13 le type est un type du serveur : l'énoncé part tel que l'élève l'a écrit */
   AI.sent={subject:AI.subject,cls:AI.cls,kind:mob?(T?T.kind:''):AI.kind,mode:AI.mode==='correct'?'correct':'study',enonce,shown:raw,type:T?T.id:'',tlabel:T?T.label:'',copie:AI.mode==='correct'?AI.copie:'',files:AI.photos.map(p=>p.file),imgData:null,thread:'',who:R.me?R.me.id:'',t0:0};
   Object.assign(AI,{view:'chat',thread:'',turns:[],fu:0,pend:null,armed:'',draft:'',out:'',err:'',note:'',code:''});
   atRender();window.scrollTo(0,0);
@@ -2945,7 +3214,7 @@ async function aiExec(kind){
   AI.busy=true;AI.out='';AI.note='';AI.err='';AI.code='';AI.exhausted=false;AI.partial=false;AI.retry=false;AI.refunded=false;AI.ctl=new AbortController();
   const before=AI.rem?AI.rem.left:null;let failed=false,meta=null;
   aiChatPaint();
-  const lv=$('#aiLive');if(lv&&lv.scrollIntoView)lv.scrollIntoView({behavior:'smooth',block:'start'});
+  aiFeedToLive();
   const opts={signal:AI.ctl.signal,onText:u=>{AI.out=u.text;aiLivePaint()},onMeta:m=>{meta=m},onImages:im=>{s.imgData=im}};
   if(s.imgData)opts.imgData=s.imgData;else if(s.files.length)opts.images=s.files;
   if(kind==='follow'&&pd.img)opts.msgImage=pd.img; /* photo jointe à ce suivi (déjà réduite) */
@@ -2958,7 +3227,7 @@ async function aiExec(kind){
       AI.thread=s.thread;AI.fu=0;AI.turns=[{r:'a',t:r.text,cut:!!r.truncated}];
       const T0=atType(s);if(T0&&T0.arm&&stepAsk(T0.arm))AI.armed=T0.arm; /* « Vérifier ma démarche » : la zone de saisie attend directement la démarche */
     }else{
-      AI.turns.push(userTurn(pd),{r:'a',t:r.text,cut:!!r.truncated});
+      AI.turns.push(userTurn(pd),{r:'a',t:r.text,cut:!!r.truncated,st:pd.step});
       AI.fu=r.follow&&typeof r.follow.used==='number'?r.follow.used:AI.fu+1;
       AI.pend=null;
     }
@@ -2975,7 +3244,7 @@ async function aiExec(kind){
       const kept=part.trim();
       if(kept&&th){
         if(kind==='open'){s.thread=th;s.t0=Date.now();AI.thread=th;AI.fu=0;AI.turns=[{r:'a',t:kept,stopped:true}]}
-        else{AI.turns.push(userTurn(pd),{r:'a',t:kept,stopped:true});AI.fu=meta&&typeof meta.used==='number'?meta.used:AI.fu+1;AI.pend=null}
+        else{AI.turns.push(userTurn(pd),{r:'a',t:kept,stopped:true,st:pd.step});AI.fu=meta&&typeof meta.used==='number'?meta.used:AI.fu+1;AI.pend=null}
         AI.out='';
       }else{AI.out='';AI.pend=null;AI.note='Demande arrêtée avant la réponse : rien n\'a été décompté.'}
     }
@@ -3006,7 +3275,8 @@ async function aiExec(kind){
 function aiSendStep(step,msg){
   if(AI.busy||!AI.sent||!AI.thread||aiEnded())return;
   step=step||'libre';const d=stepDef(step);
-  msg=String(msg||'').trim().slice(0,d.hint?Math.max(0,1500-d.hint.length-30):1500); /* consigne d'étape + mots de l'élève : 1500 caractères au plus pour le serveur */
+  msg=String(msg||'').trim();
+  if(msg.length>AT_MSG_MAX){aiChatMsg(`Ton message fait ${fmtN(msg.length)} caractères : le maximum est ${fmtN(AT_MSG_MAX)}. Raccourcis-le ou envoie-le en deux fois.`);return} /* jamais coupé en silence */
   const cam=aiCamOn()?AI.cam:null;
   if(step==='libre'&&msg.length<2&&!cam){aiChatMsg(aiCamOn()?'Écris ta question, joins une photo, ou choisis une étape ci-dessus.':'Écris ta question, ou choisis une étape ci-dessus.');return}
   if(stepAsk(step)&&!msg&&!cam){AI.armed=step;aiComposePaint();if(!isPhone())aiChatMsg(stepAsk(step));const t=$('#aiMsgIn');if(t)t.focus();return} /* téléphone : le rappel de l'étape est déjà dans la ligne au-dessus du champ */
@@ -3016,16 +3286,25 @@ function aiSendStep(step,msg){
 }
 function aiRetryR(){if(AI.sent&&!AI.busy)aiExec(AI.pend?'follow':'open')}
 function aiChatMsg(m){const e=$('#aiChatMsg');if(e){e.textContent=m;e.hidden=false}}
-const aiGrow=t=>{t.style.height='auto';t.style.height=Math.min(t.scrollHeight,128)+'px'};
+/* Le champ grandit avec le texte : 128 px au plus sur ordinateur ; sur téléphone jusqu'à 35 % de la hauteur de l'écran (260 px au plus), puis il défile à l'intérieur (un long texte collé reste lisible et ne coupe rien). */
+const aiGrow=t=>{const m=isPhone()?Math.round(Math.max(96,Math.min((window.innerHeight||640)*.35,260))):128;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,m)+'px';t.style.overflowY=t.scrollHeight>m?'auto':'hidden'};
+/* Compteur de caractères sous le champ : visible dès 1 000 caractères, en rouge au-delà de la limite (l'envoi est alors refusé avec un message clair) */
+function aiLen(t){
+  const e=$('#aiLen');if(!e)return;
+  const n=t?t.value.trim().length:0,max=AI.thread?AT_MSG_MAX:AT_RAW_MAX; /* même mesure que l'envoi (texte sans espaces autour) */
+  if(n<1000){e.hidden=true;e.classList.remove('over');e.textContent='';return}
+  e.hidden=false;e.classList.toggle('over',n>max);
+  e.textContent=n>max?`Texte trop long : ${fmtN(n)} caractères, ${fmtN(max)} au maximum. Raccourcis-le${AI.thread?'':' ou envoie une partie en photo'}.`:`${fmtN(n)} / ${fmtN(max)} caractères`;
+}
 /* Photo jointe à un suivi (appareil photo ou galerie) : proposée seulement si le serveur l'accepte (statut « images.follow »). */
 const aiCamOn=()=>!!(isPhone()&&AI.lim&&AI.lim.images&&(AI.thread?AI.lim.images.follow:aiStartOn())); /* téléphone seulement : la version ordinateur garde sa zone de saisie d'origine */
 async function aiCamPick(f){
   if(!f||AI.busy||!aiCamOn())return;
-  if(!AI.thread){aiStartPick(f);return} /* écran de départ : photos du sujet ou de la copie */
+  if(!AI.thread){aiStartPickMany([f]);return} /* écran de départ : photos du sujet ou de la copie */
   if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||'')){aiChatMsg('Choisis une photo (JPG ou PNG).');return}
   if(f.size>AI.lim.images.maxInputBytes){aiChatMsg('Cette photo est trop lourde.');return}
   try{
-    const data=await shrinkImage(f); /* JPEG de 1600 px au plus, comme les photos de l'ouverture */
+    const data=await shrinkImage(f); /* JPEG de 1280 px de large au plus, comme les photos de l'ouverture */
     AI.cam={data,url:'data:'+data.type+';base64,'+data.data};
     aiComposePaint();aiChatMsgHide();
   }catch(e){aiChatMsg('Cette photo n\'a pas pu être lue. Essaie-en une autre (JPG ou PNG).')}
@@ -3060,22 +3339,25 @@ function aiChatHtml(){
       <button type="button" data-act="aiNew" class="${BTN_O} !py-2 text-sm">${I('plus','h-4 w-4')}Nouveau sujet</button>
     </div>
     <details class="at-subj"><summary>Voir mon sujet</summary><p>${esc(body)}</p>${np&&AI.photos.length===np?`<div class="at-thumbs">${AI.photos.map(p=>`<img src="${p.url}" alt="Photo du sujet">`).join('')}</div>`:''}</details>
-    <div id="aiPast" class="at-turns"></div>
-    <div id="aiLive" class="at-turns" aria-live="polite"></div>
+    <div id="aiFeed" class="at-feed">
+      <div id="aiPast" class="at-turns"></div>
+      <div id="aiLive" class="at-turns" aria-live="polite"></div>
+      <div class="at-disc-in mt-4 gap-3 rounded-2xl bg-stone-100 p-4 text-sm leading-relaxed text-stone-600">${I('alert','mt-0.5 h-5 w-5 flex-none text-stone-500')}<p>L'IA peut se tromper, surtout sur les calculs et les citations. Vérifie ses réponses avec ton cours et ton professeur. Tes messages sont envoyés au correcteur (Google Gemini) ; ExamCI ne les conserve pas.</p></div>
+    </div>
     <div id="aiCompose"></div></div>
-    <div class="mt-4 flex gap-3 rounded-2xl bg-stone-100 p-4 text-sm leading-relaxed text-stone-600">${I('alert','mt-0.5 h-5 w-5 flex-none text-stone-500')}<p>L'IA peut se tromper, surtout sur les calculs et les citations. Vérifie ses réponses avec ton cours et ton professeur. Tes messages sont envoyés au correcteur (Google Gemini) ; ExamCI ne les conserve pas.</p></div>
+    <div class="at-disc-out mt-4 flex gap-3 rounded-2xl bg-stone-100 p-4 text-sm leading-relaxed text-stone-600">${I('alert','mt-0.5 h-5 w-5 flex-none text-stone-500')}<p>L'IA peut se tromper, surtout sur les calculs et les citations. Vérifie ses réponses avec ton cours et ton professeur. Tes messages sont envoyés au correcteur (Google Gemini) ; ExamCI ne les conserve pas.</p></div>
   </div>`;
 }
 function aiTurnHtml(x,i){
   if(x.r==='u')return `<div class="at-me">${x.img?`<img class="at-photo" src="${x.img}" alt="Photo envoyée">`:x.photo?`<span class="at-photo-ph">${I('camera','h-4 w-4')}Photo envoyée</span>${x.label||x.msg?'<br>':''}`:''}${x.label?`<strong>${esc(x.label)}</strong>${x.msg?'<br>':''}`:''}${esc(x.msg||'')}</div>`;
-  return `<article class="at-bot rd">${mdLite(aiNorm(x.t))}${x.stopped?`<p class="at-note mt-3">Réponse arrêtée : elle peut être incomplète.</p>`:''}${x.cut?`<p class="at-note mt-3">La réponse a été coupée : demande la suite avec une étape (par exemple seulement l'introduction).</p>`:''}<div class="at-bot-tools"><button type="button" data-act="aiCopy" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I('copy','h-4 w-4')}Copier</button></div></article>`;
+  return `<article class="at-bot rd${aiCopyCls(x.st)}">${mdLite(aiNorm(x.t))}${x.stopped?`<p class="at-note mt-3">Réponse arrêtée : elle peut être incomplète.</p>`:''}${x.cut?`<p class="at-note mt-3">La réponse a été coupée : demande la suite avec une étape (par exemple seulement l'introduction).</p>`:''}<div class="at-bot-tools"><button type="button" data-act="aiCopy" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I('copy','h-4 w-4')}Copier</button></div></article>`;
 }
 function aiLivePaint(){
   const el=$('#aiLive');if(!el)return;
   const h=[],stop=`<button type="button" data-act="aiStop" class="${BTN_O} !px-4 !py-1.5 text-sm">Arrêter</button>`;
   if(AI.pend&&(AI.busy||AI.err))h.push(aiTurnHtml(userTurn(AI.pend),-1));
   if(AI.busy&&!AI.out)h.push(`<div class="at-wait"><span class="t"><span class="spin inline-block h-5 w-5 rounded-full border-2 border-orange-600 border-t-transparent"></span>${AI.pend?'Le professeur prépare ta réponse…':AI.sent&&AI.sent.mode==='correct'?'Le professeur lit ta copie…':'Le professeur étudie ton sujet…'}</span>${stop}</div>`);
-  else if(AI.out)h.push(`<article class="at-bot rd">${AI.partial?`<p class="at-warn">Réponse incomplète : elle s'est arrêtée en cours de route. Ne la prends pas pour la réponse complète.</p>`:''}${mdLite(aiNorm(AI.out))}${AI.busy?`<div class="at-bot-tools">${stop}</div>`:''}</article>`);
+  else if(AI.out)h.push(`<article class="at-bot rd${aiCopyCls(AI.pend&&AI.pend.step)}">${AI.partial?`<p class="at-warn">Réponse incomplète : elle s'est arrêtée en cours de route. Ne la prends pas pour la réponse complète.</p>`:''}${mdLite(aiNorm(AI.out))}${AI.busy?`<div class="at-bot-tools">${stop}</div>`:''}</article>`);
   if(AI.exhausted&&!AI.busy){
     const vip=!!(AI.rem&&AI.rem.vip);
     h.push(`<div class="rounded-3xl border border-orange-200 bg-orange-50 p-5"><p class="flex items-center gap-2 font-display text-lg font-extrabold">${I('crown','h-5 w-5 text-orange-700')}${vip?'Limite du jour atteinte':'Corrections gratuites épuisées'}</p><p class="mt-1 text-sm text-stone-700">${vip?'Tu as utilisé toutes tes corrections d\'aujourd\'hui. Elles reviennent demain.':'Reviens demain, ou passe en VIP pour plus de corrections en plus de tous les corrigés.'}</p><div class="mt-4 flex flex-wrap gap-2">${vip?'':`<button type="button" data-act="go" data-v="vip" class="${BTN_P} !py-2.5 text-sm">Voir les Pass VIP</button>`}<button type="button" data-act="aiBack" class="${BTN_O} !py-2.5 text-sm">Modifier ma demande</button></div></div>`);
@@ -3090,12 +3372,13 @@ function aiLivePaint(){
     h.push(`<div class="at-err" role="alert"><p>${esc(AI.err)}${AI.refunded?' Cet essai n\'a pas été décompté.':''}</p>${btn.length?`<div class="row">${btn.join('')}</div>`:''}</div>`);
   }
   el.innerHTML=h.join('');
+  if(!AI.busy&&el.style.minHeight)el.style.minHeight='';
 }
 function aiComposePaint(){
   const el=$('#aiCompose');if(!el)return;
   const ta=$('#aiMsgIn'),had=!!ta&&document.activeElement===ta;
   if(!AI.thread){ /* pas de sujet ouvert : écran de départ (téléphone), ou ouverture échouée (pas de zone de saisie) */
-    if(!AI.sent&&aiStartOn()){el.innerHTML=aiStartComposeHtml();const t0=$('#aiMsgIn');if(t0){t0.value=AI.draft;aiGrow(t0);if(had&&!AI.busy)t0.focus()}}else el.innerHTML='';
+    if(!AI.sent&&aiStartOn()){el.innerHTML=aiStartComposeHtml();const t0=$('#aiMsgIn');if(t0){t0.value=AI.draft;aiGrow(t0);aiLen(t0);if(had&&!AI.busy)t0.focus()}}else el.innerHTML='';
     return;
   }
   if(aiEnded()){
@@ -3110,21 +3393,40 @@ function aiComposePaint(){
     <form id="aiChatForm" class="at-form" novalidate>
       ${aiCamOn()?`<input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true"><button type="button" class="at-plus" data-act="aiPlus" aria-label="Ajouter une photo" aria-haspopup="dialog" ${off?'disabled':''}>${I('plus','h-5 w-5')}</button>`:''}
       <label for="aiMsgIn" class="sr-only">Ta question</label>
-      <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" maxlength="1500" class="field at-ta" placeholder="${esc(AI.armed?(isPhone()?'Écris ici…':stepAsk(AI.armed)):(isPhone()?'Pose ta question…':'Pose ta question sur ce sujet…'))}" ${off?'disabled':''}></textarea>
+      <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" class="field at-ta" placeholder="${esc(AI.armed?(isPhone()?'Écris ici…':stepAsk(AI.armed)):(isPhone()?'Pose ta question…':'Pose ta question sur ce sujet…'))}" ${off?'disabled':''}></textarea>
       <button type="submit" class="at-send" aria-label="Envoyer" ${off?'disabled':''}>${I('send','h-5 w-5')}</button>
     </form>
+    <p id="aiLen" class="at-hint" aria-live="polite" hidden></p>
     <p id="aiChatMsg" role="alert" class="at-hint font-semibold text-red-700" hidden></p>
     <p class="at-hint at-info">${unl?`${I('crown','mr-1 inline h-4 w-4')}Pass VIP : suivis illimités sur ce sujet, sans correction en plus.`:`Il te reste ${left} suivi${left>1?'s':''} sur ce sujet, sans correction en plus.`}</p></div>`;
-  const t2=$('#aiMsgIn');if(t2){t2.value=AI.draft;aiGrow(t2);if(had&&!off)t2.focus()}
+  const t2=$('#aiMsgIn');if(t2){t2.value=AI.draft;aiGrow(t2);aiLen(t2);if(had&&!off)t2.focus()}
 }
 function aiCountPaint(){
   const e=$('#aiFu');if(!e)return;
   e.textContent=(AI.thread?(aiUnl()?`Suivis illimités (${AI.fu} utilisé${AI.fu>1?'s':''})`:`Suivis : ${AI.fu} sur ${AI.fuMax} utilisés`)+(quotaText()?' · ':''):'')+quotaText();
 }
+/* Téléphone : le fil de la discussion est une zone fixe qui défile toute seule (la page, l'en-tête et la barre de saisie ne bougent pas pendant que la réponse s'écrit).
+   La hauteur est calculée depuis la position du cadre : écran moins ce qui est au-dessus et la barre d'onglets. */
+function aiFit(){
+  const m=document.querySelector('.at-ia .at-chat-main');if(!m)return;
+  if(!isPhone()){m.style.removeProperty('--at-top');return}
+  m.style.setProperty('--at-top',Math.max(0,Math.round(m.getBoundingClientRect().top+window.scrollY))+'px');
+}
+/* Une demande part : le début du nouveau tour se place en haut de la zone de lecture (téléphone) ; ordinateur : comme avant */
+function aiFeedToLive(){
+  const lv=$('#aiLive'),fd=$('#aiFeed');if(!lv)return;
+  if(fd&&isPhone()&&getComputedStyle(fd).display!=='contents'){
+    lv.style.minHeight=Math.round(fd.clientHeight)+'px'; /* le début du tour reste en haut de la zone pendant que la réponse s'écrit en dessous (retiré à la fin) */
+    const d=lv.getBoundingClientRect().top-fd.getBoundingClientRect().top-6;
+    try{fd.scrollTo({top:Math.max(0,fd.scrollTop+d),behavior:'smooth'})}catch(e){fd.scrollTop=Math.max(0,fd.scrollTop+d)}
+    return;
+  }
+  if(lv.scrollIntoView)lv.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function aiChatPaint(){
   const p=$('#aiPast');if(!p)return;
   p.innerHTML=AI.sent?AI.turns.map(aiTurnHtml).join(''):aiStartTurnsHtml();
-  aiLivePaint();aiComposePaint();aiCountPaint();
+  aiLivePaint();aiComposePaint();aiCountPaint();aiFit();
 }
 
 /* ---------- Atelier sur téléphone : écran de départ « discussion d'abord » ----------
@@ -3138,7 +3440,7 @@ function aiStructHtml(){
   const cur=atType(),P=cur&&cur.parts?AT_PARTS[cur.parts]:null;
   if(!atTypes(AI.subject,AI.cls).length)return "Choisis ta matière pour voir les types de travail.";
   if(!cur)return 'Sans choix, je déduis le type de ton sujet.';
-  return P?`<strong>Parties :</strong> ${P.labels.map(esc).join(' · ')}`:esc(cur.info||'');
+  return P?`<strong>Parties :</strong> ${P.map(x=>esc(x.label)).join(' · ')}`:esc(cur.info||'');
 }
 function aiTypesHtml(){
   const list=atTypes(AI.subject,AI.cls),cur=atType();
@@ -3186,11 +3488,12 @@ function aiStartComposeHtml(){
     <div class="at-steps" role="group" aria-label="Que veux-tu faire ?">${chips.join('')}</div>
     ${AI.photos.length?`<div class="at-thumbrow">${AI.photos.map((p,i)=>`<span class="at-thumb"><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-act="aiRmPhoto" data-i="${i}" aria-label="Retirer la photo ${i+1}">${I('x','h-4 w-4')}</button></span>`).join('')}</div>`:''}
     <form id="aiChatForm" class="at-form" novalidate>
-      <input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true"><button type="button" class="at-plus" data-act="aiPlus" aria-label="Ajouter une photo" aria-haspopup="dialog" ${off||!im?'disabled':''}>${I('plus','h-5 w-5')}</button>
+      <input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" multiple class="sr-only" tabindex="-1" aria-hidden="true"><button type="button" class="at-plus" data-act="aiPlus" aria-label="Ajouter une photo" aria-haspopup="dialog" ${off||!im?'disabled':''}>${I('plus','h-5 w-5')}</button>
       <label for="aiMsgIn" class="sr-only">${st2?'Ta copie':'Ton sujet'}</label>
-      <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" maxlength="${st2?10000:AT_RAW_MAX}" class="field at-ta" placeholder="${ph}" ${off?'disabled':''}></textarea>
+      <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" class="field at-ta" placeholder="${ph}" ${off?'disabled':''}></textarea>
       <button type="submit" class="at-send" aria-label="Envoyer" ${off||!ok?'disabled':''}>${I('send','h-5 w-5')}</button>
     </form>
+    <p id="aiLen" class="at-hint" aria-live="polite" hidden></p>
     <p id="aiChatMsg" role="alert" class="at-hint font-semibold text-red-700" hidden></p></div>`;
 }
 function aiTypesPaint(){const e=$('#aiTypes');if(e)e.innerHTML=aiTypesHtml()}
@@ -3212,13 +3515,45 @@ function aiStartMode(m){
   AT.stage='enonce';AT.n0=0;AI.mode=m;aiStartRefresh();
 }
 function aiStartBack(){if(AI.busy)return;AI.draft=AI.enonce;AT.stage='enonce';AT.n0=0;aiStartRefresh()}
-function aiStartPick(f){
-  const im=AI.lim&&AI.lim.images;if(!im)return;
-  if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||'')){aiChatMsg('Choisis une photo (JPG ou PNG).');return}
-  if(AI.photos.length>=im.maxCount){aiChatMsg(`${im.maxCount} photos au maximum.`);return}
-  if(f.size>im.maxInputBytes){aiChatMsg('Cette photo est trop lourde.');return}
-  AI.photos.push({file:f,name:f.name||'photo',url:URL.createObjectURL(f)});
+/* Vignette légère (160 px, ≈ 5 Ko) : l'affichage ne décode jamais la photo d'origine en entier (une photo de 12 Mpx pèse près de 50 Mo en mémoire).
+   Le décodage est réduit dès la lecture quand l'appareil le permet ; l'image décodée est libérée aussitôt (close), le canvas aussi. */
+async function makeThumb(file){
+  let bmp=null;
+  try{
+    if(window.createImageBitmap){try{bmp=await createImageBitmap(file,{resizeWidth:160,resizeQuality:'low',imageOrientation:'from-image'})}catch(e){bmp=null}}
+    if(!bmp)bmp=await loadBitmap(file);
+    const w0=bmp.naturalWidth||bmp.width,h0=bmp.naturalHeight||bmp.height;
+    if(!w0||!h0)return '';
+    const k=Math.min(1,160/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k));
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h);
+    const url=c.toDataURL('image/jpeg',.7);c.width=c.height=1;
+    return url;
+  }catch(e){return ''}
+  finally{if(bmp&&bmp.close)bmp.close()}
+}
+/* Une photo de l'écran de départ. Les photos d'un lot (galerie) passent UNE APRÈS L'AUTRE (jamais en parallèle) : mémoire libérée entre deux photos, jusqu'à 10. */
+async function aiStartPick(f){
+  const im=AI.lim&&AI.lim.images;if(!im||!f)return false;
+  if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||'')){aiChatMsg('Choisis une photo (JPG ou PNG).');return false}
+  if(AI.photos.length>=im.maxCount){aiChatMsg(`${im.maxCount} photos au maximum.`);return false}
+  if(f.size>im.maxInputBytes){aiChatMsg('Cette photo est trop lourde.');return false}
+  const url=(await makeThumb(f))||URL.createObjectURL(f);
+  if(AI.thread||AI.sent||AI.photos.length>=im.maxCount){aiChatMsg(`${im.maxCount} photos au maximum.`);return false} /* le lot a pu dépasser la limite pendant l'attente */
+  AI.photos.push({file:f,name:f.name||'photo',url});
   aiComposePaint();aiChatMsgHide();
+  return true;
+}
+async function aiStartPickMany(files){
+  if(AI.picking)return;
+  AI.picking=true;
+  try{
+    for(const f of files){
+      if(AI.photos.length>=(AI.lim&&AI.lim.images?AI.lim.images.maxCount:AT_PH_MAX)){aiChatMsg(`${AI.lim&&AI.lim.images?AI.lim.images.maxCount:AT_PH_MAX} photos au maximum.`);break}
+      await aiStartPick(f);
+      await new Promise(r=>setTimeout(r,0)); /* la vignette s'affiche avant la photo suivante */
+    }
+  }finally{AI.picking=false}
 }
 /* Envoi depuis l'écran de départ : même règles que le formulaire (sujet : 8 caractères ou une photo ; copie : 20 caractères ou une photo) */
 function aiStartSend(allPhotos){
@@ -3226,6 +3561,7 @@ function aiStartSend(allPhotos){
   const t=$('#aiMsgIn'),txt=String(t?t.value:AI.draft).trim(),np=AI.photos.length,st2=AT_STAGE2();
   if(AI.state!=='ready'){aiChatMsg(AI.state==='login'?'Connecte-toi pour utiliser le correcteur.':AI.state==='checking'?'Connexion au correcteur… réessaie dans un instant.':'Le correcteur n\'est pas disponible pour le moment.');return}
   if(!AI.subject){aiChatMsg('Choisis d\'abord ta matière, en haut de l\'écran.');const e=$('#aiSubject');if(e){try{e.focus({preventScroll:true})}catch(x){}if(e.scrollIntoView)e.scrollIntoView({block:'center'})}return}
+  if(txt.length>AT_RAW_MAX){aiChatMsg(`Ton texte fait ${fmtN(txt.length)} caractères : le maximum est ${fmtN(AT_RAW_MAX)}. Raccourcis-le, ou envoie une partie du texte en photo.`);return} /* jamais coupé en silence */
   if(st2){
     if(allPhotos?!np:(txt.length<20&&np<=AT.n0)){aiChatMsg('Colle ta copie (20 caractères au moins) ou joins une photo de ta copie.');return}
     AI.copie=allPhotos?'':txt;AI.draft='';aiOpenR(true);return;
@@ -4331,9 +4667,9 @@ const INP={
   aiCls(el){AI.cls=el.value;if(aiStartOn())atSubjectCls()},
   aiEnonce(el){AI.enonce=el.value},
   aiCopie(el){AI.copie=el.value},
-  aiMsgIn(el){AI.draft=el.value;aiGrow(el);const m=$('#aiChatMsg');if(m)m.hidden=true},
+  aiMsgIn(el){AI.draft=el.value;aiGrow(el);aiLen(el);const m=$('#aiChatMsg');if(m)m.hidden=true},
   aiPhoto(el){const fl=el.files?Array.from(el.files):[];el.value='';aiMsgHide();aiPick(fl)},
-  aiCamIn(el){const f=el.files&&el.files[0];el.value='';aiCamPick(f)},
+  aiCamIn(el){const fl=el.files?Array.from(el.files):[];el.value='';if(fl.length>1&&!AI.thread&&aiStartOn()){aiStartPickMany(fl);return}aiCamPick(fl[0])}, /* galerie : plusieurs photos d'un coup à l'écran de départ ; en discussion, une seule photo par suivi */
   gSubj(el){G.subj=el.value;adminRender()},
   gFree(el){const n=Math.max(0,Math.min(20,Math.floor(+el.value)));store.set('aiFree',Number.isFinite(n)?n:FREE_PER_DAY);toast('Corrections gratuites par jour : '+freeQuota())},
   pStatus(el){A.pStatus=el.value;A.shown=10;$('#txBox').innerHTML=txHtml(allPays())},
@@ -4400,7 +4736,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEvt=e;pwaRefres
 addEventListener('appinstalled',()=>{pwaEvt=null;pwaRefresh();toast('ExamCI est installée sur ton appareil')});
 /* Barre mobile : on mesure sa vraie hauteur (zone de sécurité comprise) pour que rien ne passe dessous. */
 function tabH(){const t=$('#tabbar');if(t)document.documentElement.style.setProperty('--tab-h',(t.offsetHeight||0)+'px')}
-addEventListener('resize',debounce(tabH,100));addEventListener('orientationchange',()=>setTimeout(tabH,250));
+addEventListener('resize',debounce(tabH,100));addEventListener('resize',debounce(aiFit,100));addEventListener('orientationchange',()=>setTimeout(()=>{tabH();aiFit()},250));
 
 /* ---------- Démarrage ---------- */
 $('#yr').textContent=new Date().getFullYear();
