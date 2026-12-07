@@ -177,7 +177,9 @@ body:has(.at-compose) #supFab{display:none}
 .at-thumbs{display:flex;flex-wrap:nowrap;gap:.5rem;margin-top:.6rem;overflow-x:auto;padding-bottom:.3rem;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .at-thumbs img{flex:0 0 auto;width:4.5rem;height:4.5rem;object-fit:cover;border-radius:.7rem;border:1px solid var(--line)}
 .at-copie p{text-indent:1.6rem}
-.at-copie p.at-note,.at-copie p.at-warn{text-indent:0}
+.at-copie p.at-note,.at-copie p.at-warn,.at-copie p.at-skip{text-indent:0}
+:is(#sheet,#app) .rd p.at-skip{margin:.15rem 0 .85rem;font-size:.8rem;font-style:italic;font-weight:600;line-height:1.4;color:var(--orange-deep);text-indent:0}
+.rd u{text-decoration-thickness:1.5px;text-underline-offset:3px}
 /* Zone de saisie compacte (téléphone) : barre basse « + » / champ / envoi, suggestions au-dessus, lignes d'aide masquées */
 @media (max-width:767.98px){
   .at-compose{padding:.4rem .5rem .45rem;border-radius:1.15rem}
@@ -214,6 +216,32 @@ body:has(.at-compose) #supFab{display:none}
 .at-types .chip{flex:none;padding:.3rem .75rem;font-size:.8rem}
 .at-struct{margin:.1rem .15rem 0;font-size:.75rem;line-height:1.4;color:var(--ink-soft)}
 .at-struct strong{color:var(--orange-deep)}
+/* ---- Tiroir « Matière · Classe · Type » : se replie tout seul quand la demande part, se rouvre à la main avec le bandeau ---- */
+.at-recap{display:flex;align-items:center;gap:.5rem;width:100%;min-height:2.75rem;padding:.35rem .45rem .35rem .8rem;border:1px solid #fdba74;border-radius:1rem;background:var(--orange-soft);color:#9a3412;font-size:.84rem;font-weight:700;line-height:1.25;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:atRecapIn .18s ease-out}
+.at-recap[hidden]{display:none}
+.at-recap:active{background:#ffedd5}
+.at-recap:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.at-recap-t{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.at-recap-i{flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:9999px;background:#fff;border:1px solid #fed7aa;color:var(--orange-deep);transition:transform .18s}
+.at-recap-i svg{width:1rem;height:1rem}
+.at-recap[aria-expanded=true] .at-recap-i{transform:rotate(180deg)}
+@keyframes atRecapIn{from{opacity:0}to{opacity:1}}
+.at-ctxbar.is-folded{padding:0;border:0;background:none;border-radius:0}
+.at-ctxbar .at-recap:not([hidden]){margin-bottom:.5rem}
+.at-ctxbar.is-folded .at-recap{margin-bottom:0}
+.at-ctxbody[hidden]{display:none}
+.at-top{position:relative;flex:none;margin-bottom:.5rem}
+.at-top .at-sub{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.35rem}
+.at-top .at-count{flex:1 1 auto;min-width:0;min-height:1.15rem;padding:0 .25rem;font-size:.78rem;line-height:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-top .at-newbtn{flex:none;min-height:2.3rem;padding:.25rem .85rem!important;font-size:.82rem!important;white-space:nowrap;gap:.35rem}
+.at-seld{position:absolute;left:0;right:0;top:100%;z-index:30;max-height:min(58vh,26rem);max-height:min(58dvh,26rem);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:.75rem .85rem .85rem;border:1px solid #fdba74;border-radius:1rem;background:#fff;box-shadow:0 14px 34px rgba(28,25,23,.22)}
+.at-seld[hidden]{display:none}
+.at-seld-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.45rem .8rem;margin:0 0 .6rem}
+.at-seld-dl dt{font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.at-seld-dl dd{margin:0;font-size:.9rem;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.at-seld-note{margin:0 0 .6rem;font-size:.78rem;line-height:1.4;color:var(--ink-soft)}
+.at-seld .at-subj{margin:0;max-height:none;overflow:visible;padding:.6rem .75rem;background:var(--paper)}
+.at-phcount{margin:.05rem .15rem .35rem}
 .at-hello{padding:.65rem .9rem;border-radius:1.1rem;font-size:.875rem;line-height:1.5}
 .at-hello p{margin:0}
 .at-q{margin:0 .2rem .2rem}
@@ -569,6 +597,7 @@ const IC={
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
@@ -876,17 +905,18 @@ function renderRes(){
 }
 
 /* ---------- Visionneuse de document ---------- */
-function inline(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}
-function mdLite(t){
+function inline(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<u>$1</u>')} /* __Titre__ : titre d'œuvre souligné, comme sur la copie */
+/* copy : texte à recopier (une ligne = un paragraphe, donc un alinéa chacune) ; les notes « (saute 2 lignes) » prennent un style de note */
+function mdLite(t,copy){
   let h='',list=false,para=[];
-  const flush=()=>{if(para.length){h+=`<p class="mt-3 leading-relaxed text-stone-700">${para.join('<br>')}</p>`;para=[]}};
+  const flush=()=>{if(para.length){const skip=para.length===1&&/^\((?:saute|sauter)\b[^()]*\)\.?$/i.test(para[0]);h+=skip?`<p class="at-skip">${para[0]}</p>`:`<p class="mt-3 leading-relaxed text-stone-700">${para.join('<br>')}</p>`;para=[]}};
   const endList=()=>{if(list){h+='</ul>';list=false}};
   String(t).replace(/\r/g,'').split('\n').forEach(raw=>{
     const l=raw.trimEnd();
     if(!l.trim()){flush();endList();return}
     if(l.startsWith('## ')){flush();endList();h+=`<h4 class="mt-6 font-display text-lg font-extrabold first:mt-0">${inline(l.slice(3))}</h4>`;return}
     if(l.startsWith('- ')){flush();if(!list){h+='<ul class="mt-2 list-disc space-y-1.5 pl-5 text-stone-700 marker:text-orange-500">';list=true}h+=`<li class="leading-relaxed">${inline(l.slice(2))}</li>`;return}
-    endList();para.push(inline(l));
+    endList();para.push(inline(l));if(copy)flush();
   });
   flush();endList();return h;
 }
@@ -1678,6 +1708,7 @@ const CASE_COMMON=`MÉTHODE COMMUNE À TOUTES LES CASES (Terminale) :
 3. Tout ce que tu rédiges est destiné à être recopié sur une copie d'examen du BAC : phrases et paragraphes complets, jamais de listes à puces ni de tirets dans la rédaction argumentée, transitions fluides, références et citations exactes. Seuls le plan et les repères de méthode (hors copie) peuvent être en puces.
 4. Applique la MISE EN PAGE SUR LA COPIE de la case et exige-la dans ta correction : alinéa à chaque paragraphe, lignes à sauter aux endroits prévus. Dans ton texte, chaque ligne à sauter est signalée par une courte note entre parenthèses sur sa propre ligne, par exemple « (saute 2 lignes) » ; ces notes ne se recopient pas sur la copie.
 ÉCUEILS À SANCTIONNER : hors-sujet ; paraphrase ou résumé à la place de l'analyse ; récitation de cours plaquée ; références, citations, dates ou œuvres inventées ou approximatives ; problématique absente ; transitions absentes ; paragraphes sans alinéa ; listes à puces dans la rédaction ; titres « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION » écrits sur la copie (philosophie et français).`;
+const PHIL_TITRES=`TITRES D'ŒUVRES PHILOSOPHIQUES : toujours SOULIGNÉS sur la copie (par exemple l'Éthique de Spinoza, le Discours de la méthode, la Critique de la raison pure). Dans ton texte, entoure chaque titre de deux tirets bas de chaque côté, sans espace : __L'Éthique__, __Discours de la méthode__ (la page les affiche soulignés). Souligne tous les titres d'œuvres, à chaque mention, et rien d'autre : jamais de guillemets, de gras ni de majuscules à la place du soulignement. Le nom de l'auteur n'est jamais souligné.`;
 const CASES={
   'phil-diss':{titre:'Dissertation philosophique',txt:`CASE APPLIQUÉE : DISSERTATION PHILOSOPHIQUE (méthode de la philosophie, et d'aucune autre matière).
 ÉTUDE PARCELLAIRE DU SUJET (travail préparatoire propre à la dissertation de philosophie ; à mener dans cet ordre, sans sauter d'étape) :
@@ -1687,21 +1718,29 @@ const CASES={
 4. PROBLÉMATIQUE : une vraie question philosophique, qui dépasse le sujet recopié, en une ou deux phrases interrogatives.
 5. ASPECTS ET AXES D'ANALYSE : les deux aspects du problème (thèse et antithèse, ou deux étapes d'une progression) qui deviendront les axes du plan, chacun avec son idée directrice.
 STRUCTURE À RESPECTER :
-- Introduction en 4 temps : amorce (une idée ou un fait qui mène au sujet) ; analyse du sujet (termes, reformulation, forme du sujet) ; problème et problématique ; annonce du plan (les 2 axes).
-- Développement en 2 axes (dialectiques pour une question fermée, progressifs pour une question ouverte). Chaque axe est lancé par une idée directrice et compte 2 arguments. Chaque argument est un paragraphe argumenté : il pose l'idée, l'explique, l'appuie sur un auteur et une œuvre exacts (avec une citation courte seulement si tu en es certain) ou sur un exemple précis (historique, scientifique, social, concret), puis revient au sujet. Transitions fluides entre les arguments et entre les axes.
-- Conclusion : bilan qui reprend le fil de la démonstration, réponse nette à la problématique, puis ouverture sur une question voisine.
+- Introduction en 4 temps : amorce (une idée ou un fait qui mène au sujet) ; analyse du sujet (termes, reformulation, forme du sujet) ; problème et problématique ; annonce du plan (les 2 axes). Elle est rédigée en UN SEUL BLOC continu : les quatre temps s'enchaînent dans le même paragraphe.
+- Développement en 2 axes (dialectiques pour une question fermée, progressifs pour une question ouverte). Chaque axe est lancé par une idée directrice et compte 2 arguments. Chaque argument est un paragraphe argumenté : il pose l'idée, l'explique, l'appuie sur un auteur et une œuvre exacts (avec une citation courte seulement si tu en es certain) ou sur un exemple précis (historique, scientifique, social, concret), puis revient au sujet. Transitions fluides entre les arguments et entre les axes ; la transition vers l'axe 2 termine l'axe 1.
+- Conclusion : UN SEUL BLOC, clair et direct. Elle entre tout de suite dans le bilan (le fil de la démonstration en deux ou trois phrases), donne la réponse nette à la problématique, puis ouvre brièvement sur une question voisine. Aucune formule superflue : ni « En conclusion », « Pour conclure », « Au terme de cette réflexion » ou « Nous avons vu que », ni redite de l'introduction, ni remerciement ou jugement sur le sujet.
 - Références : auteurs et notions du programme de philosophie, uniquement des idées dont tu es certain.
 - Ne traite jamais le sujet comme un commentaire de texte ni comme une analyse littéraire (pas de procédés de style, pas de « citation → effet de sens »).
-MISE EN PAGE SUR LA COPIE (philosophie) :
-- 1 alinéa (retrait d'environ 1 à 2 carreaux) au début de chaque paragraphe ; aucune liste à puces ni tiret dans la rédaction.
-- Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION », ni titre d'axe : le devoir est une suite de paragraphes.
-- Saute 2 lignes après l'introduction et avant la conclusion ; saute 1 ligne entre les grands axes et avant et après chaque transition.
+MISE EN PAGE SUR LA COPIE (philosophie, dissertation) : règle stricte, à appliquer dans tout texte à recopier et à exiger dans toute correction.
+- ALINÉA (retrait d'environ 1 à 2 carreaux) au début de CHAQUE paragraphe, sans exception ; aucune liste à puces ni tiret dans la rédaction.
+- INTRODUCTION : un seul bloc continu (alinéa au début, aucun saut de ligne à l'intérieur), puis la note « (saute 2 lignes) » avant d'entamer le développement.
+- DÉVELOPPEMENT : chaque argument est un paragraphe qui commence par un alinéa. AUCUN saut de ligne entre les arguments d'un même axe : le paragraphe suivant commence à la ligne, par un alinéa, sans note. La transition vers l'axe 2 termine l'axe 1, sans saut de ligne avant elle. Après l'axe 1 et sa transition, la note « (saute 1 ligne) », puis l'axe 2 commence par un alinéa.
+- CONCLUSION : la note « (saute 2 lignes) » avant de commencer, puis la conclusion en un seul bloc continu qui commence par un alinéa.
+- Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION », ni titre d'axe : le devoir est une suite de paragraphes. Les seules notes entre parenthèses, sur leur propre ligne, sont « (saute 2 lignes) » après l'introduction, « (saute 1 ligne) » entre les axes et « (saute 2 lignes) » avant la conclusion ; elles ne se recopient pas sur la copie.
+- ${PHIL_TITRES}
+- En correction : contrôle ces points un par un (alinéas, introduction en un bloc puis 2 lignes sautées, pas de saut entre les arguments d'un axe, 1 ligne sautée entre les axes, 2 lignes avant la conclusion, conclusion en un bloc, titres d'œuvres soulignés) et signale chaque écart avec ce qu'il faut faire. Si la copie est donnée en texte brut, les alinéas et les lignes sautées ne se voient pas : ne les sanctionne pas et dis à l'élève de les vérifier sur sa feuille.
 EXEMPLE DE FORME (sur un AUTRE sujet : imite la structure et la mise en page, ne recopie jamais le contenu ; les crochets sont des repères pour l'élève, à ne pas écrire dans le texte). Sujet : « La liberté est-elle une illusion ? »
 Nos choix semblent naître de notre seule volonté, et pourtant la science découvre sans cesse une cause de plus derrière nos actes. [amorce] Affirmer que la liberté est une illusion, c'est soutenir que le sentiment de choisir cache une nécessité que nous ignorons : le sujet oppose le pouvoir réel de se déterminer à l'apparence de ce pouvoir. [analyse du sujet] L'homme est-il l'auteur de ses actes, ou seulement le spectateur de causes qui le dépassent ? [problème et problématique] Nous verrons d'abord pourquoi la liberté peut passer pour une illusion, puis ce qui permet de la défendre. [annonce du plan]
 (saute 2 lignes)
-Pour Spinoza, les hommes se croient libres parce qu'ils ont conscience de leurs désirs et ignorent les causes qui les déterminent. [idée] Le sentiment de liberté serait donc un effet de notre ignorance, comme celui du dormeur qui croit choisir ce qu'il rêve. [explication] Ainsi, la liberté ressentie ne prouve pas la liberté réelle. [retour au sujet] (le paragraphe suivant, le deuxième argument de l'axe 1, est rédigé de la même façon.)
+Pour Spinoza, dans __l'Éthique__, les hommes se croient libres parce qu'ils ont conscience de leurs désirs et ignorent les causes qui les déterminent. [idée] Le sentiment de liberté serait donc un effet de notre ignorance, comme celui du dormeur qui croit choisir ce qu'il rêve. [explication] Ainsi, la liberté ressentie ne prouve pas la liberté réelle. [retour au sujet]
+[le deuxième argument de l'axe 1 suit à la ligne, avec un alinéa, SANS note de saut de ligne : il est rédigé de la même façon.]
+Mais si la liberté n'est qu'une illusion, comment expliquer que nous nous sentions responsables ? [transition vers l'axe 2, à la fin de l'axe 1]
 (saute 1 ligne)
-Mais si la liberté n'est qu'une illusion, comment expliquer que nous nous sentions responsables ? [transition vers l'axe 2] (...)`},
+[l'axe 2 commence ici par un alinéa : idée directrice, puis ses deux arguments à la suite, sans saut de ligne entre eux.]
+(saute 2 lignes)
+La liberté ressentie ne prouve rien tant qu'elle ignore ses causes, mais comprendre ces causes est précisément ce qui permet de s'en affranchir. [bilan] La liberté n'est donc pas une illusion : elle se conquiert par la connaissance de soi. [réponse nette à la problématique] Reste à savoir si cette liberté éclairée suffit à fonder une morale. [ouverture]`},
   'fr-diss':{titre:'Dissertation française / littéraire',txt:`CASE APPLIQUÉE : DISSERTATION FRANÇAISE / LITTÉRAIRE (méthode de lettres, et d'aucune autre matière).
 ANALYSE DU SUJET (travail préparatoire de la dissertation littéraire) : termes clés, enjeu littéraire (genre, registre, rôle de la littérature, notion ou thème), type de sujet (thèse à discuter, question sur un genre, un personnage ou un thème), thèse et aspect contraire, problématique.
 STRUCTURE À RESPECTER :
@@ -1734,6 +1773,7 @@ MISE EN PAGE SUR LA COPIE (philosophie, commentaire) :
 - 1 alinéa au début de chaque paragraphe ; aucune liste à puces ni tiret dans la rédaction.
 - Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION » : on distingue les parties par les alinéas et les lignes sautées.
 - Saute 2 lignes après l'introduction et avant la conclusion ; saute 1 ligne entre les grands mouvements et avant et après les transitions (entre l'étude ordonnée, la critique interne et la critique externe).
+- ${PHIL_TITRES}
 EXEMPLE DE FORME (sur un AUTRE texte : imite la structure et la mise en page, ne recopie jamais le contenu ; les crochets sont des repères, à ne pas écrire dans le texte). Texte d'Épictète, extrait du Manuel :
 Ce que nous subissons nous trouble moins que la manière dont nous le jugeons. [amorce] Ce texte, extrait du Manuel d'Épictète, philosophe stoïcien, traite de l'origine de nos troubles. [présentation du texte] L'auteur soutient que ce sont nos jugements sur les choses, et non les choses elles-mêmes, qui nous troublent : comment peut-on se libérer du trouble ? [problème et thèse] Nous étudierons d'abord le mouvement qui pose la thèse, puis celui qui en tire la conséquence pratique, avant d'en discuter la portée. [annonce du plan d'étude]
 (saute 2 lignes)
@@ -1991,24 +2031,24 @@ const FOLLOW_TASK={
   plan:`Donne le PLAN DÉTAILLÉ selon la structure de la case méthodologique appliquée (ordre des temps de l'introduction, puis les parties de la case : axes, paragraphes, centres d'intérêt ou consignes selon la case). Pour chaque axe et chaque argument ou paragraphe : l'idée directrice, les références ou exemples précis (uniquement ceux dont tu es certain) et la phrase de transition vers la suite. Le plan est un outil de préparation : les puces sont permises ici, mais pas de rédaction complète.`,
   intro:`Rédige l'INTRODUCTION complète en suivant exactement l'ordre des temps de la case méthodologique appliquée (à défaut de case : amorce, présentation et analyse du sujet ou du texte, problématique, annonce du plan). Si un plan a déjà été proposé dans la conversation, annonce ce plan. Présente ta réponse avec ces seuls titres « ## » :
 ## Texte à recopier
-L'introduction telle qu'elle sera recopiée sur la copie : un ou plusieurs paragraphes avec alinéa, sans titre « Introduction » (philosophie et français), sans crochets ni étiquettes dans le texte ; termine par la note de la ligne à sauter après l'introduction, entre parenthèses sur sa propre ligne (par exemple « (saute 2 lignes) »).
+L'introduction telle qu'elle sera recopiée sur la copie : un ou plusieurs paragraphes avec alinéa (dissertation de philosophie : UN SEUL bloc continu, alinéa au début, aucun saut de ligne à l'intérieur), sans titre « Introduction » (philosophie et français), sans crochets ni étiquettes dans le texte ; termine par la note de la ligne à sauter après l'introduction, entre parenthèses sur sa propre ligne (par exemple « (saute 2 lignes) »).
 ## Repères de la méthode
 Une puce par temps de l'introduction : le nom du temps, puis la phrase ou l'expression du texte qui le réalise.`,
   dev:`Rédige le DÉVELOPPEMENT selon la structure et la mise en page de la case méthodologique appliquée (axes, paragraphes, centres d'intérêt, mouvements, transitions), en suivant le plan de la conversation s'il existe. Si le message de l'élève ne demande qu'une partie (un axe, un centre d'intérêt, ou une partie nommée dans la structure de la case), rédige seulement celle-ci. Présente ta réponse avec ces seuls titres « ## » :
 ## Texte à recopier
-Le développement tel qu'il sera recopié sur la copie : paragraphes avec alinéa, sans titre « Développement » ni titre d'axe (philosophie et français), lignes à sauter signalées par une note entre parenthèses sur sa propre ligne. 800 mots au maximum.
+Le développement tel qu'il sera recopié sur la copie : paragraphes avec alinéa, sans titre « Développement » ni titre d'axe (philosophie et français), lignes à sauter signalées par une note entre parenthèses sur sa propre ligne (dissertation de philosophie : aucune note entre les arguments d'un même axe ; « (saute 1 ligne) » seulement après l'axe 1 et sa transition). 800 mots au maximum.
 ## Repères de la méthode
 2 ou 3 puces qui montrent la méthode utilisée (argument, explication, illustration ; repérage, analyse, interprétation ; indices textuels…).`,
   concl:`Rédige la CONCLUSION selon la case méthodologique appliquée (bilan, puis synthèse, ouverture ou élargissement selon la case). Présente ta réponse avec ces seuls titres « ## » :
 ## Texte à recopier
-La conclusion telle qu'elle sera recopiée : commence par la note de la ligne à sauter avant la conclusion, entre parenthèses sur sa propre ligne (par exemple « (saute 2 lignes) »), puis un paragraphe avec alinéa, sans titre « Conclusion » (philosophie et français).
+La conclusion telle qu'elle sera recopiée : commence par la note de la ligne à sauter avant la conclusion, entre parenthèses sur sa propre ligne (par exemple « (saute 2 lignes) »), puis un paragraphe avec alinéa, sans titre « Conclusion » (philosophie et français). Dissertation de philosophie : note « (saute 2 lignes) », puis UN SEUL bloc continu, clair et direct, qui entre dans le bilan sans formule d'annonce (ni « En conclusion », ni « Pour conclure »).
 ## Repères de la méthode
 Une puce par élément de la conclusion.`,
   redac:`Rédige la version COMPLÈTE et entièrement rédigée du devoir, prête à être recopiée sur une copie d'examen, selon la méthodologie de Terminale en Côte d'Ivoire et la case méthodologique appliquée (structure, mise en page et exemple de forme de cette case), en suivant le plan de la conversation s'il existe. Tout est écrit en phrases et en paragraphes complets : jamais de titres seuls, de notes ni de puces à la place du texte. Longueur : 1500 à 1800 mots, 1800 au maximum ; si tu dois raccourcir, condense les exemples plutôt que de supprimer la conclusion. En 3ème : texte argumentatif de 300 à 450 mots (questions préalables comprises) ; résumé de texte : seulement le résumé, à la longueur de la proportion demandée, avec le décompte des mots. Dissertation, commentaire, composition ou étude de documents, avec ces seuls titres « ## » :
 ## Texte à recopier
 Le devoir complet tel qu'il sera recopié sur la copie, selon la structure de la case : introduction, développement, conclusion, en paragraphes avec alinéa. Philosophie et français : AUCUN titre « Introduction », « Développement » ni « Conclusion », aucun titre d'axe. Histoire-Géographie : pas de titres « Introduction », « Développement », « Conclusion » (les grandes parties peuvent porter un intitulé court). Chaque ligne à sauter est signalée par une note entre parenthèses sur sa propre ligne, par exemple « (saute 2 lignes) », aux endroits prévus par la case. Chaque argument ou paragraphe de développement fait au moins 120 mots et s'appuie sur des références, des faits ou des citations exacts dont tu es certain (jamais inventés).
 ## Mise en page sur ta copie
-3 puces qui rappellent à l'élève les règles de CE devoir : alinéas, lignes à sauter, titres à ne pas écrire.
+3 puces qui rappellent à l'élève les règles de CE devoir : alinéas, lignes à sauter, titres à ne pas écrire (philosophie : titres d'œuvres soulignés).
 ## Pourquoi ça marche
 3 puces. Si la case appliquée prévoit une autre organisation (étude de documents, par exemple), elle prime sur ce découpage. Exercice scientifique : résolution complète étape par étape avec formules, calculs, unités et conclusion (sans les titres ci-dessus). Langue vivante : texte modèle dans la langue demandée (avec la longueur de la consigne), puis expressions utiles expliquées en français. Si l'élève a donné une copie : réécris sa version améliorée en gardant ses idées et en corrigeant la structure.`,
   arg:`Explique en détail l'argument ou le point que l'élève désigne dans son message : l'idée, sa justification, un exemple ou une référence précis, et comment l'insérer dans le devoir. Si son message ne dit pas lequel, demande-le en une phrase.`,
@@ -2051,6 +2091,7 @@ const freeQuota=()=>{const n=+store.get('aiFree',FREE_PER_DAY);return Number.isF
 function aiLeft(){if(REMOTE)return AI.rem?AI.rem.left:0;if(vipInfo())return Infinity;const u=store.get('aiUse',{});return Math.max(0,freeQuota()-(u.day===todayKey()?u.n:0))}
 /* La réponse de l'IA est normalisée avant l'affichage : titres « # » en « ## », puces « * » en « - ». */
 const aiNorm=t=>String(t).replace(/\r/g,'').split('\n').map(l=>l.replace(/^\s{0,3}#{1,6}\s+/,'## ').replace(/^\s*[*•]\s+/,'- ')).join('\n');
+const aiPlain=t=>aiNorm(t).replace(/__(.+?)__/g,'$1'); /* texte copié : sans les marques de soulignement */
 function quotaText(){
   if(REMOTE){
     if(!AI.rem)return R.me?'':'Connecte-toi pour utiliser le correcteur.';
@@ -2728,7 +2769,7 @@ function aiAuthChanged(){
   quizAuthChanged();
   if(AI.busy)return;
   const other=!!AI.sent&&AI.sent.who!==(R.me?R.me.id:''); /* autre compte : la discussion de l'ancien compte disparaît */
-  if(other){aiChatReset();AT.stage='enonce';AT.n0=0}
+  if(other){aiChatReset();AT.stage='enonce';AT.n0=0;AT.ctx=false}
   AI.state='checking';AI.who='';AI.rem=null;AI.why='';AI.exhausted=false;AI.err='';
   if(current==='atelier'&&W.tab==='ia'){if(other)atRender();else aiInit()}
 }
@@ -3050,7 +3091,7 @@ const AT_KEY='examci.atelier';
    à un type connu du serveur ou, pour « Texte argumentatif » (3ème) et « Commentaire de texte » (Histoire-Géographie), à une courte
    consigne placée devant l'énoncé. Les consignes d'étape (hint) sont ajoutées au message envoyé, jamais à ce que l'élève voit.
    Rien dans ce bloc ne touche au serveur ni aux constantes de méthode (KINDS, CASE_OF, FOLLOW_STEPS…). */
-const AT={type:'',touched:false,stage:'enonce',n0:0}; /* type : identifiant du type choisi ; stage : « Corriger ma copie » se fait en deux temps (sujet, puis copie) ; n0 : photos déjà jointes au sujet */
+const AT={type:'',touched:false,stage:'enonce',n0:0,ctx:false}; /* type : identifiant du type choisi ; stage : « Corriger ma copie » se fait en deux temps (sujet, puis copie) ; n0 : photos déjà jointes au sujet ; ctx : tiroir « Matière · Classe · Type » ouvert à la main (replié par défaut dès que la demande part) */
 const AT_RAW_MAX=12000; /* le serveur lit jusqu'à 12 000 caractères d'énoncé ou de copie : un texte long (commentaire, résumé, texte argumentatif) se colle en entier, rien n'est coupé en silence */
 const AT_MSG_MAX=4000; /* un message de suivi : 4 000 caractères de l'élève (la consigne de l'étape s'y ajoute : 4 500 au plus pour le serveur) */
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
@@ -3061,9 +3102,9 @@ const AT_PH_MAX=10; /* photos au maximum (sujet ou copie) : le serveur annonce l
 const part=(k,label,noun,hint,step)=>({k,label,noun,hint,step});
 const AT_PARTS={
   'ph-diss':[
-    part('intro','Introduction',"l'introduction","Pour cette dissertation de philosophie, rédige l'introduction : amorce, analyse du sujet, problème et problématique, annonce du plan.",'intro'),
-    part('axes',"Axes d'analyse","les axes d'analyse","Pour cette dissertation de philosophie, rédige le développement : les 2 axes d'analyse, avec des arguments appuyés sur des références précises (auteurs, œuvres) et des transitions.",'dev'),
-    part('concl','Conclusion','la conclusion',"Pour cette dissertation de philosophie, rédige la conclusion : bilan, réponse à la problématique et ouverture.",'concl')],
+    part('intro','Introduction',"l'introduction","Pour cette dissertation de philosophie, rédige l'introduction : amorce, analyse du sujet, problème et problématique, annonce du plan. Un seul bloc continu, avec un alinéa au début.",'intro'),
+    part('axes',"Axes d'analyse","les axes d'analyse","Pour cette dissertation de philosophie, rédige le développement : les 2 axes d'analyse, avec des arguments appuyés sur des références précises (auteurs, œuvres) et des transitions. Chaque argument commence par un alinéa, sans saut de ligne entre les arguments d'un même axe ; la transition termine l'axe 1, puis une ligne sautée avant l'axe 2. Titres d'œuvres soulignés.",'dev'),
+    part('concl','Conclusion','la conclusion',"Pour cette dissertation de philosophie, rédige la conclusion : bilan, réponse à la problématique et ouverture. Un seul bloc continu avec un alinéa, clair et direct, sans « En conclusion ».",'concl')],
   'ph-comm':[
     part('intro','Introduction',"l'introduction","Pour ce commentaire de texte de philosophie, rédige l'introduction : amorce, présentation du texte (auteur, œuvre, thème), problème et thèse, annonce de la structure du texte et du plan d'étude.",'intro'),
     part('etude','Étude ordonnée',"l'étude ordonnée","Pour ce commentaire de texte de philosophie, mène l'étude ordonnée : suis le texte mouvement par mouvement, avec des indices textuels (citations courtes et exactes, analysées sans paraphrase).",'dev'),
@@ -3204,7 +3245,8 @@ function aiOpenR(mob){
   const T=mob?atType():null,raw=AI.enonce,enonce=raw; /* depuis la ronde 13 le type est un type du serveur : l'énoncé part tel que l'élève l'a écrit */
   AI.sent={subject:AI.subject,cls:AI.cls,kind:mob?(T?T.kind:''):AI.kind,mode:AI.mode==='correct'?'correct':'study',enonce,shown:raw,type:T?T.id:'',tlabel:T?T.label:'',copie:AI.mode==='correct'?AI.copie:'',files:AI.photos.map(p=>p.file),imgData:null,thread:'',who:R.me?R.me.id:'',t0:0};
   Object.assign(AI,{view:'chat',thread:'',turns:[],fu:0,pend:null,armed:'',draft:'',out:'',err:'',note:'',code:''});
-  atRender();window.scrollTo(0,0);
+  AT.ctx=false; /* la sélection est repliée en bandeau compact avant que la réponse n'arrive : pas de saut d'affichage */
+  atRender();aiScrollTop();
   aiExec('open');
 }
 /* Une demande au serveur : l'ouverture (kind='open') ou un suivi (kind='follow') */
@@ -3329,16 +3371,56 @@ function aiPlusClose(back){
   if(back){const b=$('.at-plus');if(b)try{b.focus({preventScroll:true})}catch(e){}}
 }
 
+/* ----- Tiroir de la sélection (téléphone) -----
+   « Philosophie · Tle A2 · Dissertation » : le bandeau remplace la sélection dès que la demande part ; il la rouvre à tout moment. */
+function atRecapText(o){return [o.subject,o.cls,o.tlabel||o.kind||''].filter(Boolean).join(' · ')}
+function atRecapBtn(txt,ctl,hid){
+  return `<button type="button" id="aiRecap" class="at-recap" data-act="aiCtxToggle" aria-expanded="${!!AT.ctx}" aria-controls="${ctl}" title="Afficher ou masquer la sélection" ${hid?'hidden':''}><span class="at-recap-t">${esc(txt||'Choisir la matière')}</span><span class="at-recap-i" aria-hidden="true">${I('chev','h-4 w-4')}</span></button>`;
+}
+/* Écran de départ : replié seulement à l'étape « copie » (le sujet est parti) ; discussion : replié tant qu'on ne l'ouvre pas */
+function aiCtxPaint(){
+  const b=$('#aiRecap'),p=$('#aiCtxPanel');if(!b||!p)return;
+  if($('.at-seld')){p.hidden=!AT.ctx;b.setAttribute('aria-expanded',String(!!AT.ctx));aiCtxFit();return}
+  const st2=AT_STAGE2(),fold=st2&&!AT.ctx,sec=$('#aiCtx'),T=atType();
+  if(sec)sec.classList.toggle('is-folded',fold);
+  b.hidden=!st2;p.hidden=fold;b.setAttribute('aria-expanded',String(st2&&!!AT.ctx));
+  const t=b.querySelector('.at-recap-t');if(t)t.textContent=atRecapText({subject:AI.subject,cls:AI.cls,tlabel:T?T.label:''})||'Choisir la matière';
+}
+function aiCtxSet(open){AT.ctx=!!open;aiCtxPaint()}
+/* Le tiroir de la discussion ne dépasse jamais la barre d'onglets : sa hauteur maximale suit la place disponible (écran bas, clavier ouvert) */
+function aiCtxFit(){
+  const p=$('#aiCtxPanel');if(!p||!p.classList.contains('at-seld')||p.hidden)return;
+  const tb=$('#tabbar'),tr=tb?tb.getBoundingClientRect():null,lim=tr&&tr.height>0?tr.top:innerHeight;
+  p.style.maxHeight=Math.max(140,Math.floor(lim-p.getBoundingClientRect().top-10))+'px';
+}
+
 /* ----- Affichage ----- */
 function aiChatHtml(){
   const s=AI.sent,np=s.files.length;
   const body=((s.shown!=null?s.shown:s.enonce).trim()||(np?'(sujet envoyé en photo)':''))+(s.copie.trim()?'\n\n— Ma copie —\n'+s.copie.slice(0,1500)+(s.copie.length>1500?'…':''):'')+(np?`\n\n(${np} photo${np>1?'s jointes':' jointe'})`:'');
-  return `<div class="at-chat"><div class="at-chat-main">
-    <div class="at-head">
-      <div class="at-ctx"><span class="at-badge">${esc(s.subject)}${(s.tlabel||s.kind)?' · '+esc(s.tlabel||s.kind):''}</span><span class="at-count" id="aiFu"></span></div>
+  const thumbs=np&&AI.photos.length===np?`<div class="at-thumbs">${AI.photos.map(p=>`<img src="${p.url}" alt="Photo du sujet">`).join('')}</div>`:'';
+  const tl=s.tlabel||s.kind;
+  /* Téléphone : un bandeau compact « Matière · Classe · Type » + « Nouveau sujet » ; le tiroir (sélection en lecture seule + sujet) se déplie par-dessus la zone de lecture, sans la déplacer.
+     Ordinateur : l'en-tête d'origine, inchangé. */
+  const head=isPhone()?`<div class="at-top">
+      ${atRecapBtn(atRecapText(s),'aiCtxPanel')}
+      <div class="at-sub">
+        <span class="at-count" id="aiFu"></span>
+        <button type="button" data-act="aiNew" class="${BTN_O} at-newbtn text-sm">${I('plus','h-4 w-4')}Nouveau sujet</button>
+      </div>
+      <div id="aiCtxPanel" class="at-seld" role="region" aria-label="Sélection et sujet" ${AT.ctx?'':'hidden'}>
+        <dl class="at-seld-dl"><div><dt>Matière</dt><dd>${esc(s.subject)}</dd></div>${s.cls?`<div><dt>Classe</dt><dd>${esc(s.cls)}</dd></div>`:''}${tl?`<div><dt>Type de travail</dt><dd>${esc(tl)}</dd></div>`:''}</dl>
+        <p class="at-seld-note">Ces choix sont fixés pour cette discussion. Pour en changer, touche « Nouveau sujet ».</p>
+        <p class="at-seld-note" id="aiFu2"></p>
+        <div class="at-subj"><strong>Mon sujet</strong><p>${esc(body)}</p>${thumbs}</div>
+      </div></div>`
+    :`<div class="at-head">
+      <div class="at-ctx"><span class="at-badge">${esc(s.subject)}${tl?' · '+esc(tl):''}</span><span class="at-count" id="aiFu"></span></div>
       <button type="button" data-act="aiNew" class="${BTN_O} !py-2 text-sm">${I('plus','h-4 w-4')}Nouveau sujet</button>
     </div>
-    <details class="at-subj"><summary>Voir mon sujet</summary><p>${esc(body)}</p>${np&&AI.photos.length===np?`<div class="at-thumbs">${AI.photos.map(p=>`<img src="${p.url}" alt="Photo du sujet">`).join('')}</div>`:''}</details>
+    <details class="at-subj"><summary>Voir mon sujet</summary><p>${esc(body)}</p>${thumbs}</details>`;
+  return `<div class="at-chat"><div class="at-chat-main">
+    ${head}
     <div id="aiFeed" class="at-feed">
       <div id="aiPast" class="at-turns"></div>
       <div id="aiLive" class="at-turns" aria-live="polite"></div>
@@ -3350,14 +3432,14 @@ function aiChatHtml(){
 }
 function aiTurnHtml(x,i){
   if(x.r==='u')return `<div class="at-me">${x.img?`<img class="at-photo" src="${x.img}" alt="Photo envoyée">`:x.photo?`<span class="at-photo-ph">${I('camera','h-4 w-4')}Photo envoyée</span>${x.label||x.msg?'<br>':''}`:''}${x.label?`<strong>${esc(x.label)}</strong>${x.msg?'<br>':''}`:''}${esc(x.msg||'')}</div>`;
-  return `<article class="at-bot rd${aiCopyCls(x.st)}">${mdLite(aiNorm(x.t))}${x.stopped?`<p class="at-note mt-3">Réponse arrêtée : elle peut être incomplète.</p>`:''}${x.cut?`<p class="at-note mt-3">La réponse a été coupée : demande la suite avec une étape (par exemple seulement l'introduction).</p>`:''}<div class="at-bot-tools"><button type="button" data-act="aiCopy" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I('copy','h-4 w-4')}Copier</button></div></article>`;
+  return `<article class="at-bot rd${aiCopyCls(x.st)}">${mdLite(aiNorm(x.t),!!aiCopyCls(x.st))}${x.stopped?`<p class="at-note mt-3">Réponse arrêtée : elle peut être incomplète.</p>`:''}${x.cut?`<p class="at-note mt-3">La réponse a été coupée : demande la suite avec une étape (par exemple seulement l'introduction).</p>`:''}<div class="at-bot-tools"><button type="button" data-act="aiCopy" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I('copy','h-4 w-4')}Copier</button></div></article>`;
 }
 function aiLivePaint(){
   const el=$('#aiLive');if(!el)return;
   const h=[],stop=`<button type="button" data-act="aiStop" class="${BTN_O} !px-4 !py-1.5 text-sm">Arrêter</button>`;
   if(AI.pend&&(AI.busy||AI.err))h.push(aiTurnHtml(userTurn(AI.pend),-1));
   if(AI.busy&&!AI.out)h.push(`<div class="at-wait"><span class="t"><span class="spin inline-block h-5 w-5 rounded-full border-2 border-orange-600 border-t-transparent"></span>${AI.pend?'Le professeur prépare ta réponse…':AI.sent&&AI.sent.mode==='correct'?'Le professeur lit ta copie…':'Le professeur étudie ton sujet…'}</span>${stop}</div>`);
-  else if(AI.out)h.push(`<article class="at-bot rd${aiCopyCls(AI.pend&&AI.pend.step)}">${AI.partial?`<p class="at-warn">Réponse incomplète : elle s'est arrêtée en cours de route. Ne la prends pas pour la réponse complète.</p>`:''}${mdLite(aiNorm(AI.out))}${AI.busy?`<div class="at-bot-tools">${stop}</div>`:''}</article>`);
+  else if(AI.out)h.push(`<article class="at-bot rd${aiCopyCls(AI.pend&&AI.pend.step)}">${AI.partial?`<p class="at-warn">Réponse incomplète : elle s'est arrêtée en cours de route. Ne la prends pas pour la réponse complète.</p>`:''}${mdLite(aiNorm(AI.out),!!aiCopyCls(AI.pend&&AI.pend.step))}${AI.busy?`<div class="at-bot-tools">${stop}</div>`:''}</article>`);
   if(AI.exhausted&&!AI.busy){
     const vip=!!(AI.rem&&AI.rem.vip);
     h.push(`<div class="rounded-3xl border border-orange-200 bg-orange-50 p-5"><p class="flex items-center gap-2 font-display text-lg font-extrabold">${I('crown','h-5 w-5 text-orange-700')}${vip?'Limite du jour atteinte':'Corrections gratuites épuisées'}</p><p class="mt-1 text-sm text-stone-700">${vip?'Tu as utilisé toutes tes corrections d\'aujourd\'hui. Elles reviennent demain.':'Reviens demain, ou passe en VIP pour plus de corrections en plus de tous les corrigés.'}</p><div class="mt-4 flex flex-wrap gap-2">${vip?'':`<button type="button" data-act="go" data-v="vip" class="${BTN_P} !py-2.5 text-sm">Voir les Pass VIP</button>`}<button type="button" data-act="aiBack" class="${BTN_O} !py-2.5 text-sm">Modifier ma demande</button></div></div>`);
@@ -3403,12 +3485,22 @@ function aiComposePaint(){
 }
 function aiCountPaint(){
   const e=$('#aiFu');if(!e)return;
-  e.textContent=(AI.thread?(aiUnl()?`Suivis illimités (${AI.fu} utilisé${AI.fu>1?'s':''})`:`Suivis : ${AI.fu} sur ${AI.fuMax} utilisés`)+(quotaText()?' · ':''):'')+quotaText();
+  const full=(AI.thread?(aiUnl()?`Suivis illimités (${AI.fu} utilisé${AI.fu>1?'s':''})`:`Suivis : ${AI.fu} sur ${AI.fuMax} utilisés`)+(quotaText()?' · ':''):'')+quotaText(),e2=$('#aiFu2');
+  if(e2){e.textContent=AI.thread?(aiUnl()?'Suivis illimités':`Suivis : ${AI.fu} sur ${AI.fuMax}`):'';e2.textContent=full} /* téléphone : une ligne courte sous le bandeau, le texte complet dans le tiroir */
+  else e.textContent=full;
+}
+/* Retour en haut de page SANS animation : avec html{scroll-behavior:smooth} l'écran « glisserait » pendant que la discussion s'ouvre (saut visible) */
+function aiScrollTop(){
+  const go=()=>{try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}};
+  go();
+  /* un défilement doux encore en cours (appui sur « Envoyer » pendant que la page glisse) peut laisser quelques pixels : on re-contrôle juste après */
+  try{requestAnimationFrame(()=>{if(window.scrollY>0)go()});setTimeout(()=>{if(window.scrollY>0&&window.scrollY<160)go()},260)}catch(e){}
 }
 /* Téléphone : le fil de la discussion est une zone fixe qui défile toute seule (la page, l'en-tête et la barre de saisie ne bougent pas pendant que la réponse s'écrit).
    La hauteur est calculée depuis la position du cadre : écran moins ce qui est au-dessus et la barre d'onglets. */
 function aiFit(){
   const m=document.querySelector('.at-ia .at-chat-main');if(!m)return;
+  aiCtxFit();
   if(!isPhone()){m.style.removeProperty('--at-top');return}
   m.style.setProperty('--at-top',Math.max(0,Math.round(m.getBoundingClientRect().top+window.scrollY))+'px');
 }
@@ -3451,12 +3543,15 @@ function aiStartHtml(){
   return `<div class="at-chat at-start" id="aiStart">
     <div class="at-start-main">
       <div id="aiStatus"></div>
-      <section class="at-ctxbar" aria-label="Matière, classe et type de travail">
+      <section class="at-ctxbar${AT_STAGE2()&&!AT.ctx?' is-folded':''}" id="aiCtx" aria-label="Matière, classe et type de travail">
+        ${atRecapBtn(atRecapText({subject:AI.subject,cls:AI.cls,tlabel:(atType()||{}).label}),'aiCtxPanel',!AT_STAGE2())}
+        <div id="aiCtxPanel" class="at-ctxbody" ${AT_STAGE2()&&!AT.ctx?'hidden':''}>
         <div class="at-sel2">
           <div><label for="aiSubject" class="at-lab">Matière</label><select id="aiSubject" data-in="aiSubject" class="field"><option value="">Choisir</option>${SUBJECTS.map(x=>`<option ${AI.subject===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
           <div><label for="aiCls" class="at-lab">Classe</label><select id="aiCls" data-in="aiCls" class="field"><option value="">Choisir</option>${CLASSES.map(c=>`<option ${AI.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
         </div>
         <div id="aiTypes">${aiTypesHtml()}</div>
+        </div>
       </section>
       <div id="aiPast" class="at-turns"></div>
       <p id="aiQuota" class="at-hint at-q">${quotaText()}</p>
@@ -3486,7 +3581,7 @@ function aiStartComposeHtml(){
   const ph=st2?'Colle ta copie…':AI.mode==='correct'?'Écris ou colle le sujet…':'Écris ton sujet…';
   return `<div class="at-compose">
     <div class="at-steps" role="group" aria-label="Que veux-tu faire ?">${chips.join('')}</div>
-    ${AI.photos.length?`<div class="at-thumbrow">${AI.photos.map((p,i)=>`<span class="at-thumb"><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-act="aiRmPhoto" data-i="${i}" aria-label="Retirer la photo ${i+1}">${I('x','h-4 w-4')}</button></span>`).join('')}</div>`:''}
+    ${AI.photos.length?`<div class="at-thumbrow">${AI.photos.map((p,i)=>`<span class="at-thumb"><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-act="aiRmPhoto" data-i="${i}" aria-label="Retirer la photo ${i+1}">${I('x','h-4 w-4')}</button></span>`).join('')}</div><p class="at-hint at-phcount" id="aiPhCount">${AI.photos.length} photo${AI.photos.length>1?'s':''} sur ${im?im.maxCount:AT_PH_MAX}</p>`:''}
     <form id="aiChatForm" class="at-form" novalidate>
       <input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" multiple class="sr-only" tabindex="-1" aria-hidden="true"><button type="button" class="at-plus" data-act="aiPlus" aria-label="Ajouter une photo" aria-haspopup="dialog" ${off||!im?'disabled':''}>${I('plus','h-5 w-5')}</button>
       <label for="aiMsgIn" class="sr-only">${st2?'Ta copie':'Ton sujet'}</label>
@@ -3497,7 +3592,7 @@ function aiStartComposeHtml(){
     <p id="aiChatMsg" role="alert" class="at-hint font-semibold text-red-700" hidden></p></div>`;
 }
 function aiTypesPaint(){const e=$('#aiTypes');if(e)e.innerHTML=aiTypesHtml()}
-function aiStartRefresh(){aiTypesPaint();const p=$('#aiPast');if(p)p.innerHTML=aiStartTurnsHtml();aiComposePaint()}
+function aiStartRefresh(){aiTypesPaint();const p=$('#aiPast');if(p)p.innerHTML=aiStartTurnsHtml();aiCtxPaint();aiComposePaint()}
 /* Un type touché : les puces gardent leur défilement, seule la ligne « Parties » est refaite. Toucher le type choisi le retire. */
 function atPickType(id){
   const list=atTypes(AI.subject,AI.cls);
@@ -3507,14 +3602,15 @@ function atPickType(id){
   $$('#aiTypes [data-act=aiType]').forEach(b=>b.setAttribute('aria-pressed',String(!!T&&b.dataset.v===T.id)));
   const st=$('#aiStruct');if(st)st.innerHTML=aiStructHtml();
   const p=$('#aiPast');if(p)p.innerHTML=aiStartTurnsHtml();
+  aiCtxPaint();
 }
 function atSubjectCls(){atSync();aiStartRefresh()} /* matière ou classe changée : types et parties mis à jour tout de suite */
 function aiStartMode(m){
   if(AI.busy||AI.mode===m)return;
   if(AT_STAGE2()&&m==='study')AI.draft=AI.enonce; /* on revient au sujet pour le modifier */
-  AT.stage='enonce';AT.n0=0;AI.mode=m;aiStartRefresh();
+  AT.stage='enonce';AT.n0=0;AT.ctx=false;AI.mode=m;aiStartRefresh();
 }
-function aiStartBack(){if(AI.busy)return;AI.draft=AI.enonce;AT.stage='enonce';AT.n0=0;aiStartRefresh()}
+function aiStartBack(){if(AI.busy)return;AI.draft=AI.enonce;AT.stage='enonce';AT.n0=0;AT.ctx=false;aiStartRefresh()}
 /* Vignette légère (160 px, ≈ 5 Ko) : l'affichage ne décode jamais la photo d'origine en entier (une photo de 12 Mpx pèse près de 50 Mo en mémoire).
    Le décodage est réduit dès la lecture quand l'appareil le permet ; l'image décodée est libérée aussitôt (close), le canvas aussi. */
 async function makeThumb(file){
@@ -3542,22 +3638,29 @@ async function aiStartPick(f){
   if(AI.thread||AI.sent||AI.photos.length>=im.maxCount){aiChatMsg(`${im.maxCount} photos au maximum.`);return false} /* le lot a pu dépasser la limite pendant l'attente */
   AI.photos.push({file:f,name:f.name||'photo',url});
   aiComposePaint();aiChatMsgHide();
+  const row=$('.at-thumbrow');if(row)row.scrollLeft=row.scrollWidth; /* la rangée de vignettes montre toujours la dernière photo ajoutée */
   return true;
 }
 async function aiStartPickMany(files){
+  /* Les photos choisies s'ajoutent À LA SUITE de celles déjà là (jamais de remplacement) : un nouveau choix fait pendant qu'un lot se charge
+     est mis en file d'attente, il n'est pas perdu. */
+  AI.pickQ=(AI.pickQ||[]).concat(Array.from(files||[]));
   if(AI.picking)return;
   AI.picking=true;
   try{
-    for(const f of files){
-      if(AI.photos.length>=(AI.lim&&AI.lim.images?AI.lim.images.maxCount:AT_PH_MAX)){aiChatMsg(`${AI.lim&&AI.lim.images?AI.lim.images.maxCount:AT_PH_MAX} photos au maximum.`);break}
+    const mx=()=>AI.lim&&AI.lim.images?AI.lim.images.maxCount:AT_PH_MAX;
+    while(AI.pickQ.length){
+      const f=AI.pickQ.shift();
+      if(AI.photos.length>=mx()){AI.pickQ=[];aiChatMsg(`${mx()} photos au maximum.`);break}
       await aiStartPick(f);
       await new Promise(r=>setTimeout(r,0)); /* la vignette s'affiche avant la photo suivante */
     }
-  }finally{AI.picking=false}
+  }finally{AI.picking=false;AI.pickQ=[]}
 }
 /* Envoi depuis l'écran de départ : même règles que le formulaire (sujet : 8 caractères ou une photo ; copie : 20 caractères ou une photo) */
 function aiStartSend(allPhotos){
   if(AI.busy)return;
+  if(AI.picking){aiChatMsg('Les photos se chargent… réessaie dans un instant.');return} /* jamais d'envoi avec des photos encore en cours d'ajout */
   const t=$('#aiMsgIn'),txt=String(t?t.value:AI.draft).trim(),np=AI.photos.length,st2=AT_STAGE2();
   if(AI.state!=='ready'){aiChatMsg(AI.state==='login'?'Connecte-toi pour utiliser le correcteur.':AI.state==='checking'?'Connexion au correcteur… réessaie dans un instant.':'Le correcteur n\'est pas disponible pour le moment.');return}
   if(!AI.subject){aiChatMsg('Choisis d\'abord ta matière, en haut de l\'écran.');const e=$('#aiSubject');if(e){try{e.focus({preventScroll:true})}catch(x){}if(e.scrollIntoView)e.scrollIntoView({block:'center'})}return}
@@ -3568,7 +3671,7 @@ function aiStartSend(allPhotos){
   }
   if(txt.length<8&&!np){aiChatMsg('Écris ton sujet (8 caractères au moins) ou joins une photo avec le « + ».');return}
   AI.enonce=txt;AI.draft='';
-  if(AI.mode==='correct'){AT.stage='copie';AT.n0=np;AI.copie='';aiStartRefresh();return}
+  if(AI.mode==='correct'){AT.stage='copie';AT.n0=np;AT.ctx=false;AI.copie='';aiStartRefresh();return} /* le sujet est parti : la sélection se replie en bandeau */
   AI.copie='';aiOpenR(true);
 }
 /* Le téléphone qu'on tourne ou une fenêtre redimensionnée : l'écran de départ se redessine dans la bonne version (rien n'est perdu : les saisies sont gardées) */
@@ -4585,11 +4688,12 @@ const ACT={
   aiRmPhoto(el){const i=+el.dataset.i,p=AI.photos[i];if(p){URL.revokeObjectURL(p.url);AI.photos.splice(i,1)}AT.n0=Math.min(AT.n0,AI.photos.length);aiPhotos();if(aiStartOn())aiComposePaint()},
   aiStop(){if(AI.ctl)AI.ctl.abort()},
   aiRetry(){if(REMOTE)aiRetryR();else aiRun()},
-  aiCopy(el){const i=el&&el.dataset.i!==undefined?+el.dataset.i:-1,x=i>=0?AI.turns[i]:null;copyText(x?aiNorm(x.t):AI.out,x?'Réponse':'Correction')},
+  aiCopy(el){const i=el&&el.dataset.i!==undefined?+el.dataset.i:-1,x=i>=0?AI.turns[i]:null;copyText(x?aiPlain(x.t):aiPlain(AI.out),x?'Réponse':'Correction')},
   aiStep(el){aiSendStep(el.dataset.v,AI.draft)},
   aiPlus(){aiPlusOpen()},
   aiPlusClose(){aiPlusClose(true)},
   aiCamera(){aiPlusClose();const i=$('#aiCamIn');if(i&&!AI.busy)i.click()},
+  aiCtxToggle(){aiCtxSet(!AT.ctx)},
   aiGallery(){aiPlusClose();const i=$('#aiGalIn');if(i&&!AI.busy)i.click()},
   aiCamClear(){AI.cam=null;aiComposePaint()},
   aiDisarm(){AI.armed='';aiComposePaint()},
@@ -4598,8 +4702,9 @@ const ACT={
     if(AI.busy)return;
     AI.cam=null;
     aiChatReset();
+    AT.ctx=false;
     if(aiStartOn())AI.draft=AI.mode==='correct'&&AT.stage==='copie'?AI.copie:AI.enonce; /* téléphone : on retrouve le texte de l'élève dans la zone de saisie */
-    atRender();window.scrollTo(0,0);
+    atRender();aiScrollTop();
   },
   aiNew(){
     if(AI.busy){toast('Appuie d\'abord sur « Arrêter ».');return}
@@ -4607,8 +4712,8 @@ const ACT={
     AI.photos.forEach(p=>URL.revokeObjectURL(p.url));
     aiChatReset();
     Object.assign(AI,{enonce:'',copie:'',photos:[],out:'',note:'',err:'',exhausted:false,partial:false,retry:false,refunded:false});
-    AT.stage='enonce';AT.n0=0;
-    atRender();window.scrollTo(0,0);
+    AT.stage='enonce';AT.n0=0;AT.ctx=false;
+    atRender();aiScrollTop();
   },
   /* Installer l'application (PWA) */
   async pwaInstall(){
@@ -4678,6 +4783,7 @@ const INP={
 
 document.addEventListener('click',e=>{
   if(e.target===modalEl){closeModal();return}
+  if(AT.ctx&&$('.at-seld')&&!e.target.closest('.at-top'))aiCtxSet(false); /* un toucher ailleurs referme le tiroir de la discussion */
   const el=e.target.closest('[data-act]');
   if(el&&ACT[el.dataset.act])ACT[el.dataset.act](el,e);
 });
@@ -4715,6 +4821,7 @@ document.addEventListener('drop',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#aiPlusSheet')){aiPlusClose(true);return}
   if(e.key==='Escape'&&!modalEl.hidden){closeModal();return}
+  if(e.key==='Escape'&&AT.ctx&&$('.at-seld')){aiCtxSet(false);const b=$('#aiRecap');if(b)try{b.focus({preventScroll:true})}catch(x){}return}
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target&&e.target.id==='aiMsgIn'){e.preventDefault();if(aiStartOn())aiStartSend();else aiSendStep(AI.armed||'libre',e.target.value);return} /* Ctrl/Cmd + Entrée envoie ; Entrée seul revient à la ligne */
   if(current==='quiz'&&Q.phase==='play'&&modalEl.hidden&&!(e.target.closest&&e.target.closest('input,textarea,select'))){
     if(['1','2','3','4'].includes(e.key)&&Q.picked===null&&+e.key<=Q.list[Q.i].o.length)quizPick(+e.key-1);
