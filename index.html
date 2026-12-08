@@ -200,6 +200,7 @@ body:has(.at-compose) #supFab{display:none}
   .at-ia .at-chat-main{height:calc(100vh - var(--at-top,9rem) - var(--tab-h) - .5rem);height:calc(100dvh - var(--at-top,9rem) - var(--tab-h) - .5rem);min-height:20rem}
   .at-ia .at-chat-main>.at-feed{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:.1rem .1rem 1rem}
   .at-ia .at-chat-main>.at-feed>.at-turns+.at-turns{margin-top:.9rem}
+  .at-ia .at-chat-main>.at-feed>#aiPast:empty+.at-turns{margin-top:0}
   .at-ia .at-chat-main>#aiCompose{position:static;flex:none;margin-top:.5rem}
   .at-ia .at-disc-in{display:flex;margin-top:1rem}
   .at-ia .at-disc-out{display:none}
@@ -325,6 +326,31 @@ body:has(.at-compose) #supFab{display:none}
   .vn-t+.vn-p{margin-top:.75rem}
   .vn-x{top:.15rem;right:.15rem}
   .vn-go .vn-btn{width:100%}
+}
+/* ---- Ronde 15 : lecture sans saut + mode lecture (téléphone, discussion ouverte) ----
+   Bouton « Voir la réponse » : posé en bas de la zone de lecture, seulement quand l'élève lisait plus haut au moment d'envoyer sa demande. */
+.at-jumpw{position:sticky;bottom:.55rem;height:0;overflow:visible;z-index:6;pointer-events:none}
+.at-jump{pointer-events:auto;position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap;min-height:2.6rem;padding:.4rem 1rem;border:0;border-radius:9999px;background:var(--orange);color:#fff;font-size:.88rem;font-weight:700;box-shadow:0 6px 18px rgba(154,52,18,.32);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.at-jump[hidden]{display:none}
+.at-jump:active{background:var(--orange-deep)}
+@media (min-width:768px){.at-jumpw{display:none}}
+@media (max-width:767.98px){
+  /* Dès que la discussion est ouverte : plus d'en-tête, de logo/badge VIP, d'onglets Méthodes / Correcteur IA, de bandeau « Matière · Classe · Type » ni de pied de page.
+     Reste en haut une seule ligne : « Suivis » (compteur) et « + Nouveau sujet ». La page ne défile plus : seul le fil de la discussion défile. */
+  body.at-read>header,body.at-read>footer{display:none}
+  body.at-read #app>.wrap.at-ia{padding:calc(env(safe-area-inset-top,0px) + .35rem) max(6px,env(safe-area-inset-right,0px)) .2rem max(6px,env(safe-area-inset-left,0px))}
+  body.at-read .at-ia [role=tablist]{display:none}
+  body.at-read .at-ia>#atBody{margin-top:0}
+  body.at-read .at-top{margin-bottom:.3rem}
+  body.at-read .at-top #aiRecap,body.at-read .at-top #aiCtxPanel{display:none!important}
+  body.at-read .at-top .at-sub{margin-top:0}
+  body.at-read .at-top .at-count{padding:0 .5rem}
+  body.at-read .at-ia .at-chat-main>.at-feed{padding:0 0 .7rem}
+  body.at-read .at-ia .at-bot{padding:.85rem .85rem;border-radius:1.1rem}
+  body.at-read .at-ia .at-me{max-width:94%}
+  body.at-read .at-ia .at-disc-in{margin-top:.8rem}
+  /* clavier ouvert (Chrome Android : la fenêtre visible rétrécit sans que la page change de taille) : la zone de lecture et la barre de saisie tiennent au-dessus du clavier */
+  body.at-read.at-kb .at-ia .at-chat-main{height:calc(100vh - var(--at-top,3rem) - var(--kb-h,0px) - .4rem);height:calc(100dvh - var(--at-top,3rem) - var(--kb-h,0px) - .4rem);min-height:9rem}
 }
 </style>
 
@@ -749,11 +775,11 @@ function route(opts){
   }
   const v=VIEWS[h]?h:'accueil';
   closeModal();aiPlusClose();leaveView(current);current=v;
-  VIEWS[v]();setNav(v);updateHeader();supFabSync(v);
+  VIEWS[v]();aiReadSync();setNav(v);updateHeader();supFabSync(v);
   app.firstElementChild&&app.firstElementChild.classList.add('view-in');
   if(!(opts&&opts.keepScroll))window.scrollTo(0,0);
 }
-function refreshView(){VIEWS[current]();setNav(current);updateHeader()}
+function refreshView(){VIEWS[current]();aiReadSync();setNav(current);updateHeader()}
 
 /* =====================================================================
    Accueil
@@ -1752,10 +1778,11 @@ MISE EN PAGE SUR LA COPIE (français, dissertation) :
 - 1 alinéa au début de chaque paragraphe ; aucune liste à puces ni tiret dans la rédaction.
 - Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION », ni titre d'axe : on distingue les parties par les alinéas et les lignes sautées.
 - Saute 2 à 3 lignes après l'introduction et avant la conclusion ; saute 1 ligne avant et après la transition entre l'Axe 1 et l'Axe 2.
+- Les lignes ne se sautent qu'à ces vraies séparations (introduction → développement, transition entre les deux axes, développement → conclusion) et jamais ailleurs : AUCUNE ligne sautée entre les arguments d'un même axe ; ils se suivent à la ligne, chacun commençant par un alinéa, et c'est l'alinéa (non une ligne vide) qui les sépare. Jamais de lignes vides en rafale.
 EXEMPLE DE FORME (sur un AUTRE sujet : imite la structure et la mise en page, ne recopie jamais le contenu ; les crochets sont des repères, à ne pas écrire dans le texte). Sujet : « La littérature a-t-elle pour seule fonction de divertir ? »
 Depuis toujours, on lit pour se distraire des soucis du quotidien. [amorce] Certains soutiennent pourtant que lire ne sert qu'à passer le temps, tandis que d'autres y voient un moyen de comprendre le monde et de le changer. [aspect contraire] Cette question revient à se demander si la littérature se réduit au plaisir, comme le laisse entendre l'affirmation proposée. [le sujet, avec la thèse citée et son auteur] En d'autres termes, un livre n'aurait pas d'autre rôle que de nous amuser. [reformulation] La littérature se limite-t-elle au divertissement ? Ne sert-elle pas aussi à instruire et à faire réfléchir ? [problématique en 2 questions] Nous verrons d'abord comment elle divertit, puis comment elle enseigne et engage. [annonce du plan]
 (saute 2 à 3 lignes)
-La littérature procure d'abord un plaisir immédiat. [argument] Le récit, l'intrigue et l'humour retiennent le lecteur et lui font oublier ses soucis. [explication] Dans Candide, Voltaire entraîne son lecteur dans une suite d'aventures rapides et comiques. [illustration précise] (les deux autres paragraphes de l'Axe 1 suivent le même modèle.)
+La littérature procure d'abord un plaisir immédiat. [argument] Le récit, l'intrigue et l'humour retiennent le lecteur et lui font oublier ses soucis. [explication] Dans Candide, Voltaire entraîne son lecteur dans une suite d'aventures rapides et comiques. [illustration précise] (les deux autres paragraphes de l'Axe 1 suivent le même modèle : à la ligne, chacun avec son alinéa, SANS ligne sautée entre eux.)
 (saute 1 ligne)
 Mais ce plaisir est-il suffisant ? [transition]
 (saute 1 ligne)
@@ -1791,6 +1818,7 @@ MISE EN PAGE SUR LA COPIE (français, commentaire composé) :
 - 1 alinéa au début de chaque paragraphe ; aucune liste à puces ni tiret dans la rédaction.
 - Aucun titre « INTRODUCTION », « DÉVELOPPEMENT » ou « CONCLUSION », ni titre de centre d'intérêt : on distingue les parties par les alinéas et les lignes sautées.
 - Saute 2 lignes après l'introduction et avant la conclusion ; saute 1 ligne avant et après la transition entre les deux centres d'intérêt.
+- Aucune autre ligne sautée : les paragraphes d'un même centre d'intérêt se suivent à la ligne, chacun avec son alinéa, sans ligne vide entre eux.
 EXEMPLE DE FORME (texte imaginaire : imite la structure et la mise en page, ne recopie jamais le contenu ; les crochets sont des repères, à ne pas écrire dans le texte ; les éléments entre [ ] sont à remplacer par ceux du vrai texte) :
 Le portrait d'un personnage permet souvent à un écrivain de dire plus que ce qu'il décrit. [amorce] Dans cet extrait de [titre], [auteur] dépeint [sujet du texte]. [auteur, titre, source] Ce texte [genre] est dominé par la tonalité [registre]. [genre et tonalité] Il montre que [idée générale]. [idée générale] Nous verrons d'abord [centre d'intérêt 1], puis [centre d'intérêt 2]. [annonce des centres d'intérêt]
 (saute 2 lignes)
@@ -1874,6 +1902,25 @@ Texte de 370 mots résumé au tiers : cible d'environ 123 mots, résumé accept�
 (saute 1 à 2 lignes)
 La télévision éduque lorsqu'elle est bien choisie, mais elle nuit lorsqu'on s'y laisse absorber ; les parents doivent donc guider les programmes que regardent les enfants et fixer des horaires, afin que l'écran reste un outil d'apprentissage et ne remplace ni les leçons ni le sommeil. [un seul paragraphe avec alinéa, idées dans l'ordre du texte]
 (Nombre de mots : 118)`}
+};
+/* Règles propres à la série (Terminale) : s'ajoutent à la case APRÈS elle et PRIMENT sur le nombre d'arguments ou de paragraphes qu'elle indique.
+   Philosophie, dissertation : A2 = au minimum 2 à 3 arguments par axe. Français, dissertation littéraire : A2 = 3 arguments par axe, séries scientifiques (C, D) = 2 par axe.
+   A1 : rien de changé (la case s'applique telle quelle). */
+const LIT_TITRES=`TITRES D'ŒUVRES LITTÉRAIRES : toujours SOULIGNÉS sur la copie (par exemple __Les Soleils des indépendances__, __Le Père Goriot__, __Les Misérables__). Dans ton texte, entoure chaque titre de deux tirets bas de chaque côté, sans espace (la page les affiche soulignés) ; souligne tous les titres d'œuvres, à chaque mention, et rien d'autre : jamais de guillemets, de gras ni de majuscules à la place du soulignement. Le nom de l'auteur n'est jamais souligné.`;
+const litSerie=(n,serie,mot)=>`RÈGLE DE SÉRIE — DISSERTATION LITTÉRAIRE EN TERMINALE ${serie} (PRIORITAIRE : elle remplace tout nombre de paragraphes indiqué dans la case ci-dessus ; elle ne s'applique qu'à une dissertation littéraire).
+- ${n} ARGUMENTS PAR AXE : l'Axe 1 compte ${mot} arguments distincts et l'Axe 2 compte ${mot} arguments distincts, soit ${n*2} paragraphes de développement. Jamais moins de ${n} par axe ; deux arguments qui redisent la même idée ne comptent que pour un.
+- Chaque argument est un paragraphe complet, qui commence par un alinéa et contient, dans cet ordre : l'IDÉE (une phrase), son EXPLICATION claire (le raisonnement : pourquoi cette idée répond au sujet), une ŒUVRE LITTÉRAIRE PRÉCISE (auteur, titre, personnage, épisode ou passage exacts ; œuvres du programme ou lues en classe, uniquement celles dont tu es certain), puis un retour au sujet en une phrase.
+- MISE EN PAGE : l'alinéa sépare les arguments d'un même axe, SANS ligne sautée entre eux ; les lignes ne se sautent qu'aux vraies séparations (2 à 3 lignes entre l'introduction, écrite en un bloc continu, et le développement ; 1 ligne avant et après la transition entre l'Axe 1 et l'Axe 2 ; 2 à 3 lignes entre le développement et la conclusion, écrite en un bloc continu) ; jamais de lignes vides en rafale.
+- Varie les œuvres d'un argument à l'autre quand c'est possible ; une même œuvre peut servir deux fois si les passages sont différents.
+- ${LIT_TITRES}
+- En correction : compte les arguments de chaque axe et signale tout axe qui en a moins de ${n} (dis quel argument ajouter) ; contrôle que chaque argument a son explication et son œuvre précise, et que les titres d'œuvres sont soulignés. Si la copie est donnée en texte brut, le soulignement et les alinéas ne se voient pas : ne les sanctionne pas et dis à l'élève de les vérifier sur sa feuille.`;
+const CASE_SERIE={
+  'phil-diss':{'Tle A2':`RÈGLE DE SÉRIE — DISSERTATION PHILOSOPHIQUE EN TERMINALE A2 (PRIORITAIRE : elle remplace « 2 arguments » dans la case ci-dessus ; elle ne s'applique qu'à une dissertation philosophique).
+- AU MINIMUM 2 À 3 ARGUMENTS DISTINCTS ET STRUCTURÉS PAR AXE : chaque axe compte au moins 2 arguments, et 3 chaque fois que le sujet s'y prête (de préférence 3, soit un développement de 4 à 6 paragraphes). Un axe à un seul argument est une faute. Deux arguments qui redisent la même idée ne comptent que pour un.
+- Chaque argument est un paragraphe complet, qui commence par un ALINÉA et contient : l'idée directrice, son EXPLICATION (le raisonnement), une RÉFÉRENCE PHILOSOPHIQUE exacte (auteur et œuvre, ou notion du programme ; uniquement ce dont tu es certain) dont le titre d'œuvre est SOULIGNÉ, puis le retour au sujet.
+- MISE EN PAGE (rappel strict) : introduction en UN SEUL BLOC continu (alinéa au début), puis « (saute 2 lignes) » avant le développement ; AUCUNE ligne sautée entre les arguments d'un même axe (chaque paragraphe commence à la ligne par un alinéa, sans note) ; « (saute 1 ligne) » après l'axe 1, avant l'axe 2 ; « (saute 2 lignes) » avant la conclusion, rédigée en UN SEUL BLOC continu (alinéa au début).
+- En correction : compte les arguments de chaque axe (minimum 2, idéal 3), signale tout axe qui en a moins de 2 et dis quel argument ajouter ; contrôle pour chaque argument l'alinéa, l'explication, la référence et le soulignement des titres d'œuvres, puis la mise en page ci-dessus.`},
+  'fr-diss':{'Tle A2':litSerie(3,'A2','3'),'Tle C':litSerie(2,'C','2'),'Tle D':litSerie(2,'D','2')}
 };
 /* Type de travail choisi → case. Vide : le serveur déduit la case de l'énoncé. */
 const CASE_OF={
@@ -2036,7 +2083,7 @@ L'introduction telle qu'elle sera recopiée sur la copie : un ou plusieurs parag
 Une puce par temps de l'introduction : le nom du temps, puis la phrase ou l'expression du texte qui le réalise.`,
   dev:`Rédige le DÉVELOPPEMENT selon la structure et la mise en page de la case méthodologique appliquée (axes, paragraphes, centres d'intérêt, mouvements, transitions), en suivant le plan de la conversation s'il existe. Si le message de l'élève ne demande qu'une partie (un axe, un centre d'intérêt, ou une partie nommée dans la structure de la case), rédige seulement celle-ci. Présente ta réponse avec ces seuls titres « ## » :
 ## Texte à recopier
-Le développement tel qu'il sera recopié sur la copie : paragraphes avec alinéa, sans titre « Développement » ni titre d'axe (philosophie et français), lignes à sauter signalées par une note entre parenthèses sur sa propre ligne (dissertation de philosophie : aucune note entre les arguments d'un même axe ; « (saute 1 ligne) » seulement après l'axe 1 et sa transition). 800 mots au maximum.
+Le développement tel qu'il sera recopié sur la copie : paragraphes avec alinéa, sans titre « Développement » ni titre d'axe (philosophie et français), lignes à sauter signalées par une note entre parenthèses sur sa propre ligne (dissertation de philosophie : aucune note entre les arguments d'un même axe ; « (saute 1 ligne) » seulement après l'axe 1 et sa transition ; dissertation de français : de même, aucune note entre les arguments d'un même axe, l'alinéa suffit à les séparer, et « (saute 1 ligne) » seulement avant et après la transition entre l'Axe 1 et l'Axe 2). 800 mots au maximum.
 ## Repères de la méthode
 2 ou 3 puces qui montrent la méthode utilisée (argument, explication, illustration ; repérage, analyse, interprétation ; indices textuels…).`,
   concl:`Rédige la CONCLUSION selon la case méthodologique appliquée (bilan, puis synthèse, ouverture ou élargissement selon la case). Présente ta réponse avec ces seuls titres « ## » :
@@ -2046,7 +2093,7 @@ La conclusion telle qu'elle sera recopiée : commence par la note de la ligne à
 Une puce par élément de la conclusion.`,
   redac:`Rédige la version COMPLÈTE et entièrement rédigée du devoir, prête à être recopiée sur une copie d'examen, selon la méthodologie de Terminale en Côte d'Ivoire et la case méthodologique appliquée (structure, mise en page et exemple de forme de cette case), en suivant le plan de la conversation s'il existe. Tout est écrit en phrases et en paragraphes complets : jamais de titres seuls, de notes ni de puces à la place du texte. Longueur : 1500 à 1800 mots, 1800 au maximum ; si tu dois raccourcir, condense les exemples plutôt que de supprimer la conclusion. En 3ème : texte argumentatif de 300 à 450 mots (questions préalables comprises) ; résumé de texte : seulement le résumé, à la longueur de la proportion demandée, avec le décompte des mots. Dissertation, commentaire, composition ou étude de documents, avec ces seuls titres « ## » :
 ## Texte à recopier
-Le devoir complet tel qu'il sera recopié sur la copie, selon la structure de la case : introduction, développement, conclusion, en paragraphes avec alinéa. Philosophie et français : AUCUN titre « Introduction », « Développement » ni « Conclusion », aucun titre d'axe. Histoire-Géographie : pas de titres « Introduction », « Développement », « Conclusion » (les grandes parties peuvent porter un intitulé court). Chaque ligne à sauter est signalée par une note entre parenthèses sur sa propre ligne, par exemple « (saute 2 lignes) », aux endroits prévus par la case. Chaque argument ou paragraphe de développement fait au moins 120 mots et s'appuie sur des références, des faits ou des citations exacts dont tu es certain (jamais inventés).
+Le devoir complet tel qu'il sera recopié sur la copie, selon la structure de la case : introduction, développement, conclusion, en paragraphes avec alinéa. Philosophie et français : AUCUN titre « Introduction », « Développement » ni « Conclusion », aucun titre d'axe. Histoire-Géographie : pas de titres « Introduction », « Développement », « Conclusion » (les grandes parties peuvent porter un intitulé court). Chaque ligne à sauter est signalée par une note entre parenthèses sur sa propre ligne, par exemple « (saute 2 lignes) », aux endroits prévus par la case, et seulement là : dissertation (philosophie ou français), jamais de note ni de ligne vide entre les arguments d'un même axe, qui se suivent à la ligne, chacun avec son alinéa. Chaque argument ou paragraphe de développement fait au moins 120 mots et s'appuie sur des références, des faits ou des citations exacts dont tu es certain (jamais inventés).
 ## Mise en page sur ta copie
 3 puces qui rappellent à l'élève les règles de CE devoir : alinéas, lignes à sauter, titres à ne pas écrire (philosophie : titres d'œuvres soulignés).
 ## Pourquoi ça marche
@@ -3205,7 +3252,7 @@ const aiMsgOut=pd=>pd.hint?(pd.hint+(pd.msg?'\n\nPrécision de l\'élève : '+pd
 const aiEnded=()=>!!AI.thread&&AI.fu>=AI.fuMax;
 const userTurn=pd=>({r:'u',t:(pd.msg||pd.label||(pd.img?'':'Suite'))+(pd.img?(pd.msg||pd.label?' ':'')+'[photo jointe]':''),s:pd.step||'libre',label:pd.label||'',msg:pd.msg||'',img:pd.imgUrl||'',photo:!!pd.img});
 function aiChatReset(){
-  Object.assign(AI,{view:'form',thread:'',turns:[],sent:null,fu:0,fuMax:aiCap(),pend:null,armed:'',draft:'',out:'',note:'',err:'',code:'',exhausted:false,partial:false,retry:false,refunded:false});
+  Object.assign(AI,{view:'form',jumpY:null,toY:null,thread:'',turns:[],sent:null,fu:0,fuMax:aiCap(),pend:null,armed:'',draft:'',out:'',note:'',err:'',code:'',exhausted:false,partial:false,retry:false,refunded:false});
   try{sessionStorage.removeItem(AT_KEY)}catch(e){}
 }
 /* Mémoire de la discussion (onglet du navigateur seulement) : un rechargement de page ne doit pas coûter les suivis restants.
@@ -3226,7 +3273,7 @@ function aiRestore(){
     if(!Array.isArray(T)||T.length%2!==1||T.some((x,i)=>!x||typeof x.t!=='string'||x.r!==(i%2?'u':'a')))return false;
     const s=o.sent;
     AI.sent={subject:s.subject,cls:s.cls||'',kind:s.kind||'',mode:s.mode==='correct'?'correct':'study',enonce:String(s.enonce||''),shown:s.shown!=null?String(s.shown):String(s.enonce||''),type:String(s.type||''),tlabel:String(s.tlabel||''),copie:String(s.copie||''),files:[],imgData:null,thread:o.thread,who:o.who,t0:o.t0};
-    Object.assign(AI,{thread:o.thread,turns:T,fu:Math.max(0,+o.fu||0),fuMax:AI.fuMax||+o.max||FOLLOW_MAX,view:'chat',pend:null,armed:'',draft:'',out:'',err:'',note:'',code:''});
+    Object.assign(AI,{thread:o.thread,turns:T,fu:Math.max(0,+o.fu||0),fuMax:AI.fuMax||+o.max||FOLLOW_MAX,view:'chat',jumpY:null,toY:null,pend:null,armed:'',draft:'',out:'',err:'',note:'',code:''});
     return true;
   }catch(e){return false}
 }
@@ -3244,7 +3291,7 @@ function aiOpenR(mob){
   /* mob : ouverture depuis l'écran de départ du téléphone (type de travail choisi) ; sinon le formulaire d'origine */
   const T=mob?atType():null,raw=AI.enonce,enonce=raw; /* depuis la ronde 13 le type est un type du serveur : l'énoncé part tel que l'élève l'a écrit */
   AI.sent={subject:AI.subject,cls:AI.cls,kind:mob?(T?T.kind:''):AI.kind,mode:AI.mode==='correct'?'correct':'study',enonce,shown:raw,type:T?T.id:'',tlabel:T?T.label:'',copie:AI.mode==='correct'?AI.copie:'',files:AI.photos.map(p=>p.file),imgData:null,thread:'',who:R.me?R.me.id:'',t0:0};
-  Object.assign(AI,{view:'chat',thread:'',turns:[],fu:0,pend:null,armed:'',draft:'',out:'',err:'',note:'',code:''});
+  Object.assign(AI,{view:'chat',thread:'',turns:[],fu:0,pend:null,armed:'',draft:'',out:'',err:'',note:'',code:'',jumpY:null,toY:null});
   AT.ctx=false; /* la sélection est repliée en bandeau compact avant que la réponse n'arrive : pas de saut d'affichage */
   atRender();aiScrollTop();
   aiExec('open');
@@ -3255,8 +3302,9 @@ async function aiExec(kind){
   if(AI.busy||!s||(kind==='follow'&&!pd))return;
   AI.busy=true;AI.out='';AI.note='';AI.err='';AI.code='';AI.exhausted=false;AI.partial=false;AI.retry=false;AI.refunded=false;AI.ctl=new AbortController();
   const before=AI.rem?AI.rem.left:null;let failed=false,meta=null;
+  const fs=aiFeedSnap();
   aiChatPaint();
-  aiFeedToLive();
+  aiFeedToLive(fs);
   const opts={signal:AI.ctl.signal,onText:u=>{AI.out=u.text;aiLivePaint()},onMeta:m=>{meta=m},onImages:im=>{s.imgData=im}};
   if(s.imgData)opts.imgData=s.imgData;else if(s.files.length)opts.images=s.files;
   if(kind==='follow'&&pd.img)opts.msgImage=pd.img; /* photo jointe à ce suivi (déjà réduite) */
@@ -3305,11 +3353,11 @@ async function aiExec(kind){
   }finally{
     AI.busy=false;AI.ctl=null;
     if(AI.thread)aiSave();
-    if(current==='atelier'&&W.tab==='ia'){aiChatPaint();aiQuotaUpdate()}
+    if(current==='atelier'&&W.tab==='ia')aiKeepScroll(()=>{aiChatPaint();aiQuotaUpdate()});
     /* Après toute interruption, le compteur est relu auprès du serveur : il affiche toujours la vérité. */
     if(failed&&R.me&&AI.state!=='login')aiResync().then(ok=>{
       if(ok&&kind==='open'&&AI.err&&!AI.thread&&before!=null&&AI.rem&&AI.rem.left>=before)AI.refunded=true; /* vérifié : le crédit n'a pas bougé */
-      if(current==='atelier'&&W.tab==='ia'&&!AI.busy){aiQuotaUpdate();aiLivePaint()}
+      if(current==='atelier'&&W.tab==='ia'&&!AI.busy)aiKeepScroll(()=>{aiQuotaUpdate();aiLivePaint()});
     });
   }
 }
@@ -3424,6 +3472,7 @@ function aiChatHtml(){
     <div id="aiFeed" class="at-feed">
       <div id="aiPast" class="at-turns"></div>
       <div id="aiLive" class="at-turns" aria-live="polite"></div>
+      <div class="at-jumpw"><button type="button" id="aiJump" data-act="aiJump" class="at-jump" hidden>Voir la réponse${I('chev','h-4 w-4')}</button></div>
       <div class="at-disc-in mt-4 gap-3 rounded-2xl bg-stone-100 p-4 text-sm leading-relaxed text-stone-600">${I('alert','mt-0.5 h-5 w-5 flex-none text-stone-500')}<p>L'IA peut se tromper, surtout sur les calculs et les citations. Vérifie ses réponses avec ton cours et ton professeur. Tes messages sont envoyés au correcteur (Google Gemini) ; ExamCI ne les conserve pas.</p></div>
     </div>
     <div id="aiCompose"></div></div>
@@ -3498,27 +3547,110 @@ function aiScrollTop(){
 }
 /* Téléphone : le fil de la discussion est une zone fixe qui défile toute seule (la page, l'en-tête et la barre de saisie ne bougent pas pendant que la réponse s'écrit).
    La hauteur est calculée depuis la position du cadre : écran moins ce qui est au-dessus et la barre d'onglets. */
+/* Mode lecture (téléphone, discussion ouverte) : l'en-tête, le pied de page, les onglets Méthodes / Correcteur IA et le bandeau de sélection s'effacent dès l'ouverture
+   de la discussion (donc AVANT l'arrivée de la réponse : aucun changement de mise en page quand elle s'affiche). Reste en haut : « Suivis » et « + Nouveau sujet ». */
+function aiReadSync(){
+  let on=false;
+  try{on=isPhone()&&current==='atelier'&&W.tab==='ia'&&AI.view==='chat'&&!!document.querySelector('.at-ia .at-chat-main')}catch(e){on=false}
+  document.body.classList.toggle('at-read',on);
+  aiKbSync();
+}
+/* Clavier ouvert (mode lecture) : sur Chrome Android la fenêtre visible rétrécit de la hauteur du clavier alors que la page garde sa taille ; on le mesure pour que la zone de lecture
+   et la barre de saisie restent entièrement visibles (sans que le navigateur fasse glisser la page). Sans clavier, ou si le navigateur redimensionne déjà la page : aucun effet. */
+function aiKbSync(){
+  let kb=0;
+  try{
+    const vv=window.visualViewport;
+    if(vv&&document.body.classList.contains('at-read')&&vv.scale<=1.02){kb=Math.round(innerHeight-vv.height);if(kb<120)kb=0}
+  }catch(e){kb=0}
+  document.body.classList.toggle('at-kb',kb>0);
+  document.documentElement.style.setProperty('--kb-h',kb+'px');
+}
 function aiFit(){
+  aiReadSync();
   const m=document.querySelector('.at-ia .at-chat-main');if(!m)return;
   aiCtxFit();
   if(!isPhone()){m.style.removeProperty('--at-top');return}
   m.style.setProperty('--at-top',Math.max(0,Math.round(m.getBoundingClientRect().top+window.scrollY))+'px');
 }
-/* Une demande part : le début du nouveau tour se place en haut de la zone de lecture (téléphone) ; ordinateur : comme avant */
-function aiFeedToLive(){
+/* Position de lecture (téléphone) : jamais de saut imposé à l'élève.
+   - À l'envoi d'une demande : si l'élève est déjà en bas du fil (ou si c'est le premier tour), le début du nouveau tour se place en haut de la zone de lecture, sans trajet
+     d'un écran à l'autre ; s'il lit plus haut, RIEN ne bouge et un petit bouton « Voir la réponse » lui permet d'y aller quand il veut.
+   - À la fin de la réponse : la position est conservée au pixel près (aiKeepScroll). */
+const aiNearEnd=fd=>fd.scrollHeight-fd.scrollTop-fd.clientHeight<150;
+function aiFeedSnap(){
+  const fd=$('#aiFeed');if(!fd||!isPhone()||getComputedStyle(fd).display==='contents')return null;
+  return {st:fd.scrollTop,near:!AI.turns.length||aiNearEnd(fd)};
+}
+/* Défilement doux du fil, piloté par la page (pas par le navigateur) : il continue même si la réponse se termine en cours de route, et s'arrête dès que l'élève touche l'écran */
+let aiGlideId=0;
+function aiGlideCancel(){aiGlideId++}
+function aiGlide(fd,to){
+  const id=++aiGlideId,from=fd.scrollTop,d=to-from;
+  let reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(reduce||Math.abs(d)<2){fd.scrollTop=to;return}
+  const dur=Math.min(520,Math.max(240,Math.abs(d)*.6)),t0=performance.now();
+  const tick=now=>{
+    if(id!==aiGlideId||!fd.isConnected)return;
+    const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
+    fd.scrollTop=k>=1?to:Math.round(from+d*e);
+    if(k<1)requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function aiFeedToLive(fs){
   const lv=$('#aiLive'),fd=$('#aiFeed');if(!lv)return;
   if(fd&&isPhone()&&getComputedStyle(fd).display!=='contents'){
-    lv.style.minHeight=Math.round(fd.clientHeight)+'px'; /* le début du tour reste en haut de la zone pendant que la réponse s'écrit en dessous (retiré à la fin) */
-    const d=lv.getBoundingClientRect().top-fd.getBoundingClientRect().top-6;
-    try{fd.scrollTo({top:Math.max(0,fd.scrollTop+d),behavior:'smooth'})}catch(e){fd.scrollTop=Math.max(0,fd.scrollTop+d)}
+    fd.style.paddingBottom='';
+    const y0=Math.max(0,Math.round(lv.getBoundingClientRect().top-fd.getBoundingClientRect().top+fd.scrollTop)-6);
+    if(!fs||fs.near){
+      AI.jumpY=null;
+      lv.style.minHeight=Math.round(fd.clientHeight)+'px'; /* le début du tour reste en haut de la zone pendant que la réponse s'écrit en dessous (retiré à la fin) */
+      const far=Math.abs(y0-fd.scrollTop)>fd.clientHeight*1.5;
+      AI.toY=y0;AI.toT=Date.now(); /* destination du défilement doux en cours : une réponse très courte peut se terminer avant qu'il soit arrivé */
+      if(far){aiGlideCancel();fd.scrollTop=y0}else aiGlide(fd,y0);
+    }else{
+      aiGlideCancel();AI.toY=null;AI.jumpY=y0;fd.scrollTop=fs.st;
+    }
+    aiJumpSync();
     return;
   }
   if(lv.scrollIntoView)lv.scrollIntoView({behavior:'smooth',block:'start'});
 }
+/* Bouton « Voir la réponse » : visible tant que le début du nouveau tour est hors de l'écran (l'élève lisait plus haut quand il a envoyé sa demande) */
+function aiJumpSync(){
+  const b=$('#aiJump'),fd=$('#aiFeed');if(!b||!fd)return;
+  const on=AI.jumpY!=null&&fd.scrollTop+fd.clientHeight<AI.jumpY+80;
+  if(AI.jumpY!=null&&!on)AI.jumpY=null;
+  b.hidden=!on;
+}
+/* Repeint la discussion sans déplacer ce que l'élève est en train de lire. Seul cas où l'on reste « collé » en bas : il y était déjà. */
+function aiKeepScroll(fn){
+  const fd=$('#aiFeed');
+  if(!fd||!isPhone()||getComputedStyle(fd).display==='contents'){fn();return}
+  const st=fd.scrollTop,end=fd.scrollHeight-st-fd.clientHeight<4;
+  /* repère : la réponse qui s'écrivait ; quand elle passe de la zone « en cours » à l'historique, on la remet exactement là où l'élève la lisait (l'espacement n'est pas le même dans les deux zones) */
+  const lb=fd.querySelector('#aiLive .at-bot'),off=lb?lb.getBoundingClientRect().top-fd.getBoundingClientRect().top:null;
+  const lh=lb?lb.getBoundingClientRect().height:0;
+  fn();
+  const f=$('#aiFeed');if(!f)return;
+  /* l'élève suivait le bas d'une réponse longue : il y reste. Réponse courte (début du tour calé en haut par le vide réservé dessous) : on garde le repère, pas le bas */
+  if(end&&(!lb||lh>fd.clientHeight)){f.scrollTop=f.scrollHeight;return}
+  let want=st;
+  if(off!=null&&!f.querySelector('#aiLive .at-bot')){
+    const bots=f.querySelectorAll('#aiPast .at-bot'),nb=bots[bots.length-1];
+    if(nb)want=Math.max(0,Math.round(nb.getBoundingClientRect().top-f.getBoundingClientRect().top+f.scrollTop-off));
+  }
+  const fly=AI.toY!=null&&Date.now()-AI.toT<1500&&Math.abs(want-AI.toY)>2;
+  const need=Math.max(want,fly?AI.toY:0)-(f.scrollHeight-f.clientHeight);
+  if(need>0)f.style.paddingBottom=((parseFloat(getComputedStyle(f).paddingBottom)||0)+need)+'px'; /* réponse courte : un peu de vide sous elle plutôt qu'un glissement du texte */
+  f.scrollTop=want;
+  if(fly)aiGlide(f,AI.toY); /* le défilement doux vers le début du nouveau tour continue, sans à-coup */
+}
 function aiChatPaint(){
   const p=$('#aiPast');if(!p)return;
   p.innerHTML=AI.sent?AI.turns.map(aiTurnHtml).join(''):aiStartTurnsHtml();
-  aiLivePaint();aiComposePaint();aiCountPaint();aiFit();
+  aiLivePaint();aiComposePaint();aiCountPaint();aiFit();aiJumpSync();
 }
 
 /* ---------- Atelier sur téléphone : écran de départ « discussion d'abord » ----------
@@ -4694,6 +4826,12 @@ const ACT={
   aiPlusClose(){aiPlusClose(true)},
   aiCamera(){aiPlusClose();const i=$('#aiCamIn');if(i&&!AI.busy)i.click()},
   aiCtxToggle(){aiCtxSet(!AT.ctx)},
+  aiJump(){ /* « Voir la réponse » : va au début du nouveau tour (jamais imposé) */
+    const fd=$('#aiFeed');if(!fd||AI.jumpY==null)return;
+    const to=AI.jumpY,far=Math.abs(to-fd.scrollTop)>fd.clientHeight*2;AI.jumpY=null;
+    try{fd.scrollTo({top:to,behavior:far?'instant':'smooth'})}catch(e){fd.scrollTop=to}
+    aiJumpSync();
+  },
   aiGallery(){aiPlusClose();const i=$('#aiGalIn');if(i&&!AI.busy)i.click()},
   aiCamClear(){AI.cam=null;aiComposePaint()},
   aiDisarm(){AI.armed='';aiComposePaint()},
@@ -4844,6 +4982,10 @@ addEventListener('appinstalled',()=>{pwaEvt=null;pwaRefresh();toast('ExamCI est 
 /* Barre mobile : on mesure sa vraie hauteur (zone de sécurité comprise) pour que rien ne passe dessous. */
 function tabH(){const t=$('#tabbar');if(t)document.documentElement.style.setProperty('--tab-h',(t.offsetHeight||0)+'px')}
 addEventListener('resize',debounce(tabH,100));addEventListener('resize',debounce(aiFit,100));addEventListener('orientationchange',()=>setTimeout(()=>{tabH();aiFit()},250));
+/* Ronde 15 : bouton « Voir la réponse » (disparaît dès que l'élève a rejoint le nouveau tour en défilant) ; clavier ouvert / fermé (mode lecture) */
+document.addEventListener('scroll',e=>{if(AI.jumpY!=null&&e.target&&e.target.id==='aiFeed')aiJumpSync()},true);
+['touchstart','wheel','keydown'].forEach(ev=>document.addEventListener(ev,aiGlideCancel,{capture:true,passive:true}));
+try{if(window.visualViewport)visualViewport.addEventListener('resize',()=>{aiKbSync();aiFit()})}catch(e){}
 
 /* ---------- Démarrage ---------- */
 $('#yr').textContent=new Date().getFullYear();
