@@ -134,6 +134,20 @@ body:has(.at-compose) #supFab{display:none}
 .at-turns{display:flex;flex-direction:column;gap:.9rem}
 .at-bot{border:1px solid var(--line);background:#fff;border-radius:1.5rem;padding:1rem 1.15rem;overflow-wrap:anywhere}
 .at-bot-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.tts-box{display:inline-flex;flex-wrap:wrap;gap:.5rem}
+.sv-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.1rem}
+.tv-bar{margin-top:1rem;display:flex;flex-direction:column;gap:.6rem;border:1px solid #fed7aa;background:#fff7ed;border-radius:1rem;padding:.75rem .9rem}
+.tv-row,.tv-row2{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.tv-sw{position:relative;flex:none;width:2.9rem;height:1.7rem;border-radius:9999px;background:#d6d3d1;transition:background .15s}
+.tv-sw .tv-knob{position:absolute;top:.2rem;left:.2rem;width:1.3rem;height:1.3rem;border-radius:9999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.tv-sw.on{background:var(--orange,#ea580c)}.tv-sw.on .tv-knob{transform:translateX(1.2rem)}
+.tv-rate{display:inline-flex;border:1px solid #fdba74;border-radius:9999px;overflow:hidden;background:#fff}
+.tv-rate button{padding:.3rem .7rem;font-size:.8rem;font-weight:700;color:#7c2d12}
+.tv-rate button[aria-pressed=true]{background:var(--orange,#ea580c);color:#fff}
+.tv-mic.on{background:var(--orange,#ea580c);color:#fff;animation:tvPulse 1.2s ease-in-out infinite}
+@keyframes tvPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.5)}50%{box-shadow:0 0 0 8px rgba(234,88,12,0)}}
+@media (prefers-reduced-motion:reduce){.tv-mic.on{animation:none}}
+body.at-read #tvBar{display:none}
 .at-me{align-self:flex-end;max-width:88%;border-radius:1.25rem 1.25rem .35rem 1.25rem;background:var(--orange);color:#fff;padding:.55rem .95rem;font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
 .at-wait{display:flex;align-items:center;justify-content:space-between;gap:.75rem;border:1px solid var(--line);background:#fff;border-radius:1.5rem;padding:1rem 1.15rem;font-weight:600}
 .at-wait span.t{display:flex;align-items:center;gap:.75rem}
@@ -941,6 +955,7 @@ function renderRes(){
 function inline(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<u>$1</u>')} /* __Titre__ : titre d'œuvre souligné, comme sur la copie */
 /* copy : texte à recopier (une ligne = un paragraphe, donc un alinéa chacune) ; les notes « (saute 2 lignes) » prennent un style de note */
 function mdLite(t,copy){
+  const figs=[];t=svPull(t,figs); /* schémas [SVG]…[/SVG] : sortis du texte, nettoyés puis remis en place (voir p3v) */
   let h='',list=false,para=[];
   const flush=()=>{if(para.length){const skip=para.length===1&&/^\((?:saute|sauter)\b[^()]*\)\.?$/i.test(para[0]);h+=skip?`<p class="at-skip">${para[0]}</p>`:`<p class="mt-3 leading-relaxed text-stone-700">${para.join('<br>')}</p>`;para=[]}};
   const endList=()=>{if(list){h+='</ul>';list=false}};
@@ -951,7 +966,7 @@ function mdLite(t,copy){
     if(l.startsWith('- ')){flush();if(!list){h+='<ul class="mt-2 list-disc space-y-1.5 pl-5 text-stone-700 marker:text-orange-500">';list=true}h+=`<li class="leading-relaxed">${inline(l.slice(2))}</li>`;return}
     endList();para.push(inline(l));if(copy)flush();
   });
-  flush();endList();return h;
+  flush();endList();return figs.length||h.includes('§SVW§')?svPut(h,figs):h;
 }
 function openRes(id,preview){
   const r=findRes(id);if(!r)return;
@@ -2262,7 +2277,7 @@ const freeQuota=()=>{const n=+store.get('aiFree',FREE_PER_DAY);return Number.isF
 function aiLeft(){if(REMOTE)return AI.rem?AI.rem.left:0;if(vipInfo())return Infinity;const u=store.get('aiUse',{});return Math.max(0,freeQuota()-(u.day===todayKey()?u.n:0))}
 /* La réponse de l'IA est normalisée avant l'affichage : titres « # » en « ## », puces « * » en « - ». */
 const aiNorm=t=>String(t).replace(/\r/g,'').split('\n').map(l=>l.replace(/^\s{0,3}#{1,6}\s+/,'## ').replace(/^\s*[*•]\s+/,'- ')).join('\n');
-const aiPlain=t=>aiNorm(t).replace(/__(.+?)__/g,'$1'); /* texte copié : sans les marques de soulignement */
+const aiPlain=t=>svStrip(aiNorm(t)).replace(/__(.+?)__/g,'$1').trim(); /* texte copié : sans les marques de soulignement */
 function quotaText(){
   if(REMOTE){
     if(!AI.rem)return R.me?'':'Connecte-toi pour utiliser le correcteur.';
@@ -2284,6 +2299,7 @@ function viewAtelier(){
     <h1 class="font-display text-2xl font-extrabold md:text-3xl">Atelier d'écriture</h1>
     <p class="mt-1 max-w-2xl text-sm text-stone-600">Apprends la méthode des examens, puis fais corriger ton travail.</p>
     <div class="mt-5 inline-flex rounded-full bg-stone-200/70 p-1" role="tablist" aria-label="Atelier">${[['methodes','Méthodes','book'],['ia','Correcteur IA','pen']].map(t=>`<button type="button" role="tab" data-act="atTab" data-v="${t[0]}" aria-selected="${W.tab===t[0]}" class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${W.tab===t[0]?'bg-white text-orange-800 shadow-sm':'text-stone-600 hover:text-stone-900'}">${I(t[2],'h-4 w-4')}${t[1]}</button>`).join('')}</div>
+    <div id="tvBar"></div>
     <div id="atBody" class="mt-6"></div></div>`;
   atRender();
 }
@@ -2295,6 +2311,7 @@ function atRender(){
     t.classList.toggle('text-stone-600',!on);
   });
   if(b.parentElement)b.parentElement.classList.toggle('at-ia',REMOTE&&W.tab==='ia'); /* téléphone : le titre de la page s'efface pour laisser la place à la discussion */
+  tvBarPaint(); /* interrupteur Professeur Vocal + emploi du temps */
   if(W.tab==='methodes')b.innerHTML=methodsHtml();
   else{b.innerHTML=aiHtml();aiInit()}
 }
@@ -3228,7 +3245,7 @@ async function aiRemote(p,opts){
     let r;
     arm(70000);
     try{
-      r=await fetch(FN_URL('corrector'),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE.key,Authorization:'Bearer '+t},body:JSON.stringify({action:'run',subject:p.subject,...(p.branch?{branch:p.branch}:{}),cls:p.cls,kind:p.kind,mode:p.mode,enonce:p.enonce,copie:p.copie,...(p.thread?{thread:p.thread,step:p.step||'libre',msg:p.msg||'',history:p.history||[]}:{}),...(images?{images}:{}),...(opts.msgImage?{msg_image:opts.msgImage}:{})}),signal:ctl.signal});
+      r=await fetch(FN_URL('corrector'),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE.key,Authorization:'Bearer '+t},body:JSON.stringify({action:'run',subject:p.subject,...(p.branch?{branch:p.branch}:{}),cls:p.cls,kind:p.kind,mode:p.mode,enonce:p.enonce,copie:p.copie,...(p.thread?{thread:p.thread,step:p.step||'libre',msg:p.msg||'',history:p.history||[]}:{}),...(images?{images}:{}),...(opts.msgImage?{msg_image:opts.msgImage}:{}),...(p.teacher_mode===true?{teacher_mode:true}:{})}),signal:ctl.signal});
     }catch(e){throw err(e&&e.name==='AbortError'?stopped():'network')}
     if(!r.ok||!/ndjson/.test(r.headers.get('Content-Type')||'')){
       const j=await r.json().catch(()=>({}));
@@ -3477,6 +3494,7 @@ function aiOpenR(mob){
 async function aiExec(kind){
   const s=AI.sent,pd=kind==='follow'?AI.pend:null;
   if(AI.busy||!s||(kind==='follow'&&!pd))return;
+  ttsStop(); /* la voix du Prof s'arrête dès qu'une nouvelle demande part */
   AI.busy=true;AI.out='';AI.note='';AI.err='';AI.code='';AI.exhausted=false;AI.partial=false;AI.retry=false;AI.refunded=false;AI.ctl=new AbortController();
   const before=AI.rem?AI.rem.left:null;let failed=false,meta=null;
   const fs=aiFeedSnap();
@@ -3486,6 +3504,7 @@ async function aiExec(kind){
   if(s.imgData)opts.imgData=s.imgData;else if(s.files.length)opts.images=s.files;
   if(kind==='follow'&&pd.img)opts.msgImage=pd.img; /* photo jointe à ce suivi (déjà réduite) */
   const p={subject:s.subject,branch:s.branch||'',cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie};
+  if(TV.on)p.teacher_mode=true; /* Professeur Vocal : le serveur conduit un cours interactif */
   if(kind==='follow'){p.thread=s.thread;p.step=pd.step||'libre';p.msg=aiMsgOut(pd);p.history=aiHistory()}
   try{
     const r=await aiRemote(p,opts);
@@ -3498,6 +3517,7 @@ async function aiExec(kind){
       AI.fu=r.follow&&typeof r.follow.used==='number'?r.follow.used:AI.fu+1;
       AI.pend=null;
     }
+    tvAfterReply();
     if(r.follow&&r.follow.max)AI.fuMax=r.follow.max;
     if(AI.rem&&typeof r.left==='number')AI.rem.left=r.left;
     AI.out='';
@@ -3661,7 +3681,7 @@ function aiChatHtml(){
 }
 function aiTurnHtml(x,i){
   if(x.r==='u')return `<div class="at-me">${x.img?`<img class="at-photo" src="${x.img}" alt="Photo envoyée">`:x.photo?`<span class="at-photo-ph">${I('camera','h-4 w-4')}Photo envoyée</span>${x.label||x.msg?'<br>':''}`:''}${x.label?`<strong>${esc(x.label)}</strong>${x.msg?'<br>':''}`:''}${esc(x.msg||'')}</div>`;
-  return `<article class="at-bot rd${aiCopyCls(x.st)}">${mdLite(aiNorm(x.t),!!aiCopyCls(x.st))}${x.stopped?`<p class="at-note mt-3">Réponse arrêtée : elle peut être incomplète.</p>`:''}${x.cut?`<p class="at-note mt-3">La réponse a été coupée : demande la suite avec une étape (par exemple seulement l'introduction).</p>`:''}<div class="at-bot-tools"><button type="button" data-act="aiCopy" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I('copy','h-4 w-4')}Copier</button></div></article>`;
+  return `<article class="at-bot rd${aiCopyCls(x.st)}">${mdLite(aiNorm(x.t),!!aiCopyCls(x.st))}${x.stopped?`<p class="at-note mt-3">Réponse arrêtée : elle peut être incomplète.</p>`:''}${x.cut?`<p class="at-note mt-3">La réponse a été coupée : demande la suite avec une étape (par exemple seulement l'introduction).</p>`:''}<div class="at-bot-tools"><button type="button" data-act="aiCopy" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I('copy','h-4 w-4')}Copier</button>${ttsBox(i)}</div></article>`;
 }
 function aiLivePaint(){
   const el=$('#aiLive');if(!el)return;
@@ -3698,14 +3718,14 @@ function aiComposePaint(){
   }
   const off=AI.busy,unl=aiUnl(),left=AI.fuMax-AI.fu;
   el.innerHTML=`<div class="at-compose">
-    <div class="at-steps" role="group" aria-label="Étapes proposées">${stepList().map(x=>`<button type="button" class="chip" data-act="aiStep" data-v="${x[0]}" aria-pressed="${AI.armed===x[0]}" ${off?'disabled':''}>${esc(x[1])}</button>`).join('')}</div>
+    <div class="at-steps" role="group" aria-label="Étapes proposées">${stepList().map(x=>`<button type="button" class="chip" data-act="aiStep" data-v="${x[0]}" aria-pressed="${AI.armed===x[0]}" ${off?'disabled':''}>${esc(x[1])}</button>`).join('')}${tvChip()}</div>
     ${AI.armed?`<p class="at-hint" style="margin:0 0 .45rem"><strong>${esc(stepName(AI.armed))}</strong> : ${esc(stepAsk(AI.armed))} <button type="button" data-act="aiDisarm" class="font-semibold underline">Annuler</button></p>`:''}
     ${aiCamOn()&&AI.cam?`<div class="at-thumb"><img src="${AI.cam.url}" alt="Photo jointe"><button type="button" data-act="aiCamClear" aria-label="Retirer la photo" ${off?'disabled':''}>${I('x','h-4 w-4')}</button></div>`:''}
     <form id="aiChatForm" class="at-form" novalidate>
       ${aiCamOn()?`<input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true"><button type="button" class="at-plus" data-act="aiPlus" aria-label="Ajouter une photo" aria-haspopup="dialog" ${off?'disabled':''}>${I('plus','h-5 w-5')}</button>`:''}
       <label for="aiMsgIn" class="sr-only">Ta question</label>
       <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" class="field at-ta" placeholder="${esc(AI.armed?(isPhone()?'Écris ici…':stepAsk(AI.armed)):(isPhone()?'Pose ta question…':'Pose ta question sur ce sujet…'))}" ${off?'disabled':''}></textarea>
-      <button type="submit" class="at-send" aria-label="Envoyer" ${off?'disabled':''}>${I('send','h-5 w-5')}</button>
+      ${tvMicBtn(off)}<button type="submit" class="at-send" aria-label="Envoyer" ${off?'disabled':''}>${I('send','h-5 w-5')}</button>
     </form>
     <p id="aiLen" class="at-hint" aria-live="polite" hidden></p>
     <p id="aiChatMsg" role="alert" class="at-hint font-semibold text-red-700" hidden></p>
@@ -3890,6 +3910,7 @@ function aiStartComposeHtml(){
   const off=AI.busy,ok=AI.state==='ready',im=AI.lim&&AI.lim.images,st2=AT_STAGE2();
   const chips=MODES_R.map(m=>`<button type="button" class="chip" data-act="aiMode" data-v="${m[0]}" aria-pressed="${AI.mode===m[0]}">${m[1]}</button>`);
   if(st2){chips.push(`<button type="button" class="chip" data-act="aiStageBack">‹ Modifier le sujet</button>`);if(AI.photos.length)chips.push(`<button type="button" class="chip" data-act="aiAllPhotos">Tout est sur mes photos</button>`)}
+  chips.push(tvChip());
   const ph=st2?'Colle ta copie…':AI.mode==='correct'?'Écris ou colle le sujet…':'Écris ton sujet…';
   return `<div class="at-compose">
     <div class="at-steps" role="group" aria-label="Que veux-tu faire ?">${chips.join('')}</div>
@@ -3898,7 +3919,7 @@ function aiStartComposeHtml(){
       <input id="aiCamIn" data-in="aiCamIn" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true"><input id="aiGalIn" data-in="aiCamIn" type="file" accept="image/*" multiple class="sr-only" tabindex="-1" aria-hidden="true"><button type="button" class="at-plus" data-act="aiPlus" aria-label="Ajouter une photo" aria-haspopup="dialog" ${off||!im?'disabled':''}>${I('plus','h-5 w-5')}</button>
       <label for="aiMsgIn" class="sr-only">${st2?'Ta copie':'Ton sujet'}</label>
       <textarea id="aiMsgIn" data-in="aiMsgIn" rows="1" class="field at-ta" placeholder="${ph}" ${off?'disabled':''}></textarea>
-      <button type="submit" class="at-send" aria-label="Envoyer" ${off||!ok?'disabled':''}>${I('send','h-5 w-5')}</button>
+      ${tvMicBtn(off)}<button type="submit" class="at-send" aria-label="Envoyer" ${off||!ok?'disabled':''}>${I('send','h-5 w-5')}</button>
     </form>
     <p id="aiLen" class="at-hint" aria-live="polite" hidden></p>
     <p id="aiChatMsg" role="alert" class="at-hint font-semibold text-red-700" hidden></p></div>`;
@@ -4514,6 +4535,433 @@ async function supResolve(id,done){
   delete SUPA.busy[id];
   supBadgeUpdate();if(current==='admin'&&A.tab==='support')adminRender();
 }
+/* =====================================================================
+   Ronde 18 : schémas SVG sûrs · Professeur Vocal · Emploi du temps et réveil d'étude
+   ===================================================================== */
+Object.assign(IC,{
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/>',
+  vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+  zoom:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>'
+});
+function dlBlob(b,name){
+  const u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+
+/* ---------- 1. Schémas : [SVG]…[/SVG] ou ```svg, nettoyés avec une liste blanche (aucun script, aucun événement) ---------- */
+const SV={map:{},zw:0};
+const SV_LEAF=new Set(['line','polyline','polygon','rect','circle','ellipse','path']);
+const SV_BOX=new Set(['svg','g','defs','pattern','marker','text','tspan']);
+const SV_ATTR=new Set(['x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','width','height','points','d','transform','fill','stroke','stroke-width','stroke-dasharray','stroke-dashoffset','stroke-linecap','stroke-linejoin','stroke-opacity','fill-opacity','fill-rule','opacity','font-size','font-family','font-weight','font-style','text-anchor','dominant-baseline','text-decoration','letter-spacing','dx','dy','rotate','id','viewbox','preserveaspectratio','patternunits','patterncontentunits','patterntransform','markerwidth','markerheight','refx','refy','orient','markerunits','marker-start','marker-mid','marker-end','data-grid']);
+const SV_CAN={viewbox:'viewBox',preserveaspectratio:'preserveAspectRatio',patternunits:'patternUnits',patterncontentunits:'patternContentUnits',patterntransform:'patternTransform',markerwidth:'markerWidth',markerheight:'markerHeight',refx:'refX',refy:'refY',markerunits:'markerUnits'};
+const SV_STYLE='width:100%;height:auto;display:block;';
+const svDecode=s=>String(s).replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(m,e)=>{
+  e=e.toLowerCase();
+  if(e==='amp')return'&';if(e==='lt')return'<';if(e==='gt')return'>';if(e==='quot')return'"';if(e==='apos')return"'";if(e==='nbsp')return' ';
+  const n=e[1]==='x'?parseInt(e.slice(2),16):parseInt(e.slice(1),10);
+  return n>=32&&n<=0x10ffff&&!(n>=0xd800&&n<=0xdfff)?String.fromCodePoint(n):'';
+});
+const svAttrStr=o=>Object.keys(o).map(k=>` ${k}="${esc(o[k])}"`).join('');
+/* Attributs : seuls ceux de la liste, valeurs de caractères sûrs (ni « : » ni « / » ni « ; »), « url(#id) » seulement vers un identifiant du même schéma */
+function svAttrs(s,ns){
+  const o={},re=/([a-zA-Z_][\w:.-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>=`]+)))?/g;let m;
+  while((m=re.exec(s))){
+    const k=m[1].toLowerCase(),c=SV_CAN[k]||k;
+    if(!SV_ATTR.has(k)||(c in o))continue;
+    let v=m[2]!==undefined?m[2]:m[3]!==undefined?m[3]:m[4];
+    if(v===undefined)continue;
+    v=svDecode(v).trim();
+    if(v.length>(k==='d'||k==='points'?8000:200))continue;
+    if(/url\s*\(/i.test(v)){if(!/^url\(#[A-Za-z][\w-]*\)$/.test(v))continue;v='url(#'+ns+'-'+v.slice(5)}
+    else if(!/^[\w\s.,#%()+°'-]*$/.test(v))continue;
+    if(k==='id'){if(!/^[A-Za-z][\w-]{0,39}$/.test(v))continue;v=ns+'-'+v}
+    o[c]=v;
+  }
+  return o;
+}
+/* Nettoyage d'un schéma : retourne {svg,w,h,grid} ou null. base : attributs de la balise [SVG …] */
+function svClean(src,ns,base){
+  src=String(src).replace(/<!--[\s\S]*?-->/g,'').replace(/<\?[\s\S]*?\?>/g,'').replace(/<!\[CDATA\[|\]\]>/g,'');
+  if(src.length>60000)return null;
+  const root=Object.assign({},base),st=[];let out='',nodes=0,sawRoot=false,m;
+  const re=/<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>|([^<]+)|</g;
+  while((m=re.exec(src))){
+    if(m[2]===undefined){
+      if(m[4]!==undefined&&st.length&&/^(text|tspan)$/.test(st[st.length-1].s))out+=esc(svDecode(m[4])); /* du texte seulement dans <text> et <tspan> */
+      continue;
+    }
+    const cl=m[1]==='/',nm=m[2].toLowerCase(),self=/\/\s*$/.test(m[3]);
+    if(/^(script|style|foreignobject|iframe|object|embed|title|desc|metadata)$/.test(nm)){ /* balise et contenu supprimés */
+      if(!cl&&!self){const e=new RegExp('</'+nm+'\\s*>','ig');e.lastIndex=re.lastIndex;const k=e.exec(src);re.lastIndex=k?k.index+k[0].length:src.length}
+      continue;
+    }
+    if(cl){
+      if(SV_BOX.has(nm)){
+        let k=-1;for(let i=st.length-1;i>=0;i--)if(st[i].s===nm){k=i;break}
+        if(k>=0)while(st.length>k){const e=st.pop();if(e.o)out+='</'+e.o+'>'}
+      }
+      continue;
+    }
+    if(!SV_LEAF.has(nm)&&!SV_BOX.has(nm))continue; /* image, use, a, animate… : ignorés */
+    if(++nodes>700)return null;
+    const at=svAttrs(m[3],ns);
+    if(SV_LEAF.has(nm)){out+='<'+nm+svAttrStr(at)+'/>';continue}
+    if(nm==='svg'&&!sawRoot&&!st.length){sawRoot=true;Object.assign(root,at);if(!self)st.push({s:'svg',o:''});continue}
+    if(st.length>16)return null;
+    if(nm==='svg'){delete at.viewBox;delete at.width;delete at.height;delete at.x;delete at.y;delete at.preserveAspectRatio}
+    const tag=nm==='svg'?'g':nm;
+    out+='<'+tag+svAttrStr(at)+'>';
+    if(self)out+='</'+tag+'>';else st.push({s:nm,o:tag});
+  }
+  while(st.length){const e=st.pop();if(e.o)out+='</'+e.o+'>'}
+  if(!out.trim())return null;
+  let vb=String(root.viewBox||'').trim().split(/[\s,]+/).map(Number);
+  if(vb.length!==4||vb.some(n=>!isFinite(n))||vb[2]<=0||vb[3]<=0||vb[2]>4000||vb[3]>4000)vb=[0,0,600,360]; /* viewBox imposé s'il manque */
+  const grid=String(root['data-grid']||'').toLowerCase()==='millimetre'; /* papier millimétré : seulement sur demande (Géographie) */
+  const box=`x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}"`;
+  const bg=`<rect ${box} fill="#ffffff"/>`; /* fond blanc pur sinon */
+  const mm=grid?`<defs><pattern id="${ns}-mm" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M4 0V20M8 0V20M12 0V20M16 0V20M0 4H20M0 8H20M0 12H20M0 16H20" fill="none" stroke="#fed7aa" stroke-width="0.4"/><path d="M0 0V20M0 0H20" fill="none" stroke="#fdba74" stroke-width="0.9"/></pattern></defs><rect ${box} fill="url(#${ns}-mm)"/>`:'';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schéma" font-family="Arial, Helvetica, sans-serif" style="${SV_STYLE}"${grid?' data-grid="millimetre"':''}>${bg}${mm}${out}</svg>`;
+  return {svg,w:vb[2],h:vb[3],grid};
+}
+const svHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+/* Sort les blocs de schéma du texte (remplacés par un repère) ; un bloc encore ouvert (réponse en cours d'écriture ou coupée) devient « en cours de tracé » */
+function svPull(t,figs){
+  const put=(a,b)=>{figs.push({a:a||'',b:b});return '\n\n§SV'+(figs.length-1)+'§\n\n'};
+  return String(t)
+    .replace(/\[SVG((?:\s[^\]]*)?)\]([\s\S]*?)\[\/SVG\]/gi,(m,a,b)=>put(a,b))
+    .replace(/```svg[^\n]*\n([\s\S]*?)```/gi,(m,b)=>put('',b))
+    .replace(/\[SVG(?:\s[^\]]*)?\][\s\S]*$|\[SVG[^\]]*$|```svg[\s\S]*$/i,'\n\n§SVW§\n\n');
+}
+function svStrip(t,rep){
+  rep=rep||'';
+  return String(t).replace(/\[SVG(?:\s[^\]]*)?\][\s\S]*?\[\/SVG\]/gi,rep).replace(/```svg[^\n]*\n[\s\S]*?```/gi,rep).replace(/\[SVG(?:\s[^\]]*)?\][\s\S]*$|\[SVG[^\]]*$|```svg[\s\S]*$/i,rep).replace(/\n{3,}/g,'\n\n');
+}
+const svWait=()=>`<div class="at-note mt-3" style="border:1.5px dashed #fdba74;border-radius:12px;padding:12px;background:#fffbf5">${AI&&AI.busy?'✏️ Schéma en cours de tracé…':'Schéma incomplet : la réponse a été coupée. Redemande-le au Prof.'}</div>`;
+function svFig(f){
+  const ns='sv'+svHash(f.a+'|'+f.b),r=svClean(f.b,ns,svAttrs(f.a,ns));
+  if(!r)return '<p class="at-note mt-3">Ce schéma n\'a pas pu être affiché.</p>';
+  SV.map[ns]=r.svg;
+  return `<figure class="sv-fig" style="margin:12px 0"><div class="sv-frame" style="width:100%; max-width:100%; background:#ffffff; border:1.5px solid #ea580c; border-radius:12px; padding:10px; margin:12px 0; box-sizing:border-box; overflow:hidden;">${r.svg}</div><div class="sv-tools"><button type="button" data-act="svZoom" data-id="${ns}" class="${BTN_O} !py-1.5 text-sm">${I('zoom','h-4 w-4')}Agrandir</button><button type="button" data-act="svPng" data-id="${ns}" class="${BTN_O} !py-1.5 text-sm">${I('download','h-4 w-4')}Télécharger le schéma (PNG)</button></div></figure>`;
+}
+const svPut=(h,figs)=>h.replace(/<p class="[^"]*">§SV(W|\d+)§<\/p>/g,(m,k)=>k==='W'?svWait():(figs[+k]?svFig(figs[+k]):''));
+function svZoomOpen(id){
+  const svg=SV.map[id];if(!svg)return;
+  openModal(modalHead('Schéma','Fais défiler, ou zoome avec + et −')+`<div class="px-4 py-4" style="${safeBottom}"><div class="mb-3 flex flex-wrap items-center gap-2"><button type="button" data-act="svScale" data-v="-1" class="${BTN_O} !px-4 !py-1.5 text-sm" aria-label="Réduire">−</button><span id="svPct" class="min-w-[3.5rem] text-center text-sm font-bold"></span><button type="button" data-act="svScale" data-v="1" class="${BTN_O} !px-4 !py-1.5 text-sm" aria-label="Agrandir">+</button><button type="button" data-act="svPng" data-id="${esc(id)}" class="${BTN_O} !py-1.5 text-sm">${I('download','h-4 w-4')}PNG</button></div><div id="svBigBox" style="overflow:auto;max-width:100%;max-height:68vh;border:1.5px solid #ea580c;border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch"><div id="svBig" style="padding:10px;box-sizing:border-box">${svg}</div></div></div>`);
+  const bx=$('#svBigBox');SV.zw=isPhone()?Math.max(720,(bx?bx.clientWidth:0)):(bx?bx.clientWidth:900);svScale(0);
+}
+function svScale(d){
+  const b=$('#svBig'),bx=$('#svBigBox');if(!b||!bx)return;
+  const base=Math.max(1,bx.clientWidth);
+  if(d)SV.zw=Math.max(base*.8,Math.min(base*5,SV.zw*(d>0?1.25:.8)));
+  b.style.width=Math.round(SV.zw)+'px';
+  const p=$('#svPct');if(p)p.textContent=Math.round(SV.zw/base*100)+' %';
+}
+function svPngSave(id){
+  const svg=SV.map[id];if(!svg){toast('Schéma introuvable.');return}
+  const m=/viewBox="([^"]+)"/.exec(svg),v=(m?m[1]:'0 0 600 360').split(/\s+/).map(Number),sc=Math.min(3,Math.max(1.5,1800/(v[2]||600))),W=Math.round(v[2]*sc),H=Math.round(v[3]*sc);
+  const x=svg.replace(` style="${SV_STYLE}"`,` width="${W}" height="${H}"`),img=new Image();
+  img.onload=()=>{
+    try{
+      const c=document.createElement('canvas');c.width=W;c.height=H;
+      const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);
+      const d=new Date(),p=n=>String(n).padStart(2,'0');
+      c.toBlob(b=>{if(b)dlBlob(b,`schema-examci-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.png`);else toast('Le schéma n\'a pas pu être converti en image.')},'image/png');
+    }catch(e){toast('Le schéma n\'a pas pu être converti en image.')}
+  };
+  img.onerror=()=>toast('Le schéma n\'a pas pu être converti en image.');
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
+}
+
+/* ---------- 2. Professeur Vocal : lecture à voix haute (synthèse vocale du navigateur) et dictée (micro) ---------- */
+const TTS={q:[],i:0,turn:-1,st:'idle',gen:0,rate:[0.9,1,1.2].includes(+store.get('ttsRate',1))?+store.get('ttsRate',1):1};
+const TV={on:!!store.get('teacher',false)};
+const ttsOK=()=>typeof window!=='undefined'&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+function ttsClean(t){
+  let s=svStrip(aiNorm(t),'\n(Un schéma est affiché à l\'écran.)\n').replace(/\r/g,'');
+  s=s.split('\n').map(l=>l.replace(/^\s*(?:##\s+|-\s+)/,'').replace(/\*\*|__|`/g,'').trim())
+    .filter(l=>l&&!/^\((?:saute|sauter)\b[^()]*\)\.?$/i.test(l))
+    .map(l=>/[.!?…:;]$/.test(l)?l:l+'.').join(' ');
+  return s.replace(/\p{Extended_Pictographic}/gu,'').replace(/\bTle\b/g,'Terminale').replace(/\b3ème\b/g,'troisième').replace(/\s{2,}/g,' ').trim();
+}
+function ttsChunks(s){
+  const out=[];let cur='';
+  (s.match(/(?:[^.!?…]|\.(?=\d))+[.!?…]*\s*/g)||[s]).forEach(p=>{
+    if(cur&&(cur+p).length>170){out.push(cur.trim());cur=''}
+    cur+=p;
+    while(cur.length>230){const a=cur.lastIndexOf(',',200),b=a>60?a:cur.lastIndexOf(' ',200),j=b>0?b+1:200;out.push(cur.slice(0,j).trim());cur=cur.slice(j)}
+  });
+  if(cur.trim())out.push(cur.trim());
+  return out.filter(x=>/[\p{L}\p{N}]/u.test(x));
+}
+function ttsVoice(){try{const v=speechSynthesis.getVoices();return v.find(x=>/^fr[-_]FR$/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null}catch(e){return null}}
+function ttsNext(){
+  const g=TTS.gen,q=TTS.q;
+  if(TTS.st!=='play')return;
+  if(TTS.i>=q.length){TTS.st='idle';TTS.turn=-1;ttsUi();return}
+  const u=new SpeechSynthesisUtterance(q[TTS.i]);u.lang='fr-FR';u.rate=TTS.rate;
+  const v=ttsVoice();if(v)u.voice=v;
+  u.onend=()=>{if(g!==TTS.gen)return;TTS.i++;ttsNext()};
+  u.onerror=ev=>{if(g!==TTS.gen)return;if(ev&&(ev.error==='canceled'||ev.error==='interrupted'))return;TTS.i++;ttsNext()};
+  try{speechSynthesis.speak(u)}catch(e){TTS.st='idle';ttsUi()}
+}
+function ttsSpeak(text,turn){
+  if(!ttsOK())return false;
+  const parts=ttsChunks(ttsClean(text));if(!parts.length)return false;
+  ttsStop();
+  TTS.q=parts;TTS.i=0;TTS.turn=turn;TTS.st='play';ttsUi();
+  const g=TTS.gen;setTimeout(()=>{if(g===TTS.gen)ttsNext()},90); /* petit délai après cancel() : Chrome perd sinon le début */
+  return true;
+}
+function ttsPause(){if(TTS.st!=='play')return;TTS.gen++;try{speechSynthesis.cancel()}catch(e){}TTS.st='pause';ttsUi()} /* pause sûre sur tous les téléphones : reprise au début de la phrase en cours */
+function ttsResume(){if(TTS.st!=='pause')return;TTS.st='play';ttsUi();const g=TTS.gen;setTimeout(()=>{if(g===TTS.gen)ttsNext()},60)}
+function ttsStop(){TTS.gen++;try{if(ttsOK())speechSynthesis.cancel()}catch(e){}TTS.st='idle';TTS.turn=-1;TTS.q=[];TTS.i=0;ttsUi()}
+function ttsBox(i){
+  if(!ttsOK())return '';
+  const st=TTS.turn===i?TTS.st:'idle';
+  const b=(a,ic,tx)=>`<button type="button" data-act="${a}" data-i="${i}" class="${BTN_O} !py-1.5 text-sm">${I(ic,'h-4 w-4')}${tx}</button>`;
+  return `<span class="tts-box" data-tts="${i}">${st==='play'?b('ttsPause','pause','Pause'):b('ttsPlay','vol',st==='pause'?'Reprendre':'Écouter')}${st!=='idle'?b('ttsStop','stop','Arrêter'):''}</span>`;
+}
+function ttsUi(){if(typeof document==='undefined')return;$$('.tts-box').forEach(e=>{e.outerHTML=ttsBox(+e.dataset.tts)})}
+function tvAfterReply(){ /* réponse reçue : en mode Prof, elle est lue toute seule */
+  if(!TV.on||!ttsOK())return;
+  const i=AI.turns.length-1,x=AI.turns[i];
+  if(x&&x.r==='a')setTimeout(()=>{ttsSpeak(x.t,i)},150);
+}
+/* Dictée : « Parler au Prof » */
+const SR=typeof window!=='undefined'?(window.SpeechRecognition||window.webkitSpeechRecognition):null;
+const MIC={rec:null,on:false,base:''};
+const tvMicBtn=off=>SR?`<button type="button" class="at-plus tv-mic${MIC.on?' on':''}" data-act="tvMic" title="Parler au Prof" aria-label="Parler au Prof" aria-pressed="${MIC.on}" ${off?'disabled':''}>${I('mic','h-5 w-5')}</button>`:'';
+const tvChip=()=>REMOTE?`<button type="button" class="chip" data-act="tvToggle" aria-pressed="${TV.on}" title="Mode Professeur Vocal : cours interactif lu à voix haute">🎓 Prof vocal</button>`:'';
+function micPaint(){$$('[data-act=tvMic]').forEach(b=>{b.classList.toggle('on',MIC.on);b.setAttribute('aria-pressed',MIC.on)})}
+function micToggle(){
+  if(!SR){toast('La dictée vocale marche avec Chrome. Écris ta question à la place.');return}
+  if(MIC.on){try{MIC.rec.stop()}catch(e){}return}
+  const ta=$('#aiMsgIn');if(!ta||ta.disabled)return;
+  ttsStop();
+  let r;try{r=new SR()}catch(e){toast('La dictée vocale n\'est pas disponible ici.');return}
+  r.lang='fr-FR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  MIC.base=ta.value?ta.value.replace(/\s+$/,'')+' ':'';
+  r.onresult=ev=>{
+    let f='',t='';
+    for(let i=0;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)f+=x[0].transcript;else t+=x[0].transcript}
+    const el=$('#aiMsgIn');
+    if(el){el.value=(MIC.base+f+t).replace(/\s+$/,'');el.dispatchEvent(new Event('input',{bubbles:true}))}
+  };
+  r.onerror=ev=>{const c=ev&&ev.error;toast(c==='not-allowed'||c==='service-not-allowed'?'Micro bloqué : autorise-le pour ExamCI dans les réglages du site (cadenas), puis réessaie.':c==='no-speech'?'Je n\'ai rien entendu. Réessaie en parlant plus près.':c==='network'?'La dictée vocale a besoin d\'Internet.':c==='aborted'?'':'La dictée vocale s\'est arrêtée.')};
+  r.onend=()=>{MIC.on=false;MIC.rec=null;micPaint();const el=$('#aiMsgIn');if(el&&!el.disabled)try{el.focus({preventScroll:true})}catch(e){}};
+  try{r.start();MIC.rec=r;MIC.on=true;micPaint()}catch(e){toast('Le micro n\'a pas pu démarrer.')}
+}
+function tvBarHtml(){
+  if(!REMOTE||W.tab!=='ia')return '';
+  const rates=[0.9,1,1.2];
+  return `<div class="tv-bar"><div class="tv-row"><button type="button" role="switch" aria-checked="${TV.on}" aria-label="Mode Professeur Vocal" data-act="tvToggle" class="tv-sw${TV.on?' on':''}"><span class="tv-knob"></span></button><div class="min-w-0 flex-1"><p class="text-sm font-bold">Mode Professeur Vocal (Cours interactif)</p><p class="text-xs leading-snug text-stone-600">Le Prof t'explique pas à pas, te pose un exercice, puis lit ses réponses à voix haute.</p></div></div><div class="tv-row2">${ttsOK()?`<span class="text-xs font-semibold text-stone-600">Lecture</span><span class="tv-rate" role="group" aria-label="Vitesse de lecture">${rates.map(r=>`<button type="button" data-act="tvRate" data-v="${r}" aria-pressed="${TTS.rate===r}">${r.toFixed(1).replace('.',',')}×</button>`).join('')}</span>`:''}<button type="button" data-act="ttOpen" class="${BTN_O} !py-1.5 text-sm">${I('cal','h-4 w-4')}Mon emploi du temps</button></div></div>`;
+}
+function tvBarPaint(){const e=$('#tvBar');if(e)e.innerHTML=tvBarHtml()}
+function tvToggle(){
+  TV.on=!TV.on;store.set('teacher',TV.on);
+  $$('[data-act=tvToggle]').forEach(b=>{b.setAttribute(b.getAttribute('role')==='switch'?'aria-checked':'aria-pressed',TV.on);b.classList.toggle('on',TV.on)});
+  if(TV.on){toast('Mode Prof activé : les réponses sont lues à voix haute.');ttsSpeak('Mode professeur activé.',-1)}
+  else{ttsStop();toast('Mode Prof désactivé.')}
+}
+
+/* ---------- 3. Mon emploi du temps et réveil d'étude ---------- */
+const TT_D=[['Lundi',1],['Mardi',2],['Mercredi',3],['Jeudi',4],['Vendredi',5],['Samedi',6],['Dimanche',0]];
+const TT_M=[30,45,60,90,120];
+const ALARM={timer:0,s:null,n:0};
+function ttLoad(){
+  const o=store.get('tt',null),slots=o&&Array.isArray(o.slots)?o.slots:[];
+  return {on:!!(o&&o.on),slots:slots.filter(s=>s&&typeof s.id==='string'&&s.d>=0&&s.d<=6&&/^\d\d:\d\d$/.test(s.t)&&s.m>=10&&s.m<=300&&SUBJECTS.includes(s.s)).slice(0,40)};
+}
+const ttSave=o=>store.set('tt',o);
+const ttMin=t=>{const p=t.split(':');return (+p[0])*60+(+p[1])};
+const ttDay=d=>(TT_D.find(x=>x[1]===d)||['',d])[0];
+let AC=null;
+function ttAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+if(typeof document!=='undefined')['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,ttAudio,{once:true,passive:true})); /* le navigateur n'autorise le son qu'après un premier toucher */
+function ttBeep(){
+  if(AC&&AC.state==='running'){
+    const t=AC.currentTime;
+    for(let k=0;k<4;k++){const o=AC.createOscillator(),g=AC.createGain(),a=t+k*.36;o.type='sine';o.frequency.value=k%2?660:880;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.4,a+.03);g.gain.linearRampToValueAtTime(0,a+.3);o.connect(g);g.connect(AC.destination);o.start(a);o.stop(a+.32)}
+  }
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
+}
+function ttNotify(s){
+  if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+  const t=`C'est l'heure de ta séance de ${s.s} !`,o={body:`${s.c?s.c+' · ':''}${s.m} min. Touche pour démarrer avec le Prof IA.`,icon:'icon-192.png',tag:'examci-'+s.id,requireInteraction:true,vibrate:[300,150,300]};
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{try{new Notification(t,o)}catch(e){}});return}
+    new Notification(t,o);
+  }catch(e){}
+}
+function ttStopRing(){
+  clearInterval(ALARM.timer);ALARM.timer=0;
+  const e=document.getElementById('ttAlarm');if(e)e.remove();
+  document.body.classList.remove('lock-alarm');
+  try{if(ALARM.s&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications({tag:'examci-'+ALARM.s.id}).then(l=>l.forEach(n=>n.close()))).catch(()=>{})}catch(e){}
+}
+function ttRing(s){
+  if(document.getElementById('ttAlarm'))return;
+  ALARM.s=s;ALARM.n=0;ttsStop();ttNotify(s);
+  const el=document.createElement('div');el.id='ttAlarm';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Réveil d\'étude');
+  el.style.cssText='position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#ea580c 0%,#c2410c 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;overflow:auto';
+  const btn='width:100%;max-width:22rem;border-radius:9999px;padding:14px 20px;font-weight:800;font-size:1rem;';
+  el.innerHTML=`<span style="display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18)">${I('bell','h-12 w-12')}</span><h2 style="font-family:var(--font-display,inherit);font-size:1.6rem;font-weight:800;line-height:1.25;max-width:22rem">🔔 C'est l'heure de ta séance de ${esc(s.s)} !</h2><p style="opacity:.92">${esc(ttDay(s.d))} ${esc(s.t)} · ${s.m} min${s.c?' · '+esc(s.c):''}</p><button type="button" data-act="ttStart" style="${btn}background:#fff;color:#c2410c">Démarrer ma séance avec le Prof IA</button><button type="button" data-act="ttSnooze" style="${btn}border:2px solid #fff;color:#fff;background:transparent">Reporter 10 min</button><button type="button" data-act="ttDismiss" style="color:#ffedd5;text-decoration:underline;font-size:.9rem;padding:6px">Ignorer cette séance</button>`;
+  document.body.appendChild(el);
+  ttBeep();ALARM.timer=setInterval(()=>{if(++ALARM.n>14){clearInterval(ALARM.timer);ALARM.timer=0;return}ttBeep()},4000);
+}
+function ttTick(){
+  if(document.getElementById('ttAlarm'))return;
+  const o=ttLoad();if(!o.on||!o.slots.length)return;
+  const now=new Date(),mins=now.getHours()*60+now.getMinutes(),key=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
+  let fired=store.get('ttFired',{}),snooze=store.get('ttSnooze',{});
+  if(!fired||typeof fired!=='object')fired={};if(!snooze||typeof snooze!=='object')snooze={};
+  for(const s of o.slots){
+    const sn=snooze[s.id];
+    if(sn){if(Date.now()>=sn){delete snooze[s.id];store.set('ttSnooze',snooze);ttRing(s);return}continue}
+    const st=ttMin(s.t);
+    if(s.d===now.getDay()&&mins>=st&&mins<st+20&&!fired[s.id+'|'+key]){
+      Object.keys(fired).forEach(k=>{if(!k.endsWith('|'+key))delete fired[k]});
+      fired[s.id+'|'+key]=1;store.set('ttFired',fired);ttRing(s);return;
+    }
+  }
+}
+function tvWaitReady(cb,n){
+  if(AI.state==='ready'){cb();return}
+  if(AI.state==='login'){toast('Connecte-toi pour démarrer ta séance avec le Prof IA.');return}
+  if(AI.state==='off'||(n||0)>30){toast('Le Prof IA n\'est pas disponible pour le moment.');return}
+  setTimeout(()=>tvWaitReady(cb,(n||0)+1),300);
+}
+/* « Démarrer » : ouvre l'Atelier sur la matière prévue et envoie la demande d'ouverture en mode Prof */
+function tvStartSession(s){
+  if(!REMOTE){toast('Le Prof IA est disponible sur le site en ligne.');return}
+  closeModal();
+  if(AI.busy){toast('Appuie d\'abord sur « Arrêter ».');go('atelier');return}
+  TV.on=true;store.set('teacher',true);
+  W.tab='ia';
+  aiPhotoPurge();aiChatReset();
+  Object.assign(AI,{subject:s.s,branch:'',cls:SUBJECTS.includes(s.s)&&CLASSES.includes(s.c)?s.c:'',kind:'',mode:'study',enonce:'',copie:'',photos:[],out:'',note:'',err:'',exhausted:false,partial:false,retry:false,refunded:false});
+  AT.stage='enonce';AT.n0=0;AT.ctx=false;
+  go('atelier');
+  tvWaitReady(()=>{
+    if(AI.busy||AI.thread)return;
+    AI.subject=s.s;AI.branch='';AI.cls=CLASSES.includes(s.c)?s.c:'';AI.kind='';AI.mode='study';
+    AI.enonce=`Séance programmée de ${s.s}${s.c?' ('+s.c+')':''}, ${s.m} minutes. Annonce le programme de la séance d'aujourd'hui et démarre la première étape interactive.`;
+    AI.copie='';aiOpenR(false);
+  });
+}
+function ttIcs(){
+  const o=ttLoad();if(!o.slots.length){toast('Ajoute d\'abord un créneau.');return}
+  const BY=['SU','MO','TU','WE','TH','FR','SA'],p=n=>String(n).padStart(2,'0'),now=new Date(),esc2=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ExamCI//Reveil d etude//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Séances ExamCI'];
+  o.slots.forEach(s=>{
+    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());d.setDate(d.getDate()+((s.d-d.getDay()+7)%7));
+    const [h,mi]=s.t.split(':'),sum=esc2('Séance ExamCI : '+s.s+(s.c?' ('+s.c+')':''));
+    L.push('BEGIN:VEVENT','UID:'+s.id+'@examci','DTSTAMP:'+stamp,`DTSTART:${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${h}${mi}00`,'DURATION:PT'+s.m+'M','RRULE:FREQ=WEEKLY;BYDAY='+BY[s.d],'SUMMARY:'+sum,'DESCRIPTION:'+esc2('Ouvre ExamCI et démarre ta séance avec le Prof IA.'),
+      'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:'+sum,'END:VALARM','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+sum,'END:VALARM','END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  dlBlob(new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}),'emploi-du-temps-examci.ics');
+  toast('Fichier .ics prêt : ouvre-le pour l\'ajouter à ton Agenda, avec rappel.');
+}
+function ttListHtml(o){
+  if(!o.slots.length)return '<p class="rounded-2xl bg-stone-50 p-4 text-sm text-stone-600">Aucun créneau pour le moment. Ajoute tes séances de révision ci-dessous.</p>';
+  const ord=d=>(d+6)%7; /* lundi en premier */
+  return `<ul class="space-y-2">${o.slots.slice().sort((a,b)=>ord(a.d)-ord(b.d)||ttMin(a.t)-ttMin(b.t)).map(s=>`<li class="flex items-center gap-3 rounded-2xl border border-stone-200 bg-white px-3 py-2.5"><span class="grid h-10 w-10 flex-none place-items-center rounded-full bg-orange-50 text-xs font-extrabold text-orange-800">${esc(ttDay(s.d).slice(0,3))}</span><div class="min-w-0 flex-1"><p class="truncate text-sm font-bold">${esc(s.s)}${s.c?' · '+esc(s.c):''}</p><p class="text-xs text-stone-600">${esc(ttDay(s.d))} à ${esc(s.t)} · ${s.m} min</p></div><button type="button" data-act="ttDel" data-id="${esc(s.id)}" class="${BTN_O} !px-3 !py-1.5 text-sm" aria-label="Supprimer ce créneau">${I('trash','h-4 w-4')}</button></li>`).join('')}</ul>`;
+}
+function ttSwHtml(o){
+  const perm=typeof Notification!=='undefined'?Notification.permission:'unsupported';
+  return `<div class="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3"><button type="button" role="switch" aria-checked="${o.on}" aria-label="Réveil d'étude" data-act="ttOn" class="tv-sw${o.on?' on':''}"><span class="tv-knob"></span></button><div class="min-w-0 flex-1"><p class="text-sm font-bold">Réveil d'étude ${o.on?'activé':'désactivé'}</p><p class="text-xs leading-snug text-stone-600">${o.on?(perm==='granted'?'Alarme + notification à l\'heure de chaque séance.':perm==='denied'?'Notifications refusées : seule l\'alarme à l\'écran sonnera.':'Alarme à l\'écran à l\'heure de chaque séance.'):'Active-le pour être prévenu à l\'heure de chaque séance.'}</p></div></div>`;
+}
+function ttPaint(){const o=ttLoad(),l=$('#ttList'),s=$('#ttSw');if(l)l.innerHTML=ttListHtml(o);if(s)s.innerHTML=ttSwHtml(o)}
+async function ttPhotoShow(){
+  const box=$('#ttPhoto');if(!box)return;
+  let b=null;try{b=await fileGet('tt-photo')}catch(e){}
+  if(!b){box.innerHTML='';return}
+  const u=URL.createObjectURL(b);objUrls.push(u);
+  box.innerHTML=`<div class="mt-3"><img src="${u}" alt="Photo de mon emploi du temps" class="w-full rounded-xl border border-stone-200"><button type="button" data-act="ttPhotoDel" class="${BTN_O} mt-2 !py-1.5 text-sm">${I('trash','h-4 w-4')}Retirer la photo</button></div>`;
+}
+function ttPhotoPick(f){
+  if(!f||!/^image\//.test(f.type)){toast('Choisis une photo.');return}
+  const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{
+    URL.revokeObjectURL(u);
+    const sc=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    c.toBlob(async b=>{try{if(b){await filePut('tt-photo',b);toast('Photo enregistrée sur ce téléphone.')}}catch(e){toast('Photo non enregistrée.')}ttPhotoShow()},'image/jpeg',.82);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(u);toast('Cette photo n\'a pas pu être lue.')};
+  img.src=u;
+}
+function ttOpen(){
+  const o=ttLoad(),dflt=AI.cls&&CLASSES.includes(AI.cls)?AI.cls:'';
+  openModal(modalHead('📅 Mon emploi du temps','Réveil d\'étude')+`<div class="space-y-4 px-5 py-5" style="${safeBottom}">
+    <div id="ttSw">${ttSwHtml(o)}</div>
+    <div id="ttList">${ttListHtml(o)}</div>
+    <div class="rounded-2xl border border-stone-200 bg-white p-3"><p class="mb-2 text-sm font-bold">Ajouter une séance</p>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-xs font-semibold">Jour<select id="ttD" class="field mt-1">${TT_D.map(d=>`<option value="${d[1]}">${d[0]}</option>`).join('')}</select></label>
+        <label class="text-xs font-semibold">Heure de début<input id="ttT" type="time" value="17:00" class="field mt-1"></label>
+        <label class="text-xs font-semibold">Durée<select id="ttM" class="field mt-1">${TT_M.map(m=>`<option value="${m}"${m===60?' selected':''}>${m} min</option>`).join('')}</select></label>
+        <label class="text-xs font-semibold">Classe<select id="ttC" class="field mt-1"><option value="">Choisir</option>${CLASSES.map(c=>`<option${c===dflt?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+        <label class="col-span-2 text-xs font-semibold">Matière<select id="ttS" class="field mt-1">${SUBJECTS.map(s=>`<option${s===AI.subject?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
+      </div>
+      <button type="button" data-act="ttAdd" class="${BTN_P} mt-3 w-full !py-2.5 text-sm">${I('plus','h-4 w-4')}Ajouter ce créneau</button>
+    </div>
+    <div class="rounded-2xl border border-stone-200 bg-white p-3"><p class="text-sm font-bold">Photo de mon emploi du temps</p><p class="mt-0.5 text-xs leading-snug text-stone-600">Prends-la en photo : elle reste sur ce téléphone, sous tes yeux, pour recopier tes créneaux ci-dessus.</p>
+      <input id="ttPh" type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true">
+      <button type="button" data-act="ttPhotoPick" class="${BTN_O} mt-2 !py-2 text-sm">${I('camera','h-4 w-4')}Photographier / choisir</button><div id="ttPhoto"></div></div>
+    <div class="flex flex-col gap-2 sm:flex-row"><button type="button" data-act="ttIcs" class="${BTN_O} flex-1 !py-2.5 text-sm">${I('download','h-4 w-4')}Exporter vers le Réveil / Agenda du téléphone (.ics)</button><button type="button" data-act="ttTest" class="${BTN_O} !py-2.5 text-sm">${I('bell','h-4 w-4')}Tester le réveil</button></div>
+    <p class="text-xs leading-snug text-stone-500">Le réveil d'ExamCI sonne tant que le site est ouvert ou installé sur ton téléphone. Pour être prévenu même écran éteint, exporte tes séances vers l'Agenda : il te rappellera à l'heure.</p></div>`);
+  const ph=$('#ttPh');if(ph)ph.addEventListener('change',()=>{ttPhotoPick(ph.files&&ph.files[0]);ph.value=''});
+  ttPhotoShow();
+}
+
+const V_ACT={
+  svZoom(el){svZoomOpen(el.dataset.id)},
+  svPng(el){svPngSave(el.dataset.id)},
+  svScale(el){svScale(+el.dataset.v)},
+  ttsPlay(el){const i=+el.dataset.i;if(TTS.turn===i&&TTS.st==='pause'){ttsResume();return}const x=AI.turns[i];if(x)ttsSpeak(x.t,i)},
+  ttsPause(){ttsPause()},
+  ttsStop(){ttsStop()},
+  tvToggle(){tvToggle()},
+  tvRate(el){const r=+el.dataset.v;if([0.9,1,1.2].includes(r)){TTS.rate=r;store.set('ttsRate',r);tvBarPaint()}},
+  tvMic(){micToggle()},
+  ttOpen(){ttAudio();ttOpen()},
+  ttOn(){
+    const o=ttLoad();o.on=!o.on;ttSave(o);ttAudio();
+    if(o.on&&typeof Notification!=='undefined'&&Notification.permission==='default'){try{Notification.requestPermission().then(()=>ttPaint())}catch(e){}}
+    ttPaint();
+  },
+  ttAdd(){
+    const o=ttLoad(),t=($('#ttT')||{}).value||'',d=+($('#ttD')||{}).value,m=+($('#ttM')||{}).value,s=($('#ttS')||{}).value,c=($('#ttC')||{}).value||'';
+    if(!/^\d\d:\d\d$/.test(t)){toast('Choisis l\'heure de début.');return}
+    if(!SUBJECTS.includes(s)){toast('Choisis la matière.');return}
+    if(o.slots.length>=40){toast('40 créneaux au maximum.');return}
+    if(o.slots.some(x=>x.d===d&&x.t===t)){toast('Il y a déjà une séance à cette heure ce jour-là.');return}
+    o.slots.push({id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),d,t,m:TT_M.includes(m)?m:60,s,c:CLASSES.includes(c)?c:''});
+    ttSave(o);ttPaint();toast('Créneau ajouté.');
+  },
+  ttDel(el){const o=ttLoad();o.slots=o.slots.filter(x=>x.id!==el.dataset.id);ttSave(o);ttPaint()},
+  ttPhotoPick(){const p=$('#ttPh');if(p)p.click()},
+  ttPhotoDel(){Promise.resolve(fileDel('tt-photo')).catch(()=>{}).then(()=>ttPhotoShow())},
+  ttIcs(){ttIcs()},
+  ttTest(){ttAudio();const o=ttLoad(),n=new Date();ttRing(o.slots[0]||{id:'test',d:n.getDay(),t:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),m:45,s:AI.subject||'Mathématiques',c:AI.cls||''})},
+  ttStart(){const s=ALARM.s;ttStopRing();if(s)tvStartSession(s)},
+  ttSnooze(){const s=ALARM.s;ttStopRing();if(s&&s.id!=='test'){const z=store.get('ttSnooze',{})||{};z[s.id]=Date.now()+10*60000;store.set('ttSnooze',z)}toast('Rappel dans 10 minutes.')},
+  ttDismiss(){ttStopRing()}
+};
+if(typeof document!=='undefined'){
+  setInterval(ttTick,15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ttTick()});
+  setTimeout(ttTick,3000);
+}
 
 /* =====================================================================
    Espace administrateur
@@ -4953,6 +5401,7 @@ function syncChips(){
 }
 let logoTaps=[];
 const ACT={
+  ...V_ACT, /* schémas, Prof vocal, emploi du temps (p3v) */
   /* Logo : un tap = accueil ; trois taps rapprochés = demande du mot de passe admin */
   logo(){
     const n=Date.now();logoTaps=logoTaps.filter(t=>n-t<1000);logoTaps.push(n);
