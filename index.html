@@ -148,6 +148,12 @@ body:has(.at-compose) #supFab{display:none}
 @keyframes tvPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.5)}50%{box-shadow:0 0 0 8px rgba(234,88,12,0)}}
 @media (prefers-reduced-motion:reduce){.tv-mic.on{animation:none}}
 body.at-read #tvBar{display:none}
+.hf-bar{position:fixed;z-index:150;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.6rem;max-width:calc(100vw - 16px);padding:.4rem .45rem .4rem .9rem;border-radius:9999px;background:var(--orange,#ea580c);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.28);font-size:.9rem}
+.hf-bar .hf-tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.hf-bar small{font-size:.72rem;opacity:.92;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf-dot{flex:none;width:.7rem;height:.7rem;border-radius:9999px;background:#fff;opacity:.8}
+.hf-bar[data-st=listen] .hf-dot{animation:tvPulse 1.2s ease-in-out infinite;opacity:1}
+.hf-stop{flex:none;display:inline-flex;align-items:center;gap:.3rem;border-radius:9999px;background:#fff;color:#c2410c;padding:.4rem .85rem;font-weight:800;font-size:.85rem}
 .at-me{align-self:flex-end;max-width:88%;border-radius:1.25rem 1.25rem .35rem 1.25rem;background:var(--orange);color:#fff;padding:.55rem .95rem;font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
 .at-wait{display:flex;align-items:center;justify-content:space-between;gap:.75rem;border:1px solid var(--line);background:#fff;border-radius:1.5rem;padding:1rem 1.15rem;font-weight:600}
 .at-wait span.t{display:flex;align-items:center;gap:.75rem}
@@ -2319,7 +2325,7 @@ function atRender(){
 function aiHtml(){
   if(REMOTE&&AI.view==='chat'&&AI.sent)return aiChatHtml();
   if(aiStartOn())return aiStartHtml(); /* téléphone : la discussion d'abord (voir p3r) */
-  const kinds=KINDS[AI.subject]||[],modes=REMOTE?MODES_R:MODES;
+  const kinds=bldKinds(AI.subject),modes=REMOTE?MODES_R:MODES;
   if(REMOTE&&!modes.some(m=>m[0]===AI.mode))AI.mode='study';
   return `<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <form id="aiForm" class="min-w-0 space-y-5 rounded-3xl border border-stone-200 bg-white p-5 md:p-6" novalidate>
@@ -3383,7 +3389,7 @@ const AT_HG3={
 };
 const atK=(s,k)=>(KINDS_ALL[s]||[]).includes(k)?k:''; /* un type n'est transmis au serveur que s'il le connaît */
 /* Les types proposés pour une matière et une classe. Aucun format littéraire hors des matières littéraires. */
-function atTypes(s,c,b){
+function atTypes0(s,c,b){
   const T=(id,label,kind,o)=>({id,label,kind:atK(s,kind),parts:'',lead:null,rename:null,own:null,arm:'',info:'',tip:'',def:false,...o});
   const I=()=>T('intro','Introduction seule','Introduction seule'),P=()=>T('plan','Plan détaillé','Plan détaillé');
   const L=()=>T('libre','Mode libre','',{info:'Je déduis le type de ton sujet et je réponds librement à tes demandes.'});
@@ -3424,6 +3430,7 @@ function atSync(){
 }
 /* Les puces d'étapes au-dessus de la zone de saisie, après l'ouverture : [clé, libellé, consigne ajoutée à la demande, étape du serveur, invite de saisie] */
 function atSteps(s){
+  if(s.build&&s.mode!=='correct')return AT_BLD; /* constructeur : modifier, légender, expliquer */
   const T=atType(s),fam=FAMILY[s.subject]||'lettres',P=T&&T.parts?AT_PARTS[T.parts]:null;
   if(s.mode==='correct'){
     if(!P)return FOLLOW_STEPS.copie;
@@ -3455,7 +3462,7 @@ function aiSave(){
   try{
     const s=AI.sent;
     if(!s||!AI.thread||s.files.length||(s.imgData&&s.imgData.length)||!s.who){sessionStorage.removeItem(AT_KEY);return}
-    sessionStorage.setItem(AT_KEY,JSON.stringify({who:s.who,t0:s.t0||Date.now(),thread:AI.thread,fu:AI.fu,max:AI.fuMax,turns:AI.turns.map(x=>x.img?{...x,img:''}:x),sent:{subject:s.subject,branch:s.branch||'',cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie,type:s.type||'',tlabel:s.tlabel||'',shown:s.shown}}));
+    sessionStorage.setItem(AT_KEY,JSON.stringify({who:s.who,t0:s.t0||Date.now(),thread:AI.thread,fu:AI.fu,max:AI.fuMax,turns:AI.turns.map(x=>x.img?{...x,img:''}:x),sent:{subject:s.subject,branch:s.branch||'',cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie,type:s.type||'',tlabel:s.tlabel||'',build:s.build?1:0,shown:s.shown}}));
   }catch(e){}
 }
 function aiRestore(){
@@ -3466,7 +3473,7 @@ function aiRestore(){
     const T=o.turns;
     if(!Array.isArray(T)||T.length%2!==1||T.some((x,i)=>!x||typeof x.t!=='string'||x.r!==(i%2?'u':'a')))return false;
     const s=o.sent;
-    AI.sent={subject:s.subject,branch:s.subject==='Histoire-Géographie'&&AT_BRANCH[s.branch]?s.branch:'',cls:s.cls||'',kind:s.kind||'',mode:s.mode==='correct'?'correct':'study',enonce:String(s.enonce||''),shown:s.shown!=null?String(s.shown):String(s.enonce||''),type:String(s.type||''),tlabel:String(s.tlabel||''),copie:String(s.copie||''),files:[],imgData:null,thread:o.thread,who:o.who,t0:o.t0};
+    AI.sent={subject:s.subject,branch:s.subject==='Histoire-Géographie'&&AT_BRANCH[s.branch]?s.branch:'',cls:s.cls||'',kind:s.kind||'',mode:s.mode==='correct'?'correct':'study',enonce:String(s.enonce||''),shown:s.shown!=null?String(s.shown):String(s.enonce||''),type:String(s.type||''),tlabel:String(s.tlabel||''),build:!!s.build,copie:String(s.copie||''),files:[],imgData:null,thread:o.thread,who:o.who,t0:o.t0};
     Object.assign(AI,{thread:o.thread,turns:T,fu:Math.max(0,+o.fu||0),fuMax:AI.fuMax||+o.max||FOLLOW_MAX,view:'chat',jumpY:null,toY:null,pend:null,armed:'',draft:'',out:'',err:'',note:'',code:''});
     return true;
   }catch(e){return false}
@@ -3483,8 +3490,8 @@ function aiHistory(){
 /* Ouverture d'un sujet, depuis le formulaire */
 function aiOpenR(mob){
   /* mob : ouverture depuis l'écran de départ du téléphone (type de travail choisi) ; sinon le formulaire d'origine */
-  const T=mob?atType():null,raw=AI.enonce,enonce=raw; /* depuis la ronde 13 le type est un type du serveur : l'énoncé part tel que l'élève l'a écrit */
-  AI.sent={subject:AI.subject,branch:AI.subject==='Histoire-Géographie'&&AT_BRANCH[AI.branch]?AI.branch:'',cls:AI.cls,kind:mob?(T?T.kind:''):AI.kind,mode:AI.mode==='correct'?'correct':'study',enonce,shown:raw,type:T?T.id:'',tlabel:T?T.label:'',copie:AI.mode==='correct'?AI.copie:'',files:[],imgData:AI.photos.length?AI.photos.map(p=>p.data):null,np:AI.photos.length,thread:'',who:R.me?R.me.id:'',t0:0};
+  const T=mob?atType():null,raw=AI.enonce,enonce=raw,bk=!!(T&&T.bld)||(!mob&&bldKindOk(AI.subject,AI.kind)); /* constructeur de schéma / figure / graphique */ /* depuis la ronde 13 le type est un type du serveur : l'énoncé part tel que l'élève l'a écrit */
+  AI.sent={subject:AI.subject,branch:AI.subject==='Histoire-Géographie'&&AT_BRANCH[AI.branch]?AI.branch:'',cls:AI.cls,kind:bk?'':(mob?(T?T.kind:''):AI.kind),mode:AI.mode==='correct'?'correct':'study',enonce,shown:raw,type:T?T.id:'',tlabel:T?T.label:(bk?AI.kind:''),build:bk,copie:AI.mode==='correct'?AI.copie:'',files:[],imgData:AI.photos.length?AI.photos.map(p=>p.data):null,np:AI.photos.length,thread:'',who:R.me?R.me.id:'',t0:0};
   Object.assign(AI,{view:'chat',thread:'',turns:[],fu:0,pend:null,armed:'',draft:'',out:'',err:'',note:'',code:'',jumpY:null,toY:null});
   AT.ctx=false; /* la sélection est repliée en bandeau compact avant que la réponse n'arrive : pas de saut d'affichage */
   atRender();aiScrollTop();
@@ -3494,7 +3501,7 @@ function aiOpenR(mob){
 async function aiExec(kind){
   const s=AI.sent,pd=kind==='follow'?AI.pend:null;
   if(AI.busy||!s||(kind==='follow'&&!pd))return;
-  ttsStop(); /* la voix du Prof s'arrête dès qu'une nouvelle demande part */
+  ttsStop();hfBusy(); /* la voix du Prof s'arrête dès qu'une nouvelle demande part */
   AI.busy=true;AI.out='';AI.note='';AI.err='';AI.code='';AI.exhausted=false;AI.partial=false;AI.retry=false;AI.refunded=false;AI.ctl=new AbortController();
   const before=AI.rem?AI.rem.left:null;let failed=false,meta=null;
   const fs=aiFeedSnap();
@@ -3503,7 +3510,7 @@ async function aiExec(kind){
   const opts={signal:AI.ctl.signal,onText:u=>{AI.out=u.text;aiLivePaint()},onMeta:m=>{meta=m},onImages:im=>{s.imgData=im}};
   if(s.imgData)opts.imgData=s.imgData;else if(s.files.length)opts.images=s.files;
   if(kind==='follow'&&pd.img)opts.msgImage=pd.img; /* photo jointe à ce suivi (déjà réduite) */
-  const p={subject:s.subject,branch:s.branch||'',cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.enonce,copie:s.copie};
+  const p={subject:s.subject,branch:(s.build&&s.subject==='Histoire-Géographie'&&s.branch==='histoire')?'geographie':(s.branch||''),cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.build?s.enonce+'\n\n'+bldDir(s.subject):s.enonce,copie:s.copie}; /* constructeur : la consigne de dessin part avec le sujet, sans s'afficher */
   if(TV.on)p.teacher_mode=true; /* Professeur Vocal : le serveur conduit un cours interactif */
   if(kind==='follow'){p.thread=s.thread;p.step=pd.step||'libre';p.msg=aiMsgOut(pd);p.history=aiHistory()}
   try{
@@ -3930,12 +3937,13 @@ function aiStartRefresh(){aiTypesPaint();const p=$('#aiPast');if(p)p.innerHTML=a
 function atPickType(id){
   const list=atTypes(AI.subject,AI.cls,AI.branch);
   if(!list.some(t=>t.id===id))return;
-  AT.touched=true;AT.type=AT.type===id?'':id;
+  AT.touched=true;AT.type=(id==='build'||AT.type!==id)?id:'';
   const T=atType();AI.kind=T?T.kind:'';
   $$('#aiTypes [data-act=aiType]').forEach(b=>b.setAttribute('aria-pressed',String(!!T&&b.dataset.v===T.id)));
   const st=$('#aiStruct');if(st)st.innerHTML=aiStructHtml();
   const p=$('#aiPast');if(p)p.innerHTML=aiStartTurnsHtml();
   aiCtxPaint();
+  if(id==='build')bldPhone();
 }
 function atSubjectCls(){atSync();aiStartRefresh()} /* matière ou classe changée : types et parties mis à jour tout de suite */
 function aiStartMode(m){
@@ -4678,49 +4686,78 @@ function svPngSave(id){
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
 }
 
-/* ---------- 2. Professeur Vocal : lecture à voix haute (synthèse vocale du navigateur) et dictée (micro) ---------- */
-const TTS={q:[],i:0,turn:-1,st:'idle',gen:0,rate:[0.9,1,1.2].includes(+store.get('ttsRate',1))?+store.get('ttsRate',1):1};
-const TV={on:!!store.get('teacher',false)};
+/* ---------- 2. Professeur Vocal : lecture à voix haute, dictée, appel mains libres ---------- */
+const TTS={q:[],i:0,qd:-1,turn:-1,st:'idle',gen:0,rate:[0.9,1,1.2].includes(+store.get('ttsRate',1))?+store.get('ttsRate',1):1};
+const TV={on:!!store.get('teacher',false),hf:false};
+const HF={st:'idle',silent:0,fail:0,t:0,cap:'',timer:0,watch:0};
 const ttsOK=()=>typeof window!=='undefined'&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+const TTS_NATIVE=typeof navigator!=='undefined'&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||''); /* vraie pause sur ordinateur ; sur téléphone elle est peu fiable */
 function ttsClean(t){
   let s=svStrip(aiNorm(t),'\n(Un schéma est affiché à l\'écran.)\n').replace(/\r/g,'');
   s=s.split('\n').map(l=>l.replace(/^\s*(?:##\s+|-\s+)/,'').replace(/\*\*|__|`/g,'').trim())
     .filter(l=>l&&!/^\((?:saute|sauter)\b[^()]*\)\.?$/i.test(l))
-    .map(l=>/[.!?…:;]$/.test(l)?l:l+'.').join(' ');
-  return s.replace(/\p{Extended_Pictographic}/gu,'').replace(/\bTle\b/g,'Terminale').replace(/\b3ème\b/g,'troisième').replace(/\s{2,}/g,' ').trim();
+    .map(l=>/[.!?…:;]$/.test(l)?l:l+'.').join('\n'); /* un paragraphe par ligne */
+  return s.replace(/\p{Extended_Pictographic}/gu,'').replace(/\bTle\b/g,'Terminale').replace(/\b3ème\b/g,'troisième').replace(/[ \t]{2,}/g,' ').trim();
 }
+/* Gros blocs de 350 à 450 caractères (paragraphes entiers) : peu de jonctions, donc aucune pause de 2 secondes entre les phrases sur Android */
 function ttsChunks(s){
-  const out=[];let cur='';
-  (s.match(/(?:[^.!?…]|\.(?=\d))+[.!?…]*\s*/g)||[s]).forEach(p=>{
-    if(cur&&(cur+p).length>170){out.push(cur.trim());cur=''}
-    cur+=p;
-    while(cur.length>230){const a=cur.lastIndexOf(',',200),b=a>60?a:cur.lastIndexOf(' ',200),j=b>0?b+1:200;out.push(cur.slice(0,j).trim());cur=cur.slice(j)}
+  const MAX=450,MIN=350,out=[];let cur='';
+  const push=()=>{if(cur.trim())out.push(cur.trim());cur=''};
+  const sent=p=>(p.match(/(?:[^.!?…]|\.(?=\d))+[.!?…]*\s*/g)||[p]).map(x=>x.trim()).filter(Boolean);
+  const fill=p=>sent(p).forEach(sn=>{
+    while(sn.length>MAX){let k=sn.lastIndexOf(',',MAX-10);if(k<MIN/2)k=sn.lastIndexOf(' ',MAX-10);if(k<=0)k=MAX-10;if(cur&&(cur+' '+sn.slice(0,k+1)).length>MAX)push();cur+=(cur?' ':'')+sn.slice(0,k+1).trim();push();sn=sn.slice(k+1).trim()}
+    if(sn){if(cur&&(cur+' '+sn).length>MAX)push();cur+=(cur?' ':'')+sn}
   });
-  if(cur.trim())out.push(cur.trim());
+  s.split('\n').map(x=>x.trim()).filter(Boolean).forEach(p=>{
+    if(!cur&&p.length<=MAX){cur=p;return}
+    if(cur&&(cur+' '+p).length<=MAX){cur+=' '+p;return}
+    if(cur&&cur.length>=MIN)push();
+    if(!cur&&p.length<=MAX){cur=p;return}
+    fill(p); /* paragraphe trop long, ou bloc encore court : on complète avec des phrases entières */
+  });
+  push();
   return out.filter(x=>/[\p{L}\p{N}]/u.test(x));
 }
 function ttsVoice(){try{const v=speechSynthesis.getVoices();return v.find(x=>/^fr[-_]FR$/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null}catch(e){return null}}
+/* Le bloc suivant est déjà mis en file pendant que le précédent se lit : l'enchaînement est continu */
 function ttsNext(){
-  const g=TTS.gen,q=TTS.q;
   if(TTS.st!=='play')return;
-  if(TTS.i>=q.length){TTS.st='idle';TTS.turn=-1;ttsUi();return}
-  const u=new SpeechSynthesisUtterance(q[TTS.i]);u.lang='fr-FR';u.rate=TTS.rate;
-  const v=ttsVoice();if(v)u.voice=v;
-  u.onend=()=>{if(g!==TTS.gen)return;TTS.i++;ttsNext()};
-  u.onerror=ev=>{if(g!==TTS.gen)return;if(ev&&(ev.error==='canceled'||ev.error==='interrupted'))return;TTS.i++;ttsNext()};
-  try{speechSynthesis.speak(u)}catch(e){TTS.st='idle';ttsUi()}
+  const g=TTS.gen,q=TTS.q;
+  if(TTS.i>=q.length){TTS.st='idle';TTS.turn=-1;TTS.q=[];TTS.qd=-1;ttsUi();if(TV.hf)hfAfterSpeech();return}
+  const mk=k=>{
+    const u=new SpeechSynthesisUtterance(q[k]);u.lang='fr-FR';u.rate=TTS.rate;
+    const v=ttsVoice();if(v)u.voice=v;
+    const nx=()=>{if(g!==TTS.gen||TTS.i>k)return;TTS.i=k+1;ttsNext()};
+    u.onend=nx;
+    u.onerror=ev=>{if(ev&&(ev.error==='canceled'||ev.error==='interrupted'))return;nx()};
+    return u;
+  };
+  try{
+    if(TTS.qd<TTS.i){speechSynthesis.speak(mk(TTS.i));TTS.qd=TTS.i}
+    if(TTS.qd<TTS.i+1&&TTS.i+1<q.length){speechSynthesis.speak(mk(TTS.i+1));TTS.qd=TTS.i+1}
+  }catch(e){TTS.st='idle';TTS.turn=-1;ttsUi()}
 }
 function ttsSpeak(text,turn){
   if(!ttsOK())return false;
   const parts=ttsChunks(ttsClean(text));if(!parts.length)return false;
+  micAbort(); /* le micro est coupé pendant que le Prof parle : jamais d'auto-écoute */
   ttsStop();
-  TTS.q=parts;TTS.i=0;TTS.turn=turn;TTS.st='play';ttsUi();
+  TTS.q=parts;TTS.i=0;TTS.qd=-1;TTS.turn=turn;TTS.st='play';ttsUi();
   const g=TTS.gen;setTimeout(()=>{if(g===TTS.gen)ttsNext()},90); /* petit délai après cancel() : Chrome perd sinon le début */
   return true;
 }
-function ttsPause(){if(TTS.st!=='play')return;TTS.gen++;try{speechSynthesis.cancel()}catch(e){}TTS.st='pause';ttsUi()} /* pause sûre sur tous les téléphones : reprise au début de la phrase en cours */
-function ttsResume(){if(TTS.st!=='pause')return;TTS.st='play';ttsUi();const g=TTS.gen;setTimeout(()=>{if(g===TTS.gen)ttsNext()},60)}
-function ttsStop(){TTS.gen++;try{if(ttsOK())speechSynthesis.cancel()}catch(e){}TTS.st='idle';TTS.turn=-1;TTS.q=[];TTS.i=0;ttsUi()}
+function ttsPause(){
+  if(TTS.st!=='play')return;
+  if(TTS_NATIVE){try{speechSynthesis.pause()}catch(e){}TTS.st='pause';ttsUi();return}
+  TTS.gen++;try{speechSynthesis.cancel()}catch(e){}TTS.qd=-1;TTS.st='pause';ttsUi(); /* téléphone : reprise au début du bloc en cours */
+}
+function ttsResume(){
+  if(TTS.st!=='pause')return;
+  if(TTS_NATIVE){try{speechSynthesis.resume()}catch(e){}TTS.st='play';ttsUi();return}
+  TTS.st='play';TTS.qd=-1;ttsUi();const g=TTS.gen;setTimeout(()=>{if(g===TTS.gen)ttsNext()},60);
+}
+function ttsStop(){TTS.gen++;try{if(ttsOK())speechSynthesis.cancel()}catch(e){}TTS.st='idle';TTS.turn=-1;TTS.q=[];TTS.i=0;TTS.qd=-1;ttsUi()}
+if(typeof document!=='undefined'&&ttsOK()&&TTS_NATIVE)setInterval(()=>{try{if(TTS.st==='play'&&speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();speechSynthesis.resume()}}catch(e){}},10000); /* Chrome ordinateur coupe une voix réseau après ~15 s : ce réveil l'en empêche */
 function ttsBox(i){
   if(!ttsOK())return '';
   const st=TTS.turn===i?TTS.st:'idle';
@@ -4728,46 +4765,168 @@ function ttsBox(i){
   return `<span class="tts-box" data-tts="${i}">${st==='play'?b('ttsPause','pause','Pause'):b('ttsPlay','vol',st==='pause'?'Reprendre':'Écouter')}${st!=='idle'?b('ttsStop','stop','Arrêter'):''}</span>`;
 }
 function ttsUi(){if(typeof document==='undefined')return;$$('.tts-box').forEach(e=>{e.outerHTML=ttsBox(+e.dataset.tts)})}
-function tvAfterReply(){ /* réponse reçue : en mode Prof, elle est lue toute seule */
+function tvAfterReply(){ /* réponse reçue : en mode Prof, elle est lue toute seule ; en mains libres, le micro se rouvre à la fin */
   if(!TV.on||!ttsOK())return;
   const i=AI.turns.length-1,x=AI.turns[i];
-  if(x&&x.r==='a')setTimeout(()=>{ttsSpeak(x.t,i)},150);
+  if(TV.hf){HF.st='speak';HF.fail=0;HF.silent=0;HF.cap='';hfPaint()}
+  if(x&&x.r==='a')setTimeout(()=>{if(!ttsSpeak(x.t,i)&&TV.hf)hfAfterSpeech()},150);
+  else if(TV.hf)hfAfterSpeech();
 }
-/* Dictée : « Parler au Prof » */
+/* Dictée : « Parler au Prof » (et écoute automatique du mode mains libres) */
 const SR=typeof window!=='undefined'?(window.SpeechRecognition||window.webkitSpeechRecognition):null;
-const MIC={rec:null,on:false,base:''};
+const MIC={rec:null,on:false,base:'',heard:'',auto:false,sil:0,ph:''};
 const tvMicBtn=off=>SR?`<button type="button" class="at-plus tv-mic${MIC.on?' on':''}" data-act="tvMic" title="Parler au Prof" aria-label="Parler au Prof" aria-pressed="${MIC.on}" ${off?'disabled':''}>${I('mic','h-5 w-5')}</button>`:'';
-const tvChip=()=>REMOTE?`<button type="button" class="chip" data-act="tvToggle" aria-pressed="${TV.on}" title="Mode Professeur Vocal : cours interactif lu à voix haute">🎓 Prof vocal</button>`:'';
+const tvChip=()=>REMOTE?`<button type="button" class="chip" data-act="tvToggle" aria-pressed="${TV.on}" title="Mode Professeur Vocal : cours interactif lu à voix haute">🎓 Prof vocal</button>${SR&&ttsOK()?`<button type="button" class="chip" data-act="hfToggle" aria-pressed="${TV.hf}" title="Mode Appel Vocal : conversation orale sans toucher l'écran">📞 Mains libres</button>`:''}`:'';
 function micPaint(){$$('[data-act=tvMic]').forEach(b=>{b.classList.toggle('on',MIC.on);b.setAttribute('aria-pressed',MIC.on)})}
-function micToggle(){
-  if(!SR){toast('La dictée vocale marche avec Chrome. Écris ta question à la place.');return}
-  if(MIC.on){try{MIC.rec.stop()}catch(e){}return}
-  const ta=$('#aiMsgIn');if(!ta||ta.disabled)return;
-  ttsStop();
-  let r;try{r=new SR()}catch(e){toast('La dictée vocale n\'est pas disponible ici.');return}
+function micPh(on){const ta=$('#aiMsgIn');if(!ta)return;if(on){if(ta.placeholder!=='À toi de parler...')MIC.ph=ta.placeholder;ta.placeholder='À toi de parler...'}else if(ta.placeholder==='À toi de parler...')ta.placeholder=MIC.ph}
+function micAbort(){
+  clearTimeout(MIC.sil);
+  const r=MIC.rec;
+  if(r){MIC.rec=null;MIC.on=false;try{r.abort()}catch(e){}micPaint();micPh(false)}
+}
+function micBegin(auto){
+  if(!SR)return false;
+  if(MIC.on)return true;
+  const ta=$('#aiMsgIn');
+  if(!auto&&(!ta||ta.disabled))return false;
+  let r;try{r=new SR()}catch(e){return false}
   r.lang='fr-FR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-  MIC.base=ta.value?ta.value.replace(/\s+$/,'')+' ':'';
+  MIC.base=!auto&&ta&&ta.value?ta.value.replace(/\s+$/,'')+' ':'';MIC.heard='';MIC.auto=!!auto;
   r.onresult=ev=>{
+    if(MIC.rec!==r)return;
     let f='',t='';
     for(let i=0;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)f+=x[0].transcript;else t+=x[0].transcript}
+    MIC.heard=(f+t).trim();
     const el=$('#aiMsgIn');
-    if(el){el.value=(MIC.base+f+t).replace(/\s+$/,'');el.dispatchEvent(new Event('input',{bubbles:true}))}
+    if(el){el.value=(MIC.base+MIC.heard).replace(/\s+$/,'');el.dispatchEvent(new Event('input',{bubbles:true}))}
+    if(auto){clearTimeout(MIC.sil);MIC.sil=setTimeout(()=>{try{r.stop()}catch(e){}},1500)} /* 1,5 s de silence : l'envoi part tout seul */
   };
-  r.onerror=ev=>{const c=ev&&ev.error;toast(c==='not-allowed'||c==='service-not-allowed'?'Micro bloqué : autorise-le pour ExamCI dans les réglages du site (cadenas), puis réessaie.':c==='no-speech'?'Je n\'ai rien entendu. Réessaie en parlant plus près.':c==='network'?'La dictée vocale a besoin d\'Internet.':c==='aborted'?'':'La dictée vocale s\'est arrêtée.')};
-  r.onend=()=>{MIC.on=false;MIC.rec=null;micPaint();const el=$('#aiMsgIn');if(el&&!el.disabled)try{el.focus({preventScroll:true})}catch(e){}};
-  try{r.start();MIC.rec=r;MIC.on=true;micPaint()}catch(e){toast('Le micro n\'a pas pu démarrer.')}
+  r.onerror=ev=>{
+    if(MIC.rec!==r)return;
+    const c=ev&&ev.error;
+    if(auto){
+      if(c==='not-allowed'||c==='service-not-allowed')hfStop('Micro bloqué : autorise-le pour ExamCI dans les réglages du site (cadenas), puis relance l\'appel.');
+      else if(c==='network')hfStop('L\'appel vocal a besoin d\'Internet.');
+      else if(c==='audio-capture')hfStop('Je ne trouve pas de micro.');
+      return;
+    }
+    toast(c==='not-allowed'||c==='service-not-allowed'?'Micro bloqué : autorise-le pour ExamCI dans les réglages du site (cadenas), puis réessaie.':c==='no-speech'?'Je n\'ai rien entendu. Réessaie en parlant plus près.':c==='network'?'La dictée vocale a besoin d\'Internet.':c==='aborted'?'':'La dictée vocale s\'est arrêtée.');
+  };
+  r.onend=()=>{
+    clearTimeout(MIC.sil);
+    if(MIC.rec!==r)return;
+    MIC.on=false;MIC.rec=null;micPaint();micPh(false);
+    if(auto)hfHeard(MIC.heard);
+    else{const el=$('#aiMsgIn');if(el&&!el.disabled)try{el.focus({preventScroll:true})}catch(e){}}
+  };
+  try{MIC.rec=r;MIC.on=true;r.start();micPaint();if(auto)micPh(true)}catch(e){MIC.rec=null;MIC.on=false;return false}
+  return true;
+}
+function micToggle(){
+  if(!SR){toast('La dictée vocale marche avec Chrome. Écris ta question à la place.');return}
+  if(MIC.on){try{MIC.rec.stop()}catch(e){}return} /* en mains libres, ce toucher envoie tout de suite ce qui a été dit */
+  if(TV.hf){hfListen();return}
+  ttsStop();
+  if(!micBegin(false))toast('Le micro n\'a pas pu démarrer.');
+}
+/* Mode Appel Vocal (mains libres) : le Prof parle → le micro s'ouvre tout seul → 1,5 s de silence → l'envoi part → la réponse est lue → le micro se rouvre… jusqu'à « Arrêter » */
+function hfPrime(){try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({audio:true}).then(s=>s.getTracks().forEach(t=>t.stop())).catch(()=>{})}catch(e){}}
+function tvSync(){
+  const set=(a,v)=>$$('[data-act='+a+']').forEach(b=>{b.setAttribute(b.getAttribute('role')==='switch'?'aria-checked':'aria-pressed',String(!!v));b.classList.toggle('on',!!v)});
+  set('tvToggle',TV.on);set('hfToggle',TV.hf);
+}
+function hfPaint(){
+  if(typeof document==='undefined')return;
+  let e=document.getElementById('hfBar');
+  if(!TV.hf){if(e)e.remove();tvSync();return}
+  if(!e){e=document.createElement('div');e.id='hfBar';e.className='hf-bar';e.setAttribute('role','status');e.setAttribute('aria-live','polite');document.body.appendChild(e)}
+  const m={listen:'À toi de parler...',speak:'Le Prof parle…',think:'Le Prof réfléchit…'}[HF.st]||'Appel vocal en cours';
+  e.dataset.st=HF.st;
+  e.innerHTML=`<span class="hf-dot" aria-hidden="true"></span><span class="hf-tx"><b>${esc(m)}</b>${HF.cap?`<small>${esc(HF.cap)}</small>`:''}</span><button type="button" data-act="hfStop" class="hf-stop">${I('stop','h-4 w-4')}Arrêter</button>`;
+  tvSync();
+}
+function hfSay(text){HF.cap=text;HF.st='speak';hfPaint();if(!ttsSpeak(text,-1))hfAfterSpeech()}
+function hfStart(greet){
+  if(!SR||!ttsOK()){toast('L\'appel vocal marche avec Chrome (téléphone Android ou ordinateur).');return false}
+  if(TV.hf)return true;
+  if(!TV.on){TV.on=true;store.set('teacher',true)}
+  TV.hf=true;HF.silent=0;HF.fail=0;HF.t=Date.now();
+  hfPrime();
+  clearInterval(HF.watch);HF.watch=setInterval(hfWatch,1000);
+  hfSay(greet||(AI.thread?'Je t\'écoute.':'Mode appel vocal activé. Dis-moi ton sujet ou ta question.'));
+  return true;
+}
+function hfStop(msg){
+  const was=TV.hf;
+  TV.hf=false;clearTimeout(HF.timer);clearInterval(HF.watch);HF.watch=0;HF.st='idle';HF.cap='';
+  micAbort();ttsStop();hfPaint();
+  if(msg&&was)toast(msg);
+}
+function hfBusy(){if(TV.hf){micAbort();HF.st='think';HF.t=Date.now();HF.cap='';hfPaint()}} /* une demande part (dite ou écrite) */
+function hfAfterSpeech(){ /* fin de la lecture : 300 ms, puis le micro s'ouvre */
+  if(!TV.hf)return;
+  HF.st='listen';HF.cap='';hfPaint();
+  clearTimeout(HF.timer);HF.timer=setTimeout(()=>{if(TV.hf&&TTS.st==='idle'&&!AI.busy)hfListen()},300);
+}
+function hfListen(){
+  if(!TV.hf||MIC.on||TTS.st!=='idle'||AI.busy)return;
+  HF.st='listen';HF.cap='';hfPaint();
+  if(!micBegin(true)){HF.fail++;if(HF.fail>=2)hfStop('Le micro n\'a pas pu démarrer.');else{clearTimeout(HF.timer);HF.timer=setTimeout(hfListen,800)}}
+}
+function hfHeard(txt){
+  if(!TV.hf)return;
+  txt=String(txt||'').trim();
+  if(txt.length>=2){
+    HF.silent=0;
+    if(hfSubmit(txt)){HF.st='think';HF.t=Date.now();hfPaint();return}
+    HF.fail++;if(HF.fail>=2){hfStop('Appel arrêté : l\'envoi n\'a pas pu partir.');return}
+    hfAfterSpeech();return;
+  }
+  HF.silent++;
+  if(HF.silent>=3){hfStop('Appel terminé : je n\'ai rien entendu.');return}
+  HF.st='listen';hfPaint();clearTimeout(HF.timer);HF.timer=setTimeout(hfListen,400);
+}
+/* Le texte dit à voix haute part comme si l'élève l'avait écrit : suivi dans la discussion, ou ouverture avec le sujet dit */
+function hfSubmit(txt){
+  if(AI.busy)return false;
+  if(AI.sent&&AI.thread){
+    if(aiEnded()){toast('Tu as utilisé tous les suivis de cette discussion.');return false}
+    aiSendStep(AI.armed||'libre',txt);
+    return AI.busy;
+  }
+  if(AI.state!=='ready'){toast(AI.state==='login'?'Connecte-toi pour utiliser le Prof IA.':'Le Prof IA n\'est pas disponible pour le moment.');return false}
+  if(!AI.subject){toast('Choisis d\'abord ta matière.');return false}
+  if(txt.length<8){toast('Dis ton sujet en une phrase complète.');return false}
+  if(AI.mode==='correct')AI.mode='study';
+  AT.stage='enonce';AT.n0=0;
+  AI.enonce=txt.slice(0,AT_RAW_MAX);AI.copie='';AI.draft='';
+  aiOpenR(isPhone()&&aiStartOn());
+  return AI.busy;
+}
+function hfWatch(){
+  if(!TV.hf){clearInterval(HF.watch);HF.watch=0;return}
+  if(current!=='atelier'){hfStop('Appel vocal terminé.');return}
+  if(AI.busy)HF.t=Date.now();
+  if(HF.st==='think'&&!AI.busy&&TTS.st==='idle'&&Date.now()-HF.t>3500){ /* aucune réponse n'est venue (erreur, demande refusée) */
+    HF.fail++;
+    if(HF.fail>=2){hfStop('Appel arrêté : le Prof n\'a pas pu répondre. Réessaie.');return}
+    HF.t=Date.now();hfAfterSpeech();
+  }
 }
 function tvBarHtml(){
   if(!REMOTE||W.tab!=='ia')return '';
-  const rates=[0.9,1,1.2];
-  return `<div class="tv-bar"><div class="tv-row"><button type="button" role="switch" aria-checked="${TV.on}" aria-label="Mode Professeur Vocal" data-act="tvToggle" class="tv-sw${TV.on?' on':''}"><span class="tv-knob"></span></button><div class="min-w-0 flex-1"><p class="text-sm font-bold">Mode Professeur Vocal (Cours interactif)</p><p class="text-xs leading-snug text-stone-600">Le Prof t'explique pas à pas, te pose un exercice, puis lit ses réponses à voix haute.</p></div></div><div class="tv-row2">${ttsOK()?`<span class="text-xs font-semibold text-stone-600">Lecture</span><span class="tv-rate" role="group" aria-label="Vitesse de lecture">${rates.map(r=>`<button type="button" data-act="tvRate" data-v="${r}" aria-pressed="${TTS.rate===r}">${r.toFixed(1).replace('.',',')}×</button>`).join('')}</span>`:''}<button type="button" data-act="ttOpen" class="${BTN_O} !py-1.5 text-sm">${I('cal','h-4 w-4')}Mon emploi du temps</button></div></div>`;
+  const rates=[0.9,1,1.2],hf=SR&&ttsOK();
+  return `<div class="tv-bar"><div class="tv-row"><button type="button" role="switch" aria-checked="${TV.on}" aria-label="Mode Professeur Vocal" data-act="tvToggle" class="tv-sw${TV.on?' on':''}"><span class="tv-knob"></span></button><div class="min-w-0 flex-1"><p class="text-sm font-bold">Mode Professeur Vocal (Cours interactif)</p><p class="text-xs leading-snug text-stone-600">Le Prof t'explique pas à pas, te pose un exercice, puis lit ses réponses à voix haute.</p></div></div>${hf?`<div class="tv-row"><button type="button" role="switch" aria-checked="${TV.hf}" aria-label="Mode Appel Vocal (Mains libres)" data-act="hfToggle" class="tv-sw${TV.hf?' on':''}"><span class="tv-knob"></span></button><div class="min-w-0 flex-1"><p class="text-sm font-bold">Mode Appel Vocal (Mains libres)</p><p class="text-xs leading-snug text-stone-600">Conversation orale sans toucher l'écran : le Prof parle, ton micro s'ouvre tout seul, et ton message part après 1,5 seconde de silence.</p></div></div>`:''}<div class="tv-row2">${ttsOK()?`<span class="text-xs font-semibold text-stone-600">Lecture</span><span class="tv-rate" role="group" aria-label="Vitesse de lecture">${rates.map(r=>`<button type="button" data-act="tvRate" data-v="${r}" aria-pressed="${TTS.rate===r}">${r.toFixed(1).replace('.',',')}×</button>`).join('')}</span>`:''}<button type="button" data-act="ttOpen" class="${BTN_O} !py-1.5 text-sm">${I('cal','h-4 w-4')}Mon emploi du temps</button></div></div>`;
 }
 function tvBarPaint(){const e=$('#tvBar');if(e)e.innerHTML=tvBarHtml()}
 function tvToggle(){
   TV.on=!TV.on;store.set('teacher',TV.on);
-  $$('[data-act=tvToggle]').forEach(b=>{b.setAttribute(b.getAttribute('role')==='switch'?'aria-checked':'aria-pressed',TV.on);b.classList.toggle('on',TV.on)});
-  if(TV.on){toast('Mode Prof activé : les réponses sont lues à voix haute.');ttsSpeak('Mode professeur activé.',-1)}
-  else{ttsStop();toast('Mode Prof désactivé.')}
+  if(!TV.on){hfStop();ttsStop();tvSync();toast('Mode Prof désactivé.');return}
+  tvSync();toast('Mode Prof activé : les réponses sont lues à voix haute.');ttsSpeak('Mode professeur activé.',-1);
+}
+function hfToggle(){
+  if(TV.hf){hfStop('Appel vocal terminé.');return}
+  hfStart();
 }
 
 /* ---------- 3. Mon emploi du temps et réveil d'étude ---------- */
@@ -4831,29 +4990,22 @@ function ttTick(){
     }
   }
 }
-function tvWaitReady(cb,n){
-  if(AI.state==='ready'){cb();return}
-  if(AI.state==='login'){toast('Connecte-toi pour démarrer ta séance avec le Prof IA.');return}
-  if(AI.state==='off'||(n||0)>30){toast('Le Prof IA n\'est pas disponible pour le moment.');return}
-  setTimeout(()=>tvWaitReady(cb,(n||0)+1),300);
-}
-/* « Démarrer » : ouvre l'Atelier sur la matière prévue et envoie la demande d'ouverture en mode Prof */
+/* « Démarrer » : ferme l'alarme, ouvre l'Atelier sur la matière prévue, active l'appel mains libres ; le Prof accueille l'élève à voix haute puis le micro s'ouvre tout seul */
 function tvStartSession(s){
   if(!REMOTE){toast('Le Prof IA est disponible sur le site en ligne.');return}
   closeModal();
   if(AI.busy){toast('Appuie d\'abord sur « Arrêter ».');go('atelier');return}
+  hfStop();
   TV.on=true;store.set('teacher',true);
   W.tab='ia';
   aiPhotoPurge();aiChatReset();
-  Object.assign(AI,{subject:s.s,branch:'',cls:SUBJECTS.includes(s.s)&&CLASSES.includes(s.c)?s.c:'',kind:'',mode:'study',enonce:'',copie:'',photos:[],out:'',note:'',err:'',exhausted:false,partial:false,retry:false,refunded:false});
-  AT.stage='enonce';AT.n0=0;AT.ctx=false;
+  Object.assign(AI,{subject:s.s,branch:'',cls:CLASSES.includes(s.c)?s.c:'',kind:'',mode:'study',enonce:'',copie:'',photos:[],out:'',note:'',err:'',exhausted:false,partial:false,retry:false,refunded:false});
+  AT.stage='enonce';AT.n0=0;AT.ctx=false;AT.type='';AT.touched=false;
   go('atelier');
-  tvWaitReady(()=>{
-    if(AI.busy||AI.thread)return;
-    AI.subject=s.s;AI.branch='';AI.cls=CLASSES.includes(s.c)?s.c:'';AI.kind='';AI.mode='study';
-    AI.enonce=`Séance programmée de ${s.s}${s.c?' ('+s.c+')':''}, ${s.m} minutes. Annonce le programme de la séance d'aujourd'hui et démarre la première étape interactive.`;
-    AI.copie='';aiOpenR(false);
-  });
+  const hi=`C'est l'heure de ta séance de ${s.s}. Que souhaites-tu réviser maintenant ?`;
+  if(SR&&ttsOK())hfStart(hi);
+  else if(ttsOK()){ttsSpeak(hi,-1);tvSync()}
+  else toast(`C'est l'heure de ta séance de ${s.s}. Écris ce que tu veux réviser.`);
 }
 function ttIcs(){
   const o=ttLoad();if(!o.slots.length){toast('Ajoute d\'abord un créneau.');return}
@@ -4929,8 +5081,10 @@ const V_ACT={
   svScale(el){svScale(+el.dataset.v)},
   ttsPlay(el){const i=+el.dataset.i;if(TTS.turn===i&&TTS.st==='pause'){ttsResume();return}const x=AI.turns[i];if(x)ttsSpeak(x.t,i)},
   ttsPause(){ttsPause()},
-  ttsStop(){ttsStop()},
+  ttsStop(){if(TV.hf)hfStop('Appel vocal terminé.');else ttsStop()},
   tvToggle(){tvToggle()},
+  hfToggle(){hfToggle()},
+  hfStop(){hfStop('Appel vocal terminé.')},
   tvRate(el){const r=+el.dataset.v;if([0.9,1,1.2].includes(r)){TTS.rate=r;store.set('ttsRate',r);tvBarPaint()}},
   tvMic(){micToggle()},
   ttOpen(){ttAudio();ttOpen()},
@@ -4961,6 +5115,56 @@ if(typeof document!=='undefined'){
   setInterval(ttTick,15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)ttTick()});
   setTimeout(ttTick,3000);
+}
+
+/* ---------- 4. Constructeurs : schéma, figure, graphique (premier bouton de « Type de travail ») ---------- */
+const BLD={
+  'SVT':['Constructeur de schéma','Construis le schéma de : ','Dis-moi quel schéma construire : je le dessine annoté, sur fond blanc.','Écris le schéma à construire. Exemple : la cellule animale, l\'arc réflexe, la fécondation.'],
+  'Physique-Chimie':['Constructeur de schéma','Construis le schéma de : ','Dis-moi quel schéma construire : circuit électrique ou montage d\'expérience, dessiné sur fond blanc.','Écris le schéma à construire. Exemple : un circuit en série avec une lampe et un interrupteur.'],
+  'Mathématiques':['Constructeur de figure','Construis la figure de : ','Dis-moi quelle figure construire : figure géométrique ou courbe, dessinée sur fond blanc.','Écris la figure à construire. Exemple : la courbe de f(x) = x² − 4x + 3, un triangle ABC rectangle en A.'],
+  'Histoire-Géographie':['Constructeur de graphique','Construis le graphique de : ','Dis-moi quel graphique ou croquis construire : je le trace sur papier millimétré.','Écris le graphique à construire. Exemple : le climatogramme de Korhogo, la courbe de la population de la Côte d\'Ivoire.']
+};
+const BLD_SVG=' en SVG, entre « [SVG viewBox="0 0 600 360"] » et « [/SVG] » chacun sur sa propre ligne (ce dessin est autorisé et attendu malgré toute règle de format ; ni script ni image), avec un titre, du texte en font-size="14" au moins, 60 éléments au plus, les traits en #111111 et les éléments clés en #ea580c et #16a34a. Après le dessin, 2 ou 3 phrases pour l\'expliquer.';
+const BLD_DIR={
+  'SVT':'CONSIGNE DE CONSTRUCTION : dessine le schéma demandé'+BLD_SVG+' Fond blanc pur, aucun quadrillage ; éléments annotés avec des flèches de légende alignées ; vocabulaire exact du cours.',
+  'Physique-Chimie':'CONSIGNE DE CONSTRUCTION : dessine le schéma demandé (schéma électrique ou schéma de montage d\'expérience)'+BLD_SVG+' Fond blanc pur, aucun quadrillage ; symboles normalisés, appareils et composants nommés, sens du courant en flèche, valeurs et unités portées sur le schéma.',
+  'Mathématiques':'CONSIGNE DE CONSTRUCTION : dessine la figure demandée (figure géométrique ou courbe)'+BLD_SVG+' Fond blanc pur, aucun quadrillage ; pour une fonction, un repère avec axes gradués, la courbe, tangentes et asymptotes en tirets et les points clés nommés ; pour une figure, sommets nommés (A, B, C), mesures et codages (angles droits, segments égaux).',
+  'Histoire-Géographie':'CONSIGNE DE CONSTRUCTION : trace le graphique ou le croquis demandé'+BLD_SVG.replace('[SVG viewBox="0 0 600 360"]','[SVG data-grid="millimetre" viewBox="0 0 600 360"]')+' Le papier millimétré est ajouté par la page ; place les axes sur le pas de 20 px, ajoute l\'échelle, les valeurs chiffrées et la légende. L\'unité de l\'axe vertical s\'écrit tout en haut de cet axe, au-dessus de la dernière graduation (par exemple « (°C) » ou « (mm) »), jamais le long de l\'axe : elle ne doit chevaucher aucune graduation.'
+};
+const AT_BLD=[
+  ['modif','Modifier le schéma','Modifie le dessin précédent comme je te le demande, puis redonne-le en entier, au même format.','libre','Dis-moi ce que tu veux changer sur le dessin.'],
+  ['legende','Ajouter des légendes','Ajoute les légendes manquantes (noms, valeurs, unités) sur le dessin précédent, puis redonne-le en entier, au même format.','libre'],
+  ['explique','Expliquer le dessin','Explique ce dessin pas à pas avec les mots du cours, sans le redessiner.','libre']
+];
+const bldOf=s=>BLD[s]||null;
+const bldDir=s=>BLD_DIR[s]||'';
+const bldKinds=s=>{const B=bldOf(s),k=KINDS[s]||[];return B?[B[0]].concat(k):k};
+const bldKindOk=(s,k)=>!!BLD[s]&&BLD[s][0]===k;
+const bldIsKind=k=>Object.keys(BLD).some(s=>BLD[s][0]===k);
+const bldTopic=t=>String(t||'').replace(/^\s*Construis\s+(?:le|la|les)\s+(?:schéma|graphique|figure)\s+de\s*:?\s*/i,'').trim();
+/* Les types de travail d'une matière : le constructeur passe en premier (SVT, Physique-Chimie, Mathématiques, Histoire-Géographie ; jamais en Philosophie, Français ni langues) */
+function atTypes(s,c,b){
+  const l=atTypes0(s,c,b),B=bldOf(s);
+  return B?[{id:'build',label:B[0],kind:'',parts:'',lead:null,rename:null,own:null,arm:'',info:B[2],tip:B[3],def:false,bld:true}].concat(l):l;
+}
+/* Clic sur le constructeur (téléphone) : un sujet déjà saisi lance la construction ; sinon la zone de saisie reçoit « Construis… de : » et le clavier s'ouvre */
+function bldPhone(){
+  const B=bldOf(AI.subject);if(!B||AI.busy)return;
+  if(AI.mode==='correct'||AT.stage!=='enonce'){AI.mode='study';AT.stage='enonce';AT.n0=0;aiStartRefresh()}
+  const t=$('#aiMsgIn'),topic=bldTopic(t?t.value:AI.draft);
+  if(!t)return;
+  if(topic.length>=3){t.value=B[1]+topic;t.dispatchEvent(new Event('input',{bubbles:true}));aiStartSend();return}
+  t.value=B[1];t.dispatchEvent(new Event('input',{bubbles:true}));
+  try{t.focus();t.setSelectionRange(t.value.length,t.value.length)}catch(e){}
+}
+/* Même chose sur ordinateur (formulaire) */
+function bldDesk(k){
+  const B=bldOf(AI.subject);if(!B||AI.busy)return;
+  const ta=$('#aiEnonce'),topic=bldTopic(ta?ta.value:AI.enonce);
+  AI.kind=k;AI.mode='study';
+  if(topic.length>=3){AI.enonce=B[1]+topic;atRender();aiRun();return}
+  AI.enonce=B[1];atRender();
+  const e=$('#aiEnonce');if(e){try{e.focus();e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
 }
 
 /* =====================================================================
@@ -5475,7 +5679,7 @@ const ACT={
   atTab(el){W.tab=el.dataset.v;atRender();window.scrollTo(0,0)},
   atSec(el){W.sec=el.dataset.v;atRender()},
   introType(el){W.intro=el.dataset.v;atRender()},
-  aiKind(el){AI.kind=AI.kind===el.dataset.v?'':el.dataset.v;atRender()},
+  aiKind(el){if(bldIsKind(el.dataset.v)){bldDesk(el.dataset.v);return}AI.kind=AI.kind===el.dataset.v?'':el.dataset.v;atRender()},
   aiMode(el){if(aiStartOn()){aiStartMode(el.dataset.v);return}AI.mode=el.dataset.v;atRender()},
   aiType(el){atPickType(el.dataset.v)},
   aiStageBack(){aiStartBack()},
