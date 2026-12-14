@@ -2438,7 +2438,7 @@ function buildPrompt(){
 }
 /* Codes pour lesquels la fonction est indisponible pour toute la durée de l'affichage (pas de nouvel essai possible) */
 /* Erreurs pour lesquelles « Réessayer » ne servirait à rien tant que l'élève n'a pas changé sa demande */
-const NO_RETRY=['prompt_too_large','invalid_request','image_rejected','images_unavailable','cap','quota','followups','thread'];
+const NO_RETRY=['prompt_too_large','invalid_request','image_rejected','images_unavailable','cap','quota','followups','thread','voice_quota','voice_cap','voice_off','voice_setup'];
 /* Que garder d'une réponse interrompue ? Un début de phrase ne vaut rien : on ne garde que de vrais paragraphes entiers (600 signes au moins). */
 function aiKeepPartial(t){
   t=String(t||'');
@@ -2466,6 +2466,10 @@ const AI_ERR={
   invalid_request:`La demande n'a pas pu être envoyée. Vérifie le sujet et ta copie.`,
   login:`Ta connexion a expiré. Connecte-toi de nouveau puis réessaie.`,
   cap:`Le correcteur a atteint sa limite pour aujourd'hui. Réessaie demain.`,
+  voice_quota:`Tes échanges vocaux d'aujourd'hui sont terminés. Ce que tu as dit est dans le champ : envoie-le par écrit, ou passe en VIP pour parler sans limite.`,
+  voice_cap:`Le mode vocal mains libres est en pause jusqu'à demain minuit. Écris ta question à la place.`,
+  voice_off:`Le mode vocal mains libres est désactivé pour le moment. Écris ta question à la place.`,
+  voice_setup:`Le mode vocal mains libres n'est pas encore prêt sur le serveur. Écris ta question à la place.`,
   followups:`Tu as atteint la limite de suivis de ce sujet. Ouvre un nouveau sujet pour continuer.`,
   thread:`Ce sujet n'est plus ouvert (plus de 24 h, ou la copie a changé). Ouvre-le de nouveau pour continuer.`,
   unavailable:`Le correcteur est momentanément indisponible. Réessaie dans quelques minutes.`,
@@ -3178,7 +3182,7 @@ async function waveWait(){
 /* ---------- Correcteur IA : fonction serveur « corrector » (Google Gemini) ---------- */
 /* Le navigateur n'envoie que la matière, le sujet, la copie et des photos réduites. Les consignes données à l'IA,
    la clé Gemini, les quotas et le plafond du site restent côté serveur. */
-const AI_CODE={login:'login',quota:'quota',cap:'cap',off:'off',busy:'overloaded',config:'unavailable',upstream:'unavailable',db:'unavailable',auth:'unavailable',profile:'unavailable',image_rejected:'image_rejected',refused:'refused',empty_completion:'empty_completion',too_large:'prompt_too_large',invalid_request:'invalid_request',enonce:'invalid_request',copie:'invalid_request',images:'invalid_request',subject:'invalid_request',mode:'invalid_request',followups:'followups',thread:'thread',setup:'unavailable',step:'invalid_request',msg:'invalid_request',history:'invalid_request',json:'invalid_request',action:'invalid_request',method:'invalid_request'};
+const AI_CODE={login:'login',quota:'quota',cap:'cap',off:'off',busy:'overloaded',config:'unavailable',upstream:'unavailable',db:'unavailable',auth:'unavailable',profile:'unavailable',image_rejected:'image_rejected',refused:'refused',empty_completion:'empty_completion',too_large:'prompt_too_large',invalid_request:'invalid_request',enonce:'invalid_request',copie:'invalid_request',images:'invalid_request',subject:'invalid_request',mode:'invalid_request',followups:'followups',thread:'thread',setup:'unavailable',voice_quota:'voice_quota',voice_cap:'voice_cap',voice_off:'voice_off',voice_setup:'voice_setup',step:'invalid_request',msg:'invalid_request',history:'invalid_request',json:'invalid_request',action:'invalid_request',method:'invalid_request'};
 let aiChk=0;
 /* Le correcteur est-il actif, et combien d'essais reste-t-il à cet élève ? Renvoie la fonction à appeler, ou null. */
 async function getSampleR(){
@@ -3194,6 +3198,7 @@ async function getSampleR(){
   if(res.status===401){AI.why='login';AI.who='';return null}
   if(res.status!==200||!b.ok){AI.why=res.status>=500&&res.status!==503?'net':'down';return null}
   AI.rem={left:+b.left||0,limit:+b.limit||0,vip:!!b.vip};
+  AI.vox=b.voice&&typeof b.voice==='object'?{enabled:b.voice.enabled!==false,unlimited:!!b.voice.unlimited,limit:b.voice.limit==null?null:+b.voice.limit,left:b.voice.left==null?null:+b.voice.left,vip:!!b.voice.vip}:null; /* quota vocal annoncé par le serveur */
   AI.fuMax=+b.follow_max||FOLLOW_MAX; /* 6 (compte gratuit) ou illimité (Pass VIP actif), tel que le serveur l'annonce */
   if(!b.enabled){AI.why=b.why||'off';return null}
   AI.lim=b.images?{images:{maxCount:+b.images.maxCount>0?Math.min(AT_PH_MAX,+b.images.maxCount):2,mediaTypes:b.images.mediaTypes,follow:!!b.images.follow,maxInputBytes:15*1024*1024}}:null; /* follow : le serveur accepte une photo jointe à un suivi */
@@ -3205,7 +3210,7 @@ async function aiResync(){
   if(!REMOTE||!R.me)return false;
   try{
     const res=await fnCall({action:'status'},true,'corrector',12000),b=(res&&res.body)||{};
-    if(res.status===200&&b.ok&&AI.rem&&AI.who===R.me.id){AI.rem.left=+b.left||0;AI.rem.limit=+b.limit||AI.rem.limit;AI.rem.vip=!!b.vip;return true}
+    if(res.status===200&&b.ok&&AI.rem&&AI.who===R.me.id){AI.rem.left=+b.left||0;AI.rem.limit=+b.limit||AI.rem.limit;AI.rem.vip=!!b.vip;if(b.voice&&typeof b.voice==='object')AI.vox={enabled:b.voice.enabled!==false,unlimited:!!b.voice.unlimited,limit:b.voice.limit==null?null:+b.voice.limit,left:b.voice.left==null?null:+b.voice.left,vip:!!b.voice.vip};return true}
   }catch(e){}
   return false;
 }
@@ -3251,7 +3256,7 @@ async function aiRemote(p,opts){
     let r;
     arm(70000);
     try{
-      r=await fetch(FN_URL('corrector'),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE.key,Authorization:'Bearer '+t},body:JSON.stringify({action:'run',subject:p.subject,...(p.branch?{branch:p.branch}:{}),cls:p.cls,kind:p.kind,mode:p.mode,enonce:p.enonce,copie:p.copie,...(p.thread?{thread:p.thread,step:p.step||'libre',msg:p.msg||'',history:p.history||[]}:{}),...(images?{images}:{}),...(opts.msgImage?{msg_image:opts.msgImage}:{}),...(p.teacher_mode===true?{teacher_mode:true}:{})}),signal:ctl.signal});
+      r=await fetch(FN_URL('corrector'),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE.key,Authorization:'Bearer '+t},body:JSON.stringify({action:'run',subject:p.subject,...(p.branch?{branch:p.branch}:{}),cls:p.cls,kind:p.kind,mode:p.mode,enonce:p.enonce,copie:p.copie,...(p.thread?{thread:p.thread,step:p.step||'libre',msg:p.msg||'',history:p.history||[]}:{}),...(images?{images}:{}),...(opts.msgImage?{msg_image:opts.msgImage}:{}),...(p.teacher_mode===true?{teacher_mode:true}:{}),...(p.voice===true?{voice:true}:{})}),signal:ctl.signal});
     }catch(e){throw err(e&&e.name==='AbortError'?stopped():'network')}
     if(!r.ok||!/ndjson/.test(r.headers.get('Content-Type')||'')){
       const j=await r.json().catch(()=>({}));
@@ -3281,7 +3286,7 @@ async function aiRemote(p,opts){
       throw err(e&&e.name==='AbortError'?stopped():'network',text);
     }
     if(!final)throw err('network',text); /* flux coupé avant la ligne finale */
-    return {text,truncated:!!final.truncated,left:final.left,thread:typeof final.thread==='string'?final.thread:'',follow:final.follow&&typeof final.follow==='object'?final.follow:null};
+    return {text,truncated:!!final.truncated,left:final.left,thread:typeof final.thread==='string'?final.thread:'',follow:final.follow&&typeof final.follow==='object'?final.follow:null,voice:final.voice&&typeof final.voice==='object'?final.voice:null};
   }finally{
     clearTimeout(timer);
     if(opts.signal)opts.signal.removeEventListener('abort',stop);
@@ -3491,7 +3496,7 @@ function aiHistory(){
 function aiOpenR(mob){
   /* mob : ouverture depuis l'écran de départ du téléphone (type de travail choisi) ; sinon le formulaire d'origine */
   const T=mob?atType():null,raw=AI.enonce,enonce=raw,bk=!!(T&&T.bld)||(!mob&&bldKindOk(AI.subject,AI.kind)); /* constructeur de schéma / figure / graphique */ /* depuis la ronde 13 le type est un type du serveur : l'énoncé part tel que l'élève l'a écrit */
-  AI.sent={subject:AI.subject,branch:AI.subject==='Histoire-Géographie'&&AT_BRANCH[AI.branch]?AI.branch:'',cls:AI.cls,kind:bk?'':(mob?(T?T.kind:''):AI.kind),mode:AI.mode==='correct'?'correct':'study',enonce,shown:raw,type:T?T.id:'',tlabel:T?T.label:(bk?AI.kind:''),build:bk,copie:AI.mode==='correct'?AI.copie:'',files:[],imgData:AI.photos.length?AI.photos.map(p=>p.data):null,np:AI.photos.length,thread:'',who:R.me?R.me.id:'',t0:0};
+  AI.sent={subject:AI.subject,branch:AI.subject==='Histoire-Géographie'&&AT_BRANCH[AI.branch]?AI.branch:'',cls:AI.cls,kind:bk?'':(mob?(T?T.kind:''):AI.kind),mode:AI.mode==='correct'?'correct':'study',enonce,shown:raw,type:T?T.id:'',tlabel:T?T.label:(bk?AI.kind:''),build:bk,voice:HF.send===true,copie:AI.mode==='correct'?AI.copie:'',files:[],imgData:AI.photos.length?AI.photos.map(p=>p.data):null,np:AI.photos.length,thread:'',who:R.me?R.me.id:'',t0:0};
   Object.assign(AI,{view:'chat',thread:'',turns:[],fu:0,pend:null,armed:'',draft:'',out:'',err:'',note:'',code:'',jumpY:null,toY:null});
   AT.ctx=false; /* la sélection est repliée en bandeau compact avant que la réponse n'arrive : pas de saut d'affichage */
   atRender();aiScrollTop();
@@ -3512,6 +3517,7 @@ async function aiExec(kind){
   if(kind==='follow'&&pd.img)opts.msgImage=pd.img; /* photo jointe à ce suivi (déjà réduite) */
   const p={subject:s.subject,branch:(s.build&&s.subject==='Histoire-Géographie'&&s.branch==='histoire')?'geographie':(s.branch||''),cls:s.cls,kind:s.kind,mode:s.mode,enonce:s.build?s.enonce+'\n\n'+bldDir(s.subject):s.enonce,copie:s.copie}; /* constructeur : la consigne de dessin part avec le sujet, sans s'afficher */
   if(TV.on)p.teacher_mode=true; /* Professeur Vocal : le serveur conduit un cours interactif */
+  if(kind==='follow'?!!(pd&&pd.voice):!!s.voice)p.voice=true; /* envoyé par le mode Appel mains libres : décompté du quota vocal (élève + site) */
   if(kind==='follow'){p.thread=s.thread;p.step=pd.step||'libre';p.msg=aiMsgOut(pd);p.history=aiHistory()}
   try{
     const r=await aiRemote(p,opts);
@@ -3524,6 +3530,7 @@ async function aiExec(kind){
       AI.fu=r.follow&&typeof r.follow.used==='number'?r.follow.used:AI.fu+1;
       AI.pend=null;
     }
+    if(r.voice)AI.vox={...(AI.vox||{enabled:true,vip:!!(AI.rem&&AI.rem.vip)}),unlimited:!!r.voice.unlimited,limit:r.voice.limit,left:r.voice.left};
     tvAfterReply();
     if(r.follow&&r.follow.max)AI.fuMax=r.follow.max;
     if(AI.rem&&typeof r.left==='number')AI.rem.left=r.left;
@@ -3543,6 +3550,14 @@ async function aiExec(kind){
       }else{AI.out='';AI.pend=null;AI.note='Demande arrêtée avant la réponse : rien n\'a été décompté.'}
     }
     else if(code==='quota'){AI.exhausted=true;AI.out='';if(AI.rem)AI.rem.left=0}
+    else if(/^voice_/.test(code)){
+      /* Quota vocal : refus AVANT toute dépense côté serveur. L'appel s'arrête proprement ; ce que l'élève a dit reste dans le champ pour être envoyé par écrit. */
+      AI.out='';AI.pend=null;AI.retry=false;AI.err=AI_ERR[code]||'';
+      if(kind==='follow'&&pd&&pd.msg)AI.draft=pd.msg;
+      if(kind==='open')s.voice=false;
+      if(AI.vox){if(code==='voice_quota')AI.vox.left=0;else if(code==='voice_off')AI.vox.enabled=false}
+      vxStop(code);
+    }
     else if(code==='followups'){AI.fuMax=+(e&&e.max)||FOLLOW_MAX;AI.fu=AI.fuMax;AI.pend=null;AI.out='';AI.err=AI_ERR.followups}
     else if(code==='login'){AI.out='';AI.err=AI_ERR.login;AI.state='login';AI.who='';AI.retry=true}
     else{
@@ -3574,7 +3589,7 @@ function aiSendStep(step,msg){
   const cam=aiCamOn()?AI.cam:null;
   if(step==='libre'&&msg.length<2&&!cam){aiChatMsg(aiCamOn()?'Écris ta question, joins une photo, ou choisis une étape ci-dessus.':'Écris ta question, ou choisis une étape ci-dessus.');return}
   if(stepAsk(step)&&!msg&&!cam){AI.armed=step;aiComposePaint();if(!isPhone())aiChatMsg(stepAsk(step));const t=$('#aiMsgIn');if(t)t.focus();return} /* téléphone : le rappel de l'étape est déjà dans la ligne au-dessus du champ */
-  AI.pend={step:d.step,msg,label:step==='libre'?'':d.label,hint:step==='libre'?'':d.hint,img:cam?cam.data:null,imgUrl:cam?cam.url:''};
+  AI.pend={step:d.step,msg,label:step==='libre'?'':d.label,hint:step==='libre'?'':d.hint,img:cam?cam.data:null,imgUrl:cam?cam.url:'',voice:HF.send===true};
   AI.cam=null;AI.armed='';AI.draft='';
   aiExec('follow');
 }
@@ -4056,7 +4071,7 @@ try{
 }catch(e){}
 
 /* ---------- Espace admin : consignes et réglages du correcteur ---------- */
-R.guides={};R.aiCfg=null;R.aiAdmin=null;R.aiLoaded=false;
+R.guides={};R.aiCfg=null;R.aiAdmin=null;R.aiLoaded=false;R.vcCfg=null;R.vcLoaded=false;R.vcUsed=0;
 async function adminLoadAI(){
   if(!REMOTE||!adminOK)return;
   /* Les réglages et les consignes se chargent séparément : une consigne qui n'arrive pas ne cache plus le panneau des quotas. */
@@ -4071,6 +4086,14 @@ async function adminLoadAI(){
         toast(/does not exist|schema cache|42P01|PGRST205/.test(JSON.stringify(e)||'')?'Réglages du correcteur introuvables : exécute de nouveau schema.sql dans Supabase.':'Les réglages du correcteur n\'ont pas pu être chargés');
       }
     })(),
+    (async()=>{ /* réglages du Professeur Vocal : chargés à part, pour que la carte du correcteur ne dépende jamais d'eux */
+      try{
+        const c=await SB.from('ai_settings').select('voice_enabled,voice_free_per_day,voice_vip_per_day,voice_daily_cap').eq('id',1).maybeSingle();
+        if(c.error)throw c.error;
+        R.vcCfg=c.data&&c.data.voice_free_per_day!=null?c.data:null;R.vcLoaded=true;
+        await vcUsedLoad();
+      }catch(e){R.vcCfg=null;R.vcLoaded=false}
+    })(),
     (async()=>{
       try{
         const g=await SB.from('ai_guides').select('matiere,body');
@@ -4082,6 +4105,20 @@ async function adminLoadAI(){
   R.aiTried=true;
   try{const r=await fnCall({action:'status'},true,'corrector');R.aiAdmin=r.body&&r.body.admin?r.body.admin:null}catch(e){R.aiAdmin=null}
 }
+async function vcUsedLoad(){ /* compteur du jour (jour UTC = Abidjan), lisible par l'administrateur seulement */
+  try{const d=await SB.from('voice_daily').select('n').eq('day',new Date().toISOString().slice(0,10)).maybeSingle();R.vcUsed=d&&!d.error&&d.data&&+d.data.n>0?+d.data.n:0}catch(e){}
+}
+async function vcCfgSaveR(v){
+  const {data,error}=await SB.from('ai_settings').update({...v,updated_at:new Date().toISOString()}).eq('id',1).select();
+  if(error)throw error;
+  if(Array.isArray(data)&&!data.length)throw new Error('aucune ligne modifiée');
+  R.vcCfg={...R.vcCfg,...v};
+}
+/* compteur « en direct » : relu toutes les 20 s tant que l'onglet est ouvert */
+setInterval(async()=>{
+  if(!REMOTE||!adminOK||current!=='admin'||A.tab!=='ai'||!R.vcCfg||document.hidden)return;
+  await vcUsedLoad();const e=$('#vcUsed');if(e)e.textContent=R.vcUsed;
+},20000);
 async function aiGuideSaveR(subj,body){
   if(body){const {error}=await SB.from('ai_guides').upsert({matiere:subj,body,updated_at:new Date().toISOString()},{onConflict:'matiere'});if(error)throw error;R.guides[subj]=body}
   else{const {error}=await SB.from('ai_guides').delete().eq('matiere',subj);if(error)throw error;delete R.guides[subj]}
@@ -4689,7 +4726,7 @@ function svPngSave(id){
 /* ---------- 2. Professeur Vocal : lecture à voix haute, dictée, appel mains libres ---------- */
 const TTS={q:[],i:0,qd:-1,turn:-1,st:'idle',gen:0,rate:[0.9,1,1.2].includes(+store.get('ttsRate',1))?+store.get('ttsRate',1):1};
 const TV={on:!!store.get('teacher',false),hf:false};
-const HF={st:'idle',silent:0,fail:0,t:0,cap:'',timer:0,watch:0};
+const HF={st:'idle',silent:0,fail:0,t:0,cap:'',timer:0,watch:0,send:false};
 const ttsOK=()=>typeof window!=='undefined'&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 const TTS_NATIVE=typeof navigator!=='undefined'&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||''); /* vraie pause sur ordinateur ; sur téléphone elle est peu fiable */
 function ttsClean(t){
@@ -4776,7 +4813,7 @@ function tvAfterReply(){ /* réponse reçue : en mode Prof, elle est lue toute s
 const SR=typeof window!=='undefined'?(window.SpeechRecognition||window.webkitSpeechRecognition):null;
 const MIC={rec:null,on:false,base:'',heard:'',auto:false,sil:0,ph:''};
 const tvMicBtn=off=>SR?`<button type="button" class="at-plus tv-mic${MIC.on?' on':''}" data-act="tvMic" title="Parler au Prof" aria-label="Parler au Prof" aria-pressed="${MIC.on}" ${off?'disabled':''}>${I('mic','h-5 w-5')}</button>`:'';
-const tvChip=()=>REMOTE?`<button type="button" class="chip" data-act="tvToggle" aria-pressed="${TV.on}" title="Mode Professeur Vocal : cours interactif lu à voix haute">🎓 Prof vocal</button>${SR&&ttsOK()?`<button type="button" class="chip" data-act="hfToggle" aria-pressed="${TV.hf}" title="Mode Appel Vocal : conversation orale sans toucher l'écran">📞 Mains libres</button>`:''}`:'';
+const tvChip=()=>REMOTE?`<button type="button" class="chip" data-act="tvToggle" aria-pressed="${TV.on}" title="Mode Professeur Vocal : cours interactif lu à voix haute">🎓 Prof vocal</button>${SR&&ttsOK()&&!(AI.vox&&AI.vox.enabled===false)?`<button type="button" class="chip" data-act="hfToggle" aria-pressed="${TV.hf}" title="Mode Appel Vocal : conversation orale sans toucher l'écran">📞 Mains libres</button>`:''}`:'';
 function micPaint(){$$('[data-act=tvMic]').forEach(b=>{b.classList.toggle('on',MIC.on);b.setAttribute('aria-pressed',MIC.on)})}
 function micPh(on){const ta=$('#aiMsgIn');if(!ta)return;if(on){if(ta.placeholder!=='À toi de parler...')MIC.ph=ta.placeholder;ta.placeholder='À toi de parler...'}else if(ta.placeholder==='À toi de parler...')ta.placeholder=MIC.ph}
 function micAbort(){
@@ -4842,12 +4879,39 @@ function hfPaint(){
   if(!e){e=document.createElement('div');e.id='hfBar';e.className='hf-bar';e.setAttribute('role','status');e.setAttribute('aria-live','polite');document.body.appendChild(e)}
   const m={listen:'À toi de parler...',speak:'Le Prof parle…',think:'Le Prof réfléchit…'}[HF.st]||'Appel vocal en cours';
   e.dataset.st=HF.st;
-  e.innerHTML=`<span class="hf-dot" aria-hidden="true"></span><span class="hf-tx"><b>${esc(m)}</b>${HF.cap?`<small>${esc(HF.cap)}</small>`:''}</span><button type="button" data-act="hfStop" class="hf-stop">${I('stop','h-4 w-4')}Arrêter</button>`;
+  e.innerHTML=`<span class="hf-dot" aria-hidden="true"></span><span class="hf-tx"><b>${esc(m)}</b>${HF.cap?`<small>${esc(HF.cap)}</small>`:vxLeft()!==null?`<small>Échanges vocaux restants aujourd'hui : ${vxLeft()}</small>`:''}</span><button type="button" data-act="hfStop" class="hf-stop">${I('stop','h-4 w-4')}Arrêter</button>`;
   tvSync();
 }
 function hfSay(text){HF.cap=text;HF.st='speak';hfPaint();if(!ttsSpeak(text,-1))hfAfterSpeech()}
+/* Quota vocal (réglé dans l'espace admin, compté par le serveur) : AI.vox = {enabled, unlimited, limit, left, vip}, annoncé au chargement et après chaque échange vocal */
+const vxLeft=()=>{const v=AI.vox;return v&&v.enabled!==false&&!v.unlimited&&typeof v.left==='number'?v.left:null};
+const vxOut=()=>vxLeft()!==null&&vxLeft()<=0;
+const VX_SAY={voice_quota:'Tu as utilisé tes échanges vocaux d\'aujourd\'hui. Passe en VIP pour continuer à me parler, ou écris-moi ta question.',voice_cap:'Le mode vocal est en pause jusqu\'à demain. Tu peux continuer en écrivant.',voice_off:'Le mode vocal est désactivé pour le moment.',voice_setup:'Le mode vocal mains libres n\'est pas encore prêt.'};
+function vxInvite(code){
+  const vip=!!(AI.vox&&AI.vox.vip),lim=AI.vox&&+AI.vox.limit>0?+AI.vox.limit:0;
+  let ti,tx,pass=false;
+  if(code==='voice_quota'){
+    if(vip){ti='Limite vocale du jour atteinte';tx='Tu as utilisé tous tes échanges vocaux d\'aujourd\'hui. Ils reviennent demain à minuit. Tu peux continuer en écrivant.'}
+    else{pass=true;ti='Tes échanges vocaux gratuits sont terminés';tx=`Tu as utilisé ${lim>1?'tes '+lim+' échanges vocaux gratuits':lim===1?'ton échange vocal gratuit':'tes échanges vocaux gratuits'} d'aujourd'hui. Avec un Pass VIP (paiement Wave), tu parles au Professeur sans limite, en plus de tous les corrigés. Ils reviennent aussi demain à minuit.`}
+  }
+  else if(code==='voice_cap'){ti='Le mode vocal est en pause';tx='Le mode vocal mains libres a atteint sa limite du jour sur tout le site. Il revient demain à minuit. Tu peux continuer en écrivant.'}
+  else if(code==='voice_off'){ti='Le mode vocal est désactivé';tx='Le Professeur vocal en mains libres est coupé pour le moment. Tu peux continuer en écrivant.'}
+  else{ti='Le mode vocal n\'est pas encore prêt';tx='Le serveur n\'est pas encore prêt pour le mode vocal mains libres. Tu peux continuer en écrivant.'}
+  openModal(`<div style="background:#ea580c" class="px-5 py-5 text-white"><p class="flex items-center gap-2 font-display text-xl font-extrabold">${I('crown','h-6 w-6 flex-none')}<span>${esc(ti)}</span></p></div>
+    <div class="space-y-4 px-5 py-5" style="${safeBottom}"><p class="text-sm leading-relaxed text-stone-700">${esc(tx)}</p>
+    <div class="flex flex-wrap gap-2">${pass?`<button type="button" data-act="vxVip" class="${BTN_P} !py-2.5 text-sm" style="background:#ea580c">${I('crown','h-4 w-4')}Voir les Pass VIP</button>`:''}<button type="button" data-act="closeModal" class="${BTN_O} !py-2.5 text-sm">Continuer en écrivant</button></div></div>`);
+}
+/* L'appel s'arrête proprement : la boucle est coupée, l'invitation s'affiche et le Prof la dit à voix haute (lecture locale, sans aucun coût) */
+function vxStop(code){
+  const was=TV.hf;
+  hfStop();
+  vxInvite(code);
+  if(was&&TV.on&&ttsOK()&&VX_SAY[code])ttsSpeak(VX_SAY[code],-1);
+}
 function hfStart(greet){
   if(!SR||!ttsOK()){toast('L\'appel vocal marche avec Chrome (téléphone Android ou ordinateur).');return false}
+  if(AI.vox&&AI.vox.enabled===false){vxInvite('voice_off');return false}
+  if(vxOut()){vxInvite('voice_quota');return false} /* quota vocal déjà épuisé : on ne lance pas l'appel */
   if(TV.hf)return true;
   if(!TV.on){TV.on=true;store.set('teacher',true)}
   TV.hf=true;HF.silent=0;HF.fail=0;HF.t=Date.now();
@@ -4865,6 +4929,7 @@ function hfStop(msg){
 function hfBusy(){if(TV.hf){micAbort();HF.st='think';HF.t=Date.now();HF.cap='';hfPaint()}} /* une demande part (dite ou écrite) */
 function hfAfterSpeech(){ /* fin de la lecture : 300 ms, puis le micro s'ouvre */
   if(!TV.hf)return;
+  if(vxOut()){vxStop('voice_quota');return} /* dernier échange du jour lu en entier : l'appel se termine proprement */
   HF.st='listen';HF.cap='';hfPaint();
   clearTimeout(HF.timer);HF.timer=setTimeout(()=>{if(TV.hf&&TTS.st==='idle'&&!AI.busy)hfListen()},300);
 }
@@ -4891,7 +4956,7 @@ function hfSubmit(txt){
   if(AI.busy)return false;
   if(AI.sent&&AI.thread){
     if(aiEnded()){toast('Tu as utilisé tous les suivis de cette discussion.');return false}
-    aiSendStep(AI.armed||'libre',txt);
+    HF.send=true;try{aiSendStep(AI.armed||'libre',txt)}finally{HF.send=false} /* message dit à voix haute : compté sur le quota vocal */
     return AI.busy;
   }
   if(AI.state!=='ready'){toast(AI.state==='login'?'Connecte-toi pour utiliser le Prof IA.':'Le Prof IA n\'est pas disponible pour le moment.');return false}
@@ -4900,7 +4965,7 @@ function hfSubmit(txt){
   if(AI.mode==='correct')AI.mode='study';
   AT.stage='enonce';AT.n0=0;
   AI.enonce=txt.slice(0,AT_RAW_MAX);AI.copie='';AI.draft='';
-  aiOpenR(isPhone()&&aiStartOn());
+  HF.send=true;try{aiOpenR(isPhone()&&aiStartOn())}finally{HF.send=false}
   return AI.busy;
 }
 function hfWatch(){
@@ -4915,7 +4980,7 @@ function hfWatch(){
 }
 function tvBarHtml(){
   if(!REMOTE||W.tab!=='ia')return '';
-  const rates=[0.9,1,1.2],hf=SR&&ttsOK();
+  const rates=[0.9,1,1.2],hf=SR&&ttsOK()&&!(AI.vox&&AI.vox.enabled===false);
   return `<div class="tv-bar"><div class="tv-row"><button type="button" role="switch" aria-checked="${TV.on}" aria-label="Mode Professeur Vocal" data-act="tvToggle" class="tv-sw${TV.on?' on':''}"><span class="tv-knob"></span></button><div class="min-w-0 flex-1"><p class="text-sm font-bold">Mode Professeur Vocal (Cours interactif)</p><p class="text-xs leading-snug text-stone-600">Le Prof t'explique pas à pas, te pose un exercice, puis lit ses réponses à voix haute.</p></div></div>${hf?`<div class="tv-row"><button type="button" role="switch" aria-checked="${TV.hf}" aria-label="Mode Appel Vocal (Mains libres)" data-act="hfToggle" class="tv-sw${TV.hf?' on':''}"><span class="tv-knob"></span></button><div class="min-w-0 flex-1"><p class="text-sm font-bold">Mode Appel Vocal (Mains libres)</p><p class="text-xs leading-snug text-stone-600">Conversation orale sans toucher l'écran : le Prof parle, ton micro s'ouvre tout seul, et ton message part après 1,5 seconde de silence.</p></div></div>`:''}<div class="tv-row2">${ttsOK()?`<span class="text-xs font-semibold text-stone-600">Lecture</span><span class="tv-rate" role="group" aria-label="Vitesse de lecture">${rates.map(r=>`<button type="button" data-act="tvRate" data-v="${r}" aria-pressed="${TTS.rate===r}">${r.toFixed(1).replace('.',',')}×</button>`).join('')}</span>`:''}<button type="button" data-act="ttOpen" class="${BTN_O} !py-1.5 text-sm">${I('cal','h-4 w-4')}Mon emploi du temps</button></div></div>`;
 }
 function tvBarPaint(){const e=$('#tvBar');if(e)e.innerHTML=tvBarHtml()}
@@ -5085,6 +5150,7 @@ const V_ACT={
   tvToggle(){tvToggle()},
   hfToggle(){hfToggle()},
   hfStop(){hfStop('Appel vocal terminé.')},
+  vxVip(){closeModal();go('vip')},
   tvRate(el){const r=+el.dataset.v;if([0.9,1,1.2].includes(r)){TTS.rate=r;store.set('ttsRate',r);tvBarPaint()}},
   tvMic(){micToggle()},
   ttOpen(){ttAudio();ttOpen()},
@@ -5288,7 +5354,7 @@ function adminAI(){
       <div class="mt-4 flex flex-wrap gap-2"><button type="button" data-act="gSave" class="${BTN_P} !py-2.5 text-sm">${I('check','h-4 w-4')}Enregistrer</button>${cur?`<button type="button" data-act="gClear" class="${BTN_O} !py-2.5 text-sm">${I('trash','h-4 w-4')}Supprimer</button>`:''}</div>
     </section>
     <div class="min-w-0 space-y-5">
-      ${REMOTE?aiAdminCfg():`<section class="rounded-3xl border border-stone-200 bg-white p-5 md:p-6">
+      ${REMOTE?aiAdminCfg()+vcAdminCfg():`<section class="rounded-3xl border border-stone-200 bg-white p-5 md:p-6">
         <h3 class="font-bold">Corrections gratuites par jour</h3>
         <p class="mt-1 text-sm text-stone-600">Les abonnés VIP ont des corrections illimitées.</p>
         <input id="gFree" data-in="gFree" type="number" min="0" max="20" step="1" value="${freeQuota()}" class="field mt-3 !w-28" aria-label="Corrections gratuites par jour">
@@ -5315,6 +5381,21 @@ function aiAdminCfg(){
     <p class="mt-2 text-xs leading-relaxed text-stone-500">Le plafond protège ton quota Google : une fois atteint, plus personne ne peut lancer de correction avant demain minuit. Pour les VIP, <strong>1000 ou plus</strong> veut dire corrections illimitées.</p>
     <button type="button" data-act="aiCfgSave" class="${BTN_P} mt-4 !py-2.5 text-sm">${I('check','h-4 w-4')}Enregistrer les réglages</button>`
     :`<p class="mt-3 text-sm text-stone-600">${!R.aiTried?'Chargement des réglages…':R.aiLoaded?'Aucune ligne de réglages trouvée : exécute de nouveau schema.sql dans Supabase (SQL Editor).':'Les réglages n\'ont pas pu être chargés (connexion ou droits d\'accès).'}</p>${R.aiTried?`<button type="button" data-act="aiCfgRetry" class="${BTN_O} mt-3 !py-2 text-sm">Réessayer</button>`:''}`}
+  </section>`;
+}
+
+/* Carte « Professeur Vocal (Mains libres) » : même présentation et même fonctionnement que la carte du correcteur, mêmes réglages enregistrés dans la table ai_settings. */
+function vcAdminCfg(){
+  const c=R.vcCfg;
+  const num=(id,label,min,max,val)=>`<div><label for="${id}" class="mb-1 block text-xs font-semibold text-stone-600">${label}</label><input id="${id}" type="number" min="${min}" max="${max}" step="1" value="${val}" class="field !w-full"></div>`;
+  return `<section class="rounded-3xl border border-stone-200 bg-white p-5 md:p-6">
+    <h3 class="font-bold">Professeur Vocal (Mains libres)</h3>
+    ${c?`<ul class="mt-2 space-y-1 text-sm text-stone-700"><li>Aujourd'hui : <strong id="vcUsed">${R.vcUsed}</strong> / ${c.voice_daily_cap} échanges vocaux sur tout le site</li></ul>
+    <label class="mt-4 flex items-center gap-2 text-sm font-semibold"><input id="vcOn" type="checkbox" class="h-4 w-4 accent-orange-600" ${c.voice_enabled?'checked':''}>Professeur vocal activé</label>
+    <div class="mt-3 grid grid-cols-3 gap-3">${num('vcFree','Gratuites par jour',0,1000,c.voice_free_per_day)}${num('vcVip','Max. par jour (VIP)',0,100000,c.voice_vip_per_day)}${num('vcCap','Plafond du site par jour',0,1000000,c.voice_daily_cap)}</div>
+    <p class="mt-2 text-xs leading-relaxed text-stone-500">Le plafond protège ton quota serveur : une fois atteint, le mode vocal mains libres se met en pause jusqu'à demain minuit. Pour les VIP, <strong>1000 ou plus</strong> veut dire échanges vocaux illimités.</p>
+    <button type="button" data-act="vcCfgSave" class="${BTN_P} mt-4 !py-2.5 text-sm">${I('check','h-4 w-4')}Enregistrer les réglages</button>`
+    :`<p class="mt-3 text-sm text-stone-600">${!R.aiTried?'Chargement des réglages…':'Les réglages du mode vocal n\'ont pas pu être chargés (la migration SQL « voice_quota » n\'est peut-être pas installée, ou la connexion a échoué).'}</p>${R.aiTried?`<button type="button" data-act="aiCfgRetry" class="${BTN_O} mt-3 !py-2 text-sm">Réessayer</button>`:''}`}
   </section>`;
 }
 
@@ -5730,6 +5811,12 @@ const ACT={
     const v={enabled:$('#cfgOn').checked,free_per_day:clamp('cfgFree',20),vip_per_day:clamp('cfgVip',100000),daily_cap:clamp('cfgCap',1000000)};
     if(v.free_per_day==null||v.vip_per_day==null||v.daily_cap==null){toast('Chaque réglage doit être un nombre.');return}
     try{await aiCfgSaveR(v);adminRender();toast('Réglages enregistrés')}catch(e){toast('Enregistrement impossible. Réessaie.')}
+  },
+  async vcCfgSave(){
+    const clamp=(id,max)=>{const n=Math.floor(+($('#'+id).value));return Number.isFinite(n)?Math.max(0,Math.min(max,n)):null};
+    const v={voice_enabled:$('#vcOn').checked,voice_free_per_day:clamp('vcFree',1000),voice_vip_per_day:clamp('vcVip',100000),voice_daily_cap:clamp('vcCap',1000000)};
+    if(v.voice_free_per_day==null||v.voice_vip_per_day==null||v.voice_daily_cap==null){toast('Chaque réglage doit être un nombre.');return}
+    try{await vcCfgSaveR(v);await vcUsedLoad();adminRender();toast('Réglages du mode vocal enregistrés')}catch(e){toast('Enregistrement impossible. Réessaie.')}
   },
   async gSave(){
     const s=G.subj,v=($('#gText').value||'').trim().slice(0,3000);
