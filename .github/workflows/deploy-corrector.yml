@@ -1,1 +1,20 @@
-
+# À placer dans le dépôt sous : .github/workflows/deploy-corrector.yml
+# Déploie UNIQUEMENT la fonction « corrector » (Verify JWT désactivé) à chaque changement de supabase/functions/corrector/index.ts sur main.
+# Aucun autre secret, fonction, table ou migration n'est touché.
+name: Deploy corrector
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/functions/corrector/**']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase functions deploy corrector --project-ref gfgibgfxsfyvjovdffrq --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
